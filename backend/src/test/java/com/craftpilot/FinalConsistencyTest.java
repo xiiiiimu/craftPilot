@@ -126,6 +126,8 @@ class FinalConsistencyTest {
         config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
         config.add("craftpilot.runtime.final-consistency-check", () -> "true");
+        // the check needs a prompt that outputs pollReadings / concerns, else the app refuses to start (S0-3)
+        config.add("craftpilot.runtime.research-prompt-version", () -> "4.2");
     }
 
     @AfterAll
