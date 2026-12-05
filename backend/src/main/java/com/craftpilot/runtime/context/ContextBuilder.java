@@ -61,7 +61,7 @@ public class ContextBuilder {
 
     /** A finished tool call (SUCCEEDED or FAILED_FINAL) as stored in tool_invocation. */
     public record ToolResultRecord(int ordinal, String toolName, String status, String argumentsJson,
-                                   String resultJson, String providerCallId) {}
+                                   String resultJson) {}
 
     /**
      * The committed turns of the run (of {@code taskId} when given) with their tool results, in turn order. Two
@@ -77,9 +77,8 @@ public class ContextBuilder {
                 """ + taskFilter + " ORDER BY turn_no").param("m", merchant).param("run", runId);
         var resultQuery = jdbc.sql("""
                 SELECT ti.turn_id, ti.ordinal, ti.tool_name, ti.status, ti.arguments_json::text AS args,
-                       ti.result_json::text AS body, d.remote_request_id
+                       ti.result_json::text AS body
                 FROM tool_invocation ti
-                LEFT JOIN tool_dispatch_attempt d ON d.merchant_id = ti.merchant_id AND d.invocation_id = ti.id
                 WHERE ti.merchant_id = :m AND ti.run_id = :run AND ti.status IN ('SUCCEEDED', 'FAILED_FINAL')
                 """ + taskFilter.replace("task_id", "ti.task_id") + " ORDER BY ti.ordinal")
                 .param("m", merchant).param("run", runId);
@@ -91,7 +90,7 @@ public class ContextBuilder {
         resultQuery.query((rs, i) -> {
             results.computeIfAbsent(rs.getObject("turn_id", UUID.class), id -> new ArrayList<>())
                     .add(new ToolResultRecord(rs.getInt("ordinal"), rs.getString("tool_name"), rs.getString("status"),
-                            rs.getString("args"), rs.getString("body"), rs.getString("remote_request_id")));
+                            rs.getString("args"), rs.getString("body")));
             return null;
         }).list();
         return turnQuery.query((rs, i) -> {
@@ -112,58 +111,99 @@ public class ContextBuilder {
         int start = Math.max(0, history.size() - 6);
         for (int i = start; i < history.size(); i++) {
             TurnRecord turn = history.get(i);
-            String response = String.valueOf(turn.summary());
-            String toolsJson = String.valueOf(turn.toolsJson());
-            if (toolsJson != null && toolsJson.startsWith("[")) {
-                try {
-                    @SuppressWarnings("unchecked")
-                    List<Map<String, Object>> batch = mapper.readValue(toolsJson, List.class);
-                    if (!batch.isEmpty()) {
-                        List<Map<String, Object>> toolCalls = new ArrayList<>();
-                        for (Map<String, Object> call : batch) {
-                            Map<String, Object> fn = new LinkedHashMap<>();
-                            fn.put("name", call.get("name"));
-                            fn.put("arguments", call.get("arguments"));
-                            Map<String, Object> tc = new LinkedHashMap<>();
-                            tc.put("id", call.get("id"));
-                            tc.put("type", "function");
-                            tc.put("function", fn);
-                            toolCalls.add(tc);
-                        }
-                        Map<String, Object> assistant = new LinkedHashMap<>();
-                        assistant.put("role", "assistant");
-                        if (response != null && !response.isBlank() && !"null".equals(response)) {
-                            assistant.put("content", response);
-                        }
-                        assistant.put("tool_calls", toolCalls);
-                        messages.add(assistant);
-                    }
-                } catch (Exception ignored) {
-                    if (response != null && !response.isBlank() && !"null".equals(response)) {
-                        messages.add(Map.of("role", "assistant", "content", response));
-                    }
-                }
-            } else if (response != null && !response.isBlank() && !"null".equals(response)) {
-                messages.add(Map.of("role", "assistant", "content", response));
-            }
-            for (ToolResultRecord tr : turn.results()) {
-                messages.add(Map.of(
-                        "role", "tool",
-                        "tool_call_id", tr.providerCallId() == null ? "tool-" + tr.ordinal() : tr.providerCallId(),
-                        "content", tr.resultJson() == null ? "{}" : tr.resultJson()));
-            }
+            messages.addAll(turnMessages(mapper, turn, turn.summary()));
             // Round 3: a final answer rejected by the consistency check (no tool calls) is shown again together with
             // the correction, so the next turn can fix it. S4-1: the whole answer (response_content), not the
             // 900-character response_summary, which would cut a long final answer into invalid JSON.
             if (turn.feedback() != null) {
-                String full = turn.content() == null ? response : turn.content();
-                if (full != null && !full.isBlank() && !"null".equals(full)) {
+                String full = turn.content() == null ? turn.summary() : turn.content();
+                if (hasText(full)) {
                     messages.add(Map.of("role", "assistant", "content", full));
                 }
                 messages.add(Map.of("role", "user", "content", turn.feedback()));
             }
         }
         return messages;
+    }
+
+    /** A call the model made in a turn, from agent_turn.tool_batch_json. */
+    record ToolCallRecord(String id, String name, String arguments, int ordinal) {}
+
+    /** The calls of a turn, or {@code null} when tool_batch_json cannot be read. */
+    static List<ToolCallRecord> calls(ObjectMapper mapper, TurnRecord turn) {
+        String json = turn.toolsJson();
+        if (json == null || !json.startsWith("[")) {
+            return List.of();
+        }
+        try {
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> batch = mapper.readValue(json, List.class);
+            List<ToolCallRecord> out = new ArrayList<>();
+            for (int i = 0; i < batch.size(); i++) {
+                Map<String, Object> call = batch.get(i);
+                Object ordinal = call.get("ordinal");
+                out.add(new ToolCallRecord(String.valueOf(call.get("id")), String.valueOf(call.get("name")),
+                        String.valueOf(call.get("arguments")),
+                        ordinal instanceof Number n ? n.intValue() : i));
+            }
+            return out;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * One turn as chat messages: the assistant message (text and the tool calls that have a result) and one tool
+     * message per such call, matched on the call ordinal. round4-todo 8: a tool message is only sent for a call in
+     * the assistant message right before it, and a call without a result (the run stopped before it ran) is left out,
+     * since the provider rejects either kind of unpaired message. An unreadable batch keeps only the text.
+     */
+    static List<Map<String, Object>> turnMessages(ObjectMapper mapper, TurnRecord turn, String text) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        List<ToolCallRecord> calls = calls(mapper, turn);
+        Map<Integer, ToolResultRecord> results = new LinkedHashMap<>();
+        for (ToolResultRecord result : turn.results()) {
+            results.putIfAbsent(result.ordinal(), result);
+        }
+        List<ToolCallRecord> answered = calls == null ? List.of()
+                : calls.stream().filter(c -> results.containsKey(c.ordinal())).toList();
+        if (answered.isEmpty()) {
+            // a final-answer turn adds nothing here (only a corrected one is replayed, by the caller)
+            if (calls != null && calls.isEmpty()) {
+                return out;
+            }
+            if (hasText(text)) {
+                out.add(Map.of("role", "assistant", "content", text));
+            }
+            return out;
+        }
+        List<Map<String, Object>> toolCalls = new ArrayList<>();
+        for (ToolCallRecord call : answered) {
+            Map<String, Object> fn = new LinkedHashMap<>();
+            fn.put("name", call.name());
+            fn.put("arguments", call.arguments());
+            Map<String, Object> tc = new LinkedHashMap<>();
+            tc.put("id", call.id());
+            tc.put("type", "function");
+            tc.put("function", fn);
+            toolCalls.add(tc);
+        }
+        Map<String, Object> assistant = new LinkedHashMap<>();
+        assistant.put("role", "assistant");
+        if (hasText(text)) {
+            assistant.put("content", text);
+        }
+        assistant.put("tool_calls", toolCalls);
+        out.add(assistant);
+        for (ToolCallRecord call : answered) {
+            String body = results.get(call.ordinal()).resultJson();
+            out.add(Map.of("role", "tool", "tool_call_id", call.id(), "content", body == null ? "{}" : body));
+        }
+        return out;
+    }
+
+    static boolean hasText(String text) {
+        return text != null && !text.isBlank() && !"null".equals(text);
     }
 
     /**
