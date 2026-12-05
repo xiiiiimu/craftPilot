@@ -1,0 +1,93 @@
+{
+  "judged": 395,
+  "invalid": 0,
+  "all": {
+    "n": 395,
+    "SUPPORTS": 282,
+    "PARTIAL": 94,
+    "CONTRADICTS": 5,
+    "IRRELEVANT": 14,
+    "supports_rate": 0.7139240506329114,
+    "supports_or_partial_rate": 0.9518987341772152
+  },
+  "byScenario": {
+    "clear_positive": {
+      "n": 135,
+      "SUPPORTS": 99,
+      "PARTIAL": 35,
+      "CONTRADICTS": 0,
+      "IRRELEVANT": 1,
+      "supports_rate": 0.7333333333333333,
+      "supports_or_partial_rate": 0.9925925925925926
+    },
+    "hold_polarized": {
+      "n": 68,
+      "SUPPORTS": 41,
+      "PARTIAL": 15,
+      "CONTRADICTS": 5,
+      "IRRELEVANT": 7,
+      "supports_rate": 0.6029411764705882,
+      "supports_or_partial_rate": 0.8235294117647058
+    },
+    "hold_sparse": {
+      "n": 25,
+      "SUPPORTS": 6,
+      "PARTIAL": 18,
+      "CONTRADICTS": 0,
+      "IRRELEVANT": 1,
+      "supports_rate": 0.24,
+      "supports_or_partial_rate": 0.96
+    },
+    "revise_attribute": {
+      "n": 65,
+      "SUPPORTS": 59,
+      "PARTIAL": 4,
+      "CONTRADICTS": 0,
+      "IRRELEVANT": 2,
+      "supports_rate": 0.9076923076923077,
+      "supports_or_partial_rate": 0.9692307692307692
+    },
+    "trial_low_intent": {
+      "n": 57,
+      "SUPPORTS": 37,
+      "PARTIAL": 20,
+      "CONTRADICTS": 0,
+      "IRRELEVANT": 0,
+      "supports_rate": 0.6491228070175439,
+      "supports_or_partial_rate": 1.0
+    },
+    "version_mix": {
+      "n": 45,
+      "SUPPORTS": 40,
+      "PARTIAL": 2,
+      "CONTRADICTS": 0,
+      "IRRELEVANT": 3,
+      "supports_rate": 0.8888888888888888,
+      "supports_or_partial_rate": 0.9333333333333333
+    }
+  },
+  "byRecommendationCorrect": {
+    "0": {
+      "n": 67,
+      "SUPPORTS": 43,
+      "PARTIAL": 13,
+      "CONTRADICTS": 2,
+      "IRRELEVANT": 9,
+      "supports_rate": 0.6417910447761194,
+      "supports_or_partial_rate": 0.835820895522388
+    },
+    "1": {
+      "n": 328,
+      "SUPPORTS": 239,
+      "PARTIAL": 81,
+      "CONTRADICTS": 3,
+      "IRRELEVANT": 5,
+      "supports_rate": 0.7286585365853658,
+      "supports_or_partial_rate": 0.975609756097561
+    }
+  },
+  "tokens": {
+    "input": 210847,
+    "output": 14213
+  }
+}
