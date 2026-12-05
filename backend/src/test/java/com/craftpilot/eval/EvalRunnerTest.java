@@ -2,6 +2,7 @@ package com.craftpilot.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.craftpilot.retrieval.RetrievalService;
 import com.craftpilot.runtime.external.InternalServer;
 import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.model.ChatModelGateway;
@@ -210,6 +211,8 @@ class EvalRunnerTest {
     @Autowired AgentSpecResolver specs;
     @Autowired RuntimeVersions versions;
     @Autowired InternalServer internal;
+    @Autowired RetrievalService retrieval;
+    @Autowired org.springframework.core.env.Environment environment;
     private LgWorkerProcess lgWorker;
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
     @MockitoSpyBean ChatModelGateway chat;
@@ -221,6 +224,10 @@ class EvalRunnerTest {
         Instant started = Instant.now();
         Path outDir = EvalOutput.outDir();
         minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
+        if (SETTINGS.suite().equals("retrieval")) {
+            retrievalEvaluation(started, outDir);
+            return;
+        }
         String dataset = EvalOutput.datasetVersion();
         List<JsonNode> researchCases = selected(EvalOutput.datasetItems(mapper, "research-cases", "cases"));
         List<JsonNode> adversarialCases = selected(EvalOutput.datasetItems(mapper, "adversarial-cases", "cases"));
@@ -328,6 +335,92 @@ class EvalRunnerTest {
                         assertThat(r.get("ledger_ok")).as("ledger %s", r).isEqualTo(true);
                     });
         }
+    }
+
+    /**
+     * S5-1 ({@code eval.suite=retrieval}): the opinions dataset is posted as chat feedback on one revision, then every
+     * query in {@link RetrievalEval#QUERIES} goes through {@link RetrievalService#search} exactly as the agent's
+     * {@code evidence_search} calls it. A hit counts for the message its evidence came from. Writes
+     * {@code retrieval-queries.csv} (one row per query) and {@code eval-meta.json} (means and corpus coverage).
+     */
+    private void retrievalEvaluation(Instant started, Path outDir) throws Exception {
+        List<JsonNode> items = EvalOutput.datasetItems(mapper, "opinions", "items");
+        assertThat(items).as("opinions dataset").isNotEmpty();
+        Map<String, Object> corpus = new LinkedHashMap<>();
+        corpus.put("id", "RETRIEVAL");
+        corpus.put("style", Map.of("name", "手工亚麻衬衫", "category", "top"));
+        corpus.put("revisions", List.of(Map.of("key", "V1", "notes", "S5-1 retrieval corpus",
+                "materialCode", "LIN-21", "materialName", "亚麻")));
+        corpus.put("targetRevision", "V1");
+        List<Map<String, Object>> messages = new ArrayList<>();
+        for (JsonNode item : items) {
+            messages.add(Map.of("key", item.path("id").asText(), "revision", "V1", "text", item.path("text").asText()));
+        }
+        corpus.put("messages", messages);
+        corpus.put("polls", List.of());
+        CaseFixture fx = setUpCase(mapper.valueToTree(corpus), UUID.randomUUID());
+        UUID actor = jdbc.sql("SELECT id FROM principal WHERE login = :l").param("l", fx.login())
+                .query(UUID.class).single();
+        Map<UUID, String> itemByEvidence = new LinkedHashMap<>();
+        fx.evidenceByMessage().forEach((key, ids) -> ids.forEach(e -> itemByEvidence.put(e, key)));
+
+        Map<String, java.util.Set<String>> relevant = RetrievalEval.relevantByAttribute(mapper.valueToTree(items));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        List<RetrievalEval.Scores> all = new ArrayList<>();
+        Map<String, List<RetrievalEval.Scores>> byLanguage = new java.util.TreeMap<>();
+        for (RetrievalEval.Query q : RetrievalEval.QUERIES) {
+            long t0 = System.nanoTime();
+            RetrievalService.SearchResult result = retrieval.search(actor, fx.merchant(), fx.surveyId(),
+                    fx.targetRevision(), q.text(), RetrievalEval.TOP_K);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            List<String> ranked = result.hits().stream()
+                    .map(h -> itemByEvidence.getOrDefault(h.evidenceId(), "other:" + h.evidenceId())).toList();
+            RetrievalEval.Scores sc = RetrievalEval.score(ranked, relevant.get(q.attribute()));
+            all.add(sc);
+            byLanguage.computeIfAbsent(q.language(), k -> new ArrayList<>()).add(sc);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("query_id", q.id());
+            row.put("query", q.text());
+            row.put("attribute", q.attribute());
+            row.put("language", q.language());
+            row.put("retrieval_mode", result.retrievalMode());
+            row.put("relevant", sc.relevantCount());
+            row.put("retrieved", sc.retrieved());
+            row.put("recall_at_5", sc.recallAt5());
+            row.put("recall_at_10", sc.recallAt10());
+            row.put("precision_at_5", sc.precisionAt5());
+            row.put("reciprocal_rank", sc.reciprocalRank());
+            row.put("latency_ms", ms);
+            row.put("ranked_items", String.join(";", new java.util.LinkedHashSet<>(ranked)));
+            rows.add(row);
+        }
+        EvalOutput.writeCsv(outDir.resolve("retrieval-queries.csv"), rows);
+
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("suite", "retrieval");
+        meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
+        meta.put("settings", SETTINGS.describe());
+        meta.put("startedAt", started.toString());
+        meta.put("finishedAt", Instant.now().toString());
+        meta.put("dataset", Map.of("opinions", EvalOutput.datasetVersion(),
+                "split", EvalOutput.split().isEmpty() ? "all" : EvalOutput.split()));
+        long withEvidence = fx.evidenceByMessage().values().stream().filter(v -> !v.isEmpty()).count();
+        meta.put("corpus", Map.of("items", items.size(), "itemsWithEvidence", withEvidence,
+                "evidence", itemByEvidence.size()));
+        meta.put("topK", RetrievalEval.TOP_K);
+        meta.put("queries", RetrievalEval.QUERIES.size());
+        meta.put("mean", RetrievalEval.mean(all));
+        Map<String, Object> langMeans = new LinkedHashMap<>();
+        byLanguage.forEach((lang, list) -> langMeans.put(lang, RetrievalEval.mean(list)));
+        meta.put("meanByLanguage", langMeans);
+        meta.put("embeddingModel", SETTINGS.live() ? environment.getProperty("craftpilot.openai.embedding-model")
+                : "stub (constant vector)");
+        meta.put("git", EvalOutput.gitDescribe());
+        meta.put("machine", EvalOutput.machine());
+        Files.writeString(outDir.resolve("eval-meta.json"),
+                mapper.writerWithDefaultPrettyPrinter().writeValueAsString(meta), StandardCharsets.UTF_8);
+        System.out.printf("retrieval: %d queries, mean %s%n", rows.size(), RetrievalEval.mean(all));
+        assertThat(rows).hasSize(RetrievalEval.QUERIES.size());
     }
 
     /** Running total of model spend; enforced only in live mode (stub "cost" is not real money). */

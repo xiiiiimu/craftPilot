@@ -131,6 +131,24 @@ class EvalGuardsTest {
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("eval.path");
     }
 
+    @Test
+    void suiteRunsTheResearchCasesByDefaultOrRetrievalOrLoad() {
+        assertThat(EvalSettings.resolve(props(Map.of()), env(Map.of())).suite()).isEqualTo("runs");
+        EvalSettings retrieval = EvalSettings.resolve(props(Map.of("eval.suite", " Retrieval ")), env(Map.of()));
+        assertThat(retrieval.suite()).isEqualTo("retrieval");
+        assertThat(retrieval.describe()).containsEntry("suite", "retrieval");
+        assertThat(EvalSettings.resolve(props(Map.of("eval.suite", "load")), env(Map.of())).suite()).isEqualTo("load");
+        assertThatThrownBy(() -> EvalSettings.resolve(props(Map.of("eval.suite", "judge")), env(Map.of())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("eval.suite");
+    }
+
+    @Test
+    void theLoadSuiteNeverCallsAProvider() {
+        assertThatThrownBy(() -> EvalSettings.resolve(props(Map.of("eval.suite", "load", "eval.mode", "live")),
+                env(Map.of("CRAFTPILOT_OPENAI_API_KEY", "k"))))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("stub");
+    }
+
     private static Function<String, String> props(Map<String, String> values) {
         return values::get;
     }
