@@ -1,0 +1,17 @@
+{
+  "n": 50,
+  "exact": 0.74,
+  "kappa": 0.3583415597235933,
+  "binary_exact": 0.98,
+  "binary_kappa": 0.8466257668711654,
+  "confusion": {
+    "CONTRADICTS->CONTRADICTS": 1,
+    "CONTRADICTS->IRRELEVANT": 1,
+    "IRRELEVANT->IRRELEVANT": 1,
+    "IRRELEVANT->PARTIAL": 1,
+    "PARTIAL->PARTIAL": 3,
+    "PARTIAL->SUPPORTS": 4,
+    "SUPPORTS->PARTIAL": 7,
+    "SUPPORTS->SUPPORTS": 32
+  }
+}
