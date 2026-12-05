@@ -100,7 +100,7 @@ public class AgentLoop {
                 return;
             }
             if (deadlinePassed(merchant, runId)) {
-                fail(merchant, surveyId, runId, ticketId, "DEADLINE");
+                fail(merchant, surveyId, runId, ticketId, leaseEpoch, "DEADLINE");
                 return;
             }
             if (isCancelRequested(merchant, runId)) {
@@ -136,7 +136,7 @@ public class AgentLoop {
                 if (isCancelRequested(merchant, runId)) {
                     cancel(merchant, surveyId, runId, ticketId);
                 } else {
-                    fail(merchant, surveyId, runId, ticketId, ex.code());
+                    fail(merchant, surveyId, runId, ticketId, leaseEpoch, ex.code());
                 }
                 return;
             }
@@ -177,7 +177,7 @@ public class AgentLoop {
                             WHERE merchant_id = :m AND id = :id
                             """).param("m", merchant).param("id", turnId)
                             .param("modelMs", RuntimeMetrics.millis(failedNanos)).update();
-                    fail(merchant, surveyId, runId, ticketId, "MODEL_" + ex.getClass().getSimpleName());
+                    fail(merchant, surveyId, runId, ticketId, leaseEpoch, "MODEL_" + ex.getClass().getSimpleName());
                     return;
                 }
 
@@ -254,7 +254,7 @@ public class AgentLoop {
                     continue; // one corrective turn
                 }
                 case FinalAnswerValidator.Outcome.Rejected rejected -> {
-                    fail(merchant, surveyId, runId, ticketId, rejected.reason());
+                    fail(merchant, surveyId, runId, ticketId, leaseEpoch, rejected.reason());
                     if ("INCONSISTENT_FINAL".equals(rejected.reason()) && !isTerminal(merchant, runId)) {
                         continue; // as before the extraction: only the consistency stage re-checks the run state
                     }
@@ -305,13 +305,23 @@ public class AgentLoop {
         checkpoints.append(merchant, surveyId, runId, "run-succeeded", "publish", "SUCCEEDED", output);
     }
 
-    private void fail(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, String reason) {
-        jdbc.sql("""
+    /**
+     * Fails the run, but only while this loop still holds {@code leaseEpoch} (as the external gateway does): a worker
+     * whose run was taken over, or cancelled (which also bumps the epoch), changes nothing, and the run is left to
+     * its current owner or to the cancellation. The ticket and the RUN_FAILED event follow the run update.
+     */
+    private void fail(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, long leaseEpoch, String reason) {
+        int updated = jdbc.sql("""
                 UPDATE agent_run SET status = 'FAILED', terminal_reason = :reason, version = version + 1,
                        updated_at = clock_timestamp()
-                WHERE merchant_id = :m AND id = :run
+                WHERE merchant_id = :m AND id = :run AND lease_epoch = :epoch
                   AND status IN ('QUEUED','RUNNING','RECOVERING','CANCEL_REQUESTED')
-                """).param("m", merchant).param("run", runId).param("reason", reason).update();
+                """).param("m", merchant).param("run", runId).param("epoch", leaseEpoch).param("reason", reason)
+                .update();
+        if (updated == 0) {
+            LOG.info("runtime_fail_fenced run={} epoch={} reason={}", runId, leaseEpoch, reason);
+            return;
+        }
         jdbc.sql("""
                 UPDATE ticket SET status = 'FAILED', terminal_reason = :reason, version = version + 1,
                        updated_at = clock_timestamp()

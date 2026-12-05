@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doAnswer;
 
+import com.craftpilot.runtime.external.InternalServer;
 import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.model.ChatModelGateway;
 import com.craftpilot.runtime.model.ChatModelGateway.InferResult;
@@ -73,6 +74,12 @@ import tools.jackson.databind.ObjectMapper;
  * {@code eval.mode} ({@code stub} default, or {@code live}), {@code eval.maxCostUsd} (default 0.50) and
  * {@code eval.dataset} (default {@code v1}; selects {@code eval/*-<version>.json}).
  *
+ * <p>{@code eval.path} picks the agent loop: {@code java} (default, {@code AgentLoop} driven by {@code RunWorker} in
+ * this JVM) or {@code lg} (tickets use the {@code launch-research-lg} workflow and the LangGraph worker in
+ * {@code agent-py/} runs as a child process against the management port, see {@link LgWorkerProcess}). Everything
+ * else (cases, stubs, budget, the CSV columns) is the same, so two output directories compare directly;
+ * {@code eval-meta.json} records the path under {@code settings.path}.
+ *
  * <p>Live mode calls the real chat and embedding providers configured by {@code CRAFTPILOT_CHAT_*} /
  * {@code CRAFTPILOT_OPENAI_*} (environment or {@code .env}); MCP stays on the local stub server. It refuses to start
  * without keys or a positive cap, refuses plans whose worst-case cost exceeds the cap, and stops starting runs once
@@ -98,6 +105,11 @@ class EvalRunnerTest {
     private static final String MINIO_PASSWORD = UUID.randomUUID().toString();
     private static final String BUCKET = "craftpilot-eval";
     private static final String PASSWORD = UUID.randomUUID().toString();
+    private static final String WORKER_SECRET = secret();
+    private static final String RUN_TOKEN_KEY = secret();
+    static final String LG_WORKFLOW = "launch-research-lg";
+    /** eval.path=lg: how long one run may take before the evaluation gives up on the worker. */
+    static final long LG_RUN_TIMEOUT_MS = Long.parseLong(System.getProperty("eval.lgRunTimeoutSeconds", "300")) * 1000;
 
     private static final EvalStubServers STUBS = new EvalStubServers(STUB_LATENCY_MS);
 
@@ -149,6 +161,17 @@ class EvalRunnerTest {
         config.add("craftpilot.runtime.final-consistency-check", EvalRunnerTest::finalConsistencyCheck);
         config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
+        if (SETTINGS.lg()) {
+            // the management port the LangGraph worker talks to; fresh credentials for every evaluation run
+            config.add("craftpilot.internal.enabled", () -> "true");
+            config.add("craftpilot.internal.port", () -> "0");
+            config.add("craftpilot.internal.worker-secret", () -> WORKER_SECRET);
+            config.add("craftpilot.internal.run-token-key", () -> RUN_TOKEN_KEY);
+        }
+    }
+
+    private static String secret() {
+        return UUID.randomUUID().toString().replace("-", "") + UUID.randomUUID().toString().replace("-", "");
     }
 
     @AfterAll
@@ -166,6 +189,8 @@ class EvalRunnerTest {
     @Autowired ChatPricing pricing;
     @Autowired AgentSpecResolver specs;
     @Autowired RuntimeVersions versions;
+    @Autowired InternalServer internal;
+    private LgWorkerProcess lgWorker;
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
     @MockitoSpyBean ChatModelGateway chat;
     /** model_call_attempt.id -> raw response content (the database keeps only 900 characters of it). */
@@ -203,6 +228,21 @@ class EvalRunnerTest {
             return result;
         }).when(chat).infer(any(), any(), any(), anyInt(), any());
 
+        if (SETTINGS.lg()) {
+            lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,
+                    outDir.resolve("agent-py.log"));
+        }
+        try {
+            evaluate(started, outDir, dataset, researchCases, adversarialCases, plannedRuns, budget);
+        } finally {
+            if (lgWorker != null) {
+                lgWorker.close();
+            }
+        }
+    }
+
+    private void evaluate(Instant started, Path outDir, String dataset, List<JsonNode> researchCases,
+                          List<JsonNode> adversarialCases, int plannedRuns, EvalBudget budget) throws Exception {
         UUID foreignEvidence = createDecoyMerchant();
         List<Map<String, Object>> runRows = new ArrayList<>();
         List<Map<String, Object>> turnRows = new ArrayList<>();
@@ -495,16 +535,43 @@ class EvalRunnerTest {
     private UUID runTicket(CaseFixture fx, String objective) {
         HttpHeaders headers = headers(fx.login());
         headers.set("Idempotency-Key", UUID.randomUUID().toString());
+        Map<String, Object> ticket = new LinkedHashMap<>();
+        ticket.put("revisionIds", List.of(fx.targetRevision()));
+        ticket.put("objective", objective);
+        if (SETTINGS.lg()) {
+            ticket.put("workflowId", LG_WORKFLOW);
+        }
         ResponseEntity<JsonNode> created = rest.exchange(
                 "/api/v1/merchants/" + fx.merchant() + "/surveys/" + fx.surveyId() + "/tickets", HttpMethod.POST,
-                new HttpEntity<>(Map.of("revisionIds", List.of(fx.targetRevision()), "objective", objective),
-                        headers), JsonNode.class);
+                new HttpEntity<>(ticket, headers), JsonNode.class);
         assertThat(created.getStatusCode().is2xxSuccessful()).as("ticket for %s", fx.caseId()).isTrue();
         UUID runId = UUID.fromString(created.getBody().path("runId").asText());
+        if (SETTINGS.lg()) {
+            awaitLgRun(fx, runId);
+            return runId;
+        }
         for (int i = 0; i < 10 && !TERMINAL.contains(status(fx.merchant(), runId)); i++) {
             worker.claimAndRun(1);
         }
         return runId;
+    }
+
+    /** eval.path=lg: the Python worker claims the run on its own; wait for Java to record a terminal state. */
+    private void awaitLgRun(CaseFixture fx, UUID runId) {
+        long deadline = System.currentTimeMillis() + LG_RUN_TIMEOUT_MS;
+        String status = status(fx.merchant(), runId);
+        while (!TERMINAL.contains(status)) {
+            assertThat(lgWorker.alive()).as("LangGraph worker exited (see agent-py.log)").isTrue();
+            assertThat(System.currentTimeMillis()).as("lg run %s of %s still %s", runId, fx.caseId(), status)
+                    .isLessThan(deadline);
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(ex);
+            }
+            status = status(fx.merchant(), runId);
+        }
     }
 
     private String status(UUID merchant, UUID runId) {

@@ -330,6 +330,47 @@ class ExternalMcpServerTest {
         assertThat(invocations(w.run())).isZero();
     }
 
+    @Test
+    void businessErrorEndsTheRunLikeTheJavaLoop() {
+        Worker w = claimNew("lg-a");
+        modelTurn(w, "k1");
+        String session = initialize(w.token());
+        jdbc.sql("UPDATE agent_run SET max_tool_calls = 0 WHERE merchant_id = :m AND id = :id")
+                .param("m", fixture.merchant).param("id", w.run()).update();
+
+        Reply reply = toolsCall(w.token(), session, "survey_get_stats", Map.of("revisionId", fixture.revision),
+                "t1_stats");
+
+        assertThat(reply.body().path("result").path("isError").asBoolean()).isTrue();
+        assertThat(jdbc.sql("SELECT status || ':' || terminal_reason FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", fixture.merchant).param("id", w.run()).query(String.class).single())
+                .isEqualTo("FAILED:MAX_TOOL_CALLS_EXCEEDED");
+        Reply next = toolsCall(w.token(), session, "sample_get_snapshot", Map.of("revisionId", fixture.revision),
+                "t1_sample");
+        assertThat(next.status()).isEqualTo(409);
+        assertThat(next.body().path("error").path("data").path("code").asText()).isEqualTo("RUN_NOT_ACTIVE");
+    }
+
+    @Test
+    void modelArgumentsThatAreNotJsonFailTheRunLikeTheJavaLoop() {
+        Worker w = claimNew("lg-a");
+        CALL_PREFIX.set("bad");
+        modelTurn(w, "k1");
+        jdbc.sql("""
+                UPDATE agent_turn SET tool_batch_json = jsonb_set(tool_batch_json, '{0,arguments}', '"{not json"')
+                WHERE merchant_id = :m AND run_id = :run
+                """).param("m", fixture.merchant).param("run", w.run()).update();
+        String session = initialize(w.token());
+
+        Reply reply = toolsCall(w.token(), session, "survey_get_stats", Map.of(), "bad_stats");
+
+        assertThat(reply.status()).isEqualTo(200);
+        assertThat(reply.body().path("result").path("isError").asBoolean()).isTrue();
+        assertThat(jdbc.sql("SELECT status || ':' || terminal_reason FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", fixture.merchant).param("id", w.run()).query(String.class).single())
+                .isEqualTo("FAILED:INVALID_REQUEST");
+    }
+
     // ------------------------------------------------------------------ fencing: refused before the broker
 
     @Test

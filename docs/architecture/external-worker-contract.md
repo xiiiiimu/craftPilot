@@ -80,12 +80,15 @@
   "runId": "…", "leaseEpoch": 3, "leaseUntil": "…", "runToken": "v1.…",
   "resumed": true,
   "objective": "…", "revisionIds": ["…"],
+  "taskMessage": "Survey … objective: …. Authorized revisions: [...]. Active evidence count: 12. …",
   "prompt": {"specId": "research-agent-r3", "version": "2", "contentHash": "…", "instructions": "…"},
   "limits": {"maxTurns": 8, "maxToolCalls": 16, "tokenBudget": 24000, "leaseSeconds": 30}
 }
 ```
 
 `resumed=true` 表示这是接手的 Run，Worker 需要先读 transcript（3.4）。提示词由 Java 下发，Worker 不自带提示词。
+
+`taskMessage` 是 Java 循环每轮放在第一条 user 消息里的任务描述（`ContextBuilder.taskMessage`：调查 ID、目标、授权版本、有效证据数、未关闭问题数），在领取时按当时的数据算好下发，Worker 原样作为 `messages[1]`。这样两条路径给模型的任务描述相同；差别是 Java 循环每轮重算计数，外部 Worker 用领取时的值（一个 Run 运行期间这些计数通常不变）。
 
 **Java 侧的配套改动**：`RunWorker.claimOne` 的候选条件加上 `NOT (workflow_id = 'launch-research-lg' AND status <> 'CANCEL_REQUESTED')`，避免和外部 Worker 抢同一个 Run。
 
@@ -164,7 +167,7 @@
 - `tools/call` 的绑定规则：必须在 `_meta` 里带 `"craftpilot/callId"`，值是**本 Run 最近一个 `RESPONSE_COMMITTED` 轮次**的 `tool_batch_json` 中的某个 call id，并且 `name` 和 `arguments` 必须与模型发出的一致。`arguments` 按 **JSON 值**比较：把模型发出的参数字符串解析成 JSON，与请求里的 `arguments` 对象做深度相等比较（键的顺序和空白不影响，值和类型必须相同）；MCP 的 `arguments` 是对象，Worker 拿不到原始字符串，所以不按字符串哈希比较。比较通过后，交给 `ToolBroker` 执行的是**模型发出的原始字符串**，因此 `operation_key` 与 Java 循环完全相同。否则返回 HTTP 200 的 JSON-RPC 错误（`error.code = -32602`，`error.data.code = TOOL_CALL_NOT_REQUESTED`），不写 `tool_invocation`。
   - 这样 Worker 不能绕过模型凭空调工具，也不能篡改参数；`turnId` 和 `ordinal` 也有了确定的来源。
 - 执行一律走 `ToolBroker.dispatch(actor, merchant, survey, run, task, turnId, epoch, ordinal, name, arguments, callId)`。白名单、schema 校验、工具次数上限、epoch fencing、`tool_invocation` 记录、幂等都保持不变。
-- 返回格式：`content: [{type: "text", text: <JSON>}]`，同时给 `structuredContent`。业务错误（如 `MAX_TOOL_CALLS_EXCEEDED`、`FORBIDDEN`）按 MCP 惯例返回 `isError: true`，内容只含 `code`。令牌无效（2.3 第 1 步）返回 HTTP 401，`error.data.code = RUN_TOKEN_INVALID`；fencing 和取消类错误（2.3 第 2、3 步）返回 HTTP 409，body 是 JSON-RPC 错误（`error.code = -32001`，`error.data.code` 为 `LEASE_FENCE` / `RUN_CANCELLED` / `DEADLINE` / `RUN_NOT_ACTIVE`），**不会进入 `ToolBroker`，也不写 `tool_invocation`**。Worker 收到后停止。令牌校验先于 MCP 会话检查，所以 epoch 变化时 Worker 看到的是 `LEASE_FENCE`，而不是会话失效。
+- 返回格式：`content: [{type: "text", text: <JSON>}]`，同时给 `structuredContent`。业务错误（如 `MAX_TOOL_CALLS_EXCEEDED`、`FORBIDDEN`、参数不符合 schema 的 `INVALID_REQUEST`）按 MCP 惯例返回 `isError: true`，内容只含 `code`；**同时 Java 把 Run 判为 `FAILED`，原因就是这个 code**，与 Java 循环一致（那里 `ToolBroker` 的拒绝会让 `RunWorker` 把 Run 判失败）。Worker 的下一次调用会收到 409 `RUN_NOT_ACTIVE`。模型发出的参数本身不是合法 JSON 时，Worker 无法原样复现，这种调用只按 call id 和工具名绑定，交给 `ToolBroker` 的仍是模型的原始字符串（结果同样是 `INVALID_REQUEST`、Run 失败）。工具执行本身出错（`ToolBroker` 返回 `{"ok": false, …}`）不算业务错误，结果照常返回给模型，Run 继续。令牌无效（2.3 第 1 步）返回 HTTP 401，`error.data.code = RUN_TOKEN_INVALID`；fencing 和取消类错误（2.3 第 2、3 步）返回 HTTP 409，body 是 JSON-RPC 错误（`error.code = -32001`，`error.data.code` 为 `LEASE_FENCE` / `RUN_CANCELLED` / `DEADLINE` / `RUN_NOT_ACTIVE`），**不会进入 `ToolBroker`，也不写 `tool_invocation`**。Worker 收到后停止。令牌校验先于 MCP 会话检查，所以 epoch 变化时 Worker 看到的是 `LEASE_FENCE`，而不是会话失效。
 
 ## 6. 最终答案：`POST /internal/v1/runs/{runId}/final`
 

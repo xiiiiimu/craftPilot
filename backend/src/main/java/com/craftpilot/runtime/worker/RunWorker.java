@@ -4,6 +4,7 @@ import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.lease.LeaseHeartbeat;
+import com.craftpilot.runtime.ledger.OrphanRecovery;
 import com.craftpilot.runtime.lease.RenewOutcome;
 import com.craftpilot.runtime.workflow.AgentLoop;
 import com.craftpilot.runtime.workflow.SupervisorLoop;
@@ -28,12 +29,13 @@ public class RunWorker {
     private final SupervisorLoop supervisor;
     private final CheckpointService checkpoints;
     private final LeaseHeartbeat heartbeat;
+    private final OrphanRecovery orphans;
     private final String workerId;
     private final Duration leaseTtl;
     private final boolean enabled;
 
     public RunWorker(JdbcClient jdbc, TransactionTemplate tx, AgentLoop loop, SupervisorLoop supervisor,
-                     CheckpointService checkpoints, LeaseHeartbeat heartbeat,
+                     CheckpointService checkpoints, LeaseHeartbeat heartbeat, OrphanRecovery orphans,
                      @Value("${craftpilot.runtime.worker-id:}") String configuredWorkerId,
                      @Value("${craftpilot.runtime.lease-seconds:30}") long leaseSeconds,
                      @Value("${craftpilot.runtime.worker-enabled:true}") boolean enabled) {
@@ -43,6 +45,7 @@ public class RunWorker {
         this.supervisor = supervisor;
         this.checkpoints = checkpoints;
         this.heartbeat = heartbeat;
+        this.orphans = orphans;
         this.workerId = configuredWorkerId == null || configuredWorkerId.isBlank()
                 ? "runtime-" + UUID.randomUUID() : configuredWorkerId;
         this.leaseTtl = Duration.ofSeconds(leaseSeconds);
@@ -101,6 +104,15 @@ public class RunWorker {
     }
 
     private Claim claimOne() {
+        Claim claim = claimCandidate();
+        if (claim != null && "RECOVERING".equals(claim.status())) {
+            // the previous owner died or lost its lease: clean up the model call it may have left in flight
+            orphans.recover(claim.merchantId(), claim.surveyId(), claim.runId(), claim.leaseEpoch());
+        }
+        return claim;
+    }
+
+    private Claim claimCandidate() {
         return jdbc.sql("""
                 WITH candidate AS (
                     SELECT merchant_id, id

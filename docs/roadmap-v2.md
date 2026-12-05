@@ -45,23 +45,23 @@
 | S1-0 | 外部 Worker 契约文档（`docs/architecture/external-worker-contract.md`）：领取 / 心跳 / 放弃、按 Run 签发并绑定 epoch 的令牌、模型网关、MCP Server、最终答案提交、状态重建、监听范围与服务凭据。**确认后才开始 S1-1** | ✅ #18 |
 | S1-1 | 抽出 `FinalAnswerValidator`（解析、合法取值、一致性、证据四道校验），行为不变 | ✅ #19 |
 | S1-2 | 新工作流 `launch-research-lg`（默认仍走 Java 循环），Java 领取时排除它；领取、心跳、放弃接口和 Run 令牌 | ✅ #21 |
-| S1-3 | 模型网关：OpenAI 兼容，调用前预留、调用后结算，幂等键 | 🔄 |
-| S1-4 | MCP Server：开放现有 6 个工具，一律走 `ToolBroker`；工具调用绑定到模型实际发出的 call id | 🔄 |
-| S1-5 | 最终答案提交接口（复用 S1-1）和 transcript 接口 | 🔄 |
+| S1-3 | 模型网关：OpenAI 兼容，调用前预留、调用后结算，幂等键 | ✅ #22 |
+| S1-4 | MCP Server：开放现有 6 个工具，一律走 `ToolBroker`；工具调用绑定到模型实际发出的 call id | ✅ #22 |
+| S1-5 | 最终答案提交接口（复用 S1-1）和 transcript 接口 | ✅ #22 |
 
 ### S2 Python 推理侧
 
 | # | 内容 | 状态 |
 |---|---|---|
-| S2-1 | `agent-py/`：LangGraph 研究 Agent，第一版和 Java 等价（同一提示词、同样的最近 6 轮窗口） | ⬜ |
-| S2-2 | MCP 调工具、模型请求发 Java 网关；状态只放内存，中断后从 transcript 重建 | ⬜ |
-| S2-3 | pytest 加桩服务；CI 增加 Python job | ⬜ |
+| S2-1 | `agent-py/`：LangGraph 研究 Agent，第一版和 Java 等价（同一提示词、同样的最近 6 轮窗口） | 🔄 |
+| S2-2 | MCP 调工具、模型请求发 Java 网关；状态只放内存，中断后从 transcript 重建 | 🔄 |
+| S2-3 | pytest 加桩服务；CI 增加 Python job | 🔄 |
 
 ### S3 对比评测
 
 | # | 内容 | 状态 |
 |---|---|---|
-| S3-1 | 评测运行器支持 `eval.path=java\|lg` | ⬜ |
+| S3-1 | 评测运行器支持 `eval.path=java\|lg` | 🔄 |
 | S3-2 | dev 集上对比，按上面的选型标准决定；选定后跑一次 test 集 | ⬜ |
 
 ### S4 Round 4 上下文编排（在选定的路径上做）

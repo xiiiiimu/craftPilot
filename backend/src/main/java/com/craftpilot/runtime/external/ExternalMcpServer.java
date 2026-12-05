@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.JsonNodeFactory;
@@ -32,7 +33,9 @@ import tools.jackson.databind.node.JsonNodeFactory;
  * ones the model sent (arguments compared as JSON values). The broker then runs the model's own argument string
  * with that turn's id and ordinal, so the {@code operation_key} is the one the Java loop would use and a repeated
  * call is answered from {@code tool_invocation} without running or counting again. Anything else is a JSON-RPC
- * error {@code -32602} with {@code data.code = TOOL_CALL_NOT_REQUESTED}.
+ * error {@code -32602} with {@code data.code = TOOL_CALL_NOT_REQUESTED}. A broker refusal that is not a stop code
+ * (tool budget, unknown tool, invalid arguments) fails the run with that code, as RunWorker does for the Java loop,
+ * and is returned as {@code isError} with only the code.
  */
 @Service
 public class ExternalMcpServer {
@@ -62,14 +65,16 @@ public class ExternalMcpServer {
     private final RunTokenService tokens;
     private final ExternalRunService runs;
     private final ToolBroker broker;
+    private final TransactionTemplate tx;
 
     public ExternalMcpServer(JdbcClient jdbc, ObjectMapper mapper, RunTokenService tokens, ExternalRunService runs,
-                             ToolBroker broker) {
+                             ToolBroker broker, TransactionTemplate tx) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tokens = tokens;
         this.runs = runs;
         this.broker = broker;
+        this.tx = tx;
     }
 
     public Response handle(String token, String sessionId, JsonNode request) {
@@ -167,6 +172,12 @@ public class ExternalMcpServer {
             if (STOP_CODES.contains(ex.code())) {
                 return error(409, id, -32001, ex.getMessage(), ex.code());
             }
+            // In the Java loop a broker refusal (tool budget, unknown tool, arguments failing the schema) leaves
+            // executeResearch and RunWorker fails the run with that code; the external path ends the run the same
+            // way, so both paths fail the same runs. The worker sees isError now and 409 on its next call.
+            tx.executeWithoutResult(status -> runs.failRun(claims.merchantId(), claims.surveyId(), claims.runId(),
+                    claims.ticketId(), claims.leaseEpoch(), ex.code()));
+            LOG.info("external_mcp_tool_refused run={} tool={} code={}", claims.runId(), name, ex.code());
             Map<String, Object> code = Map.of("code", ex.code());
             return result(id, toolResult(code, true));
         }
@@ -201,7 +212,9 @@ public class ExternalMcpServer {
             try {
                 modelArguments = mapper.readTree(raw);
             } catch (RuntimeException ex) {
-                return null;
+                // the model sent arguments that are not JSON: no worker can repeat them, so the call is bound by
+                // id and name alone and the broker gets the model's string (and refuses it, as in the Java loop)
+                return new Bound(latest.getKey(), call.path("ordinal").asInt(), raw);
             }
             return modelArguments.equals(arguments)
                     ? new Bound(latest.getKey(), call.path("ordinal").asInt(), raw) : null;

@@ -116,6 +116,21 @@ class EvalGuardsTest {
         }
     }
 
+    @Test
+    void pathSelectsTheJavaLoopByDefaultOrTheLangGraphWorker() {
+        EvalSettings java = EvalSettings.resolve(props(Map.of()), env(Map.of()));
+        EvalSettings lg = EvalSettings.resolve(props(Map.of("eval.path", " LG ")), env(Map.of()));
+
+        assertThat(java.path()).isEqualTo("java");
+        assertThat(java.lg()).isFalse();
+        assertThat(java.describe()).containsEntry("path", "java");
+        assertThat(lg.path()).isEqualTo("lg");
+        assertThat(lg.lg()).isTrue();
+        assertThat(lg.describe()).containsEntry("path", "lg");
+        assertThatThrownBy(() -> EvalSettings.resolve(props(Map.of("eval.path", "python")), env(Map.of())))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("eval.path");
+    }
+
     private static Function<String, String> props(Map<String, String> values) {
         return values::get;
     }

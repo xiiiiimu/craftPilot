@@ -1,0 +1,4 @@
+# Runtime dependencies of the CraftPilot LangGraph worker. Exact versions; the full transitive set is pinned in
+# constraints.txt (pip install -r requirements.txt -c constraints.txt).
+langgraph==1.2.25
+httpx==0.29.0
