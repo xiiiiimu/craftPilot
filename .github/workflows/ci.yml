@@ -42,6 +42,11 @@ jobs:
       - name: Run pytest (stub Java runtime, no network)
         run: python -m pytest -p no:cacheprovider
 
+      # evaluation scripts (scripts/eval): standard library only, no network
+      - name: Run evaluation script tests
+        working-directory: ${{ github.workspace }}
+        run: python -m unittest discover -s scripts/eval -p "test_*.py" -v
+
   verify:
     name: Build, test and repository security
     runs-on: ubuntu-24.04
