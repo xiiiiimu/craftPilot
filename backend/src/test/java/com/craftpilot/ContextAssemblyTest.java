@@ -3,6 +3,7 @@ package com.craftpilot;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.craftpilot.runtime.context.ContextBuilder;
+import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.worker.RunWorker;
 import com.sun.net.httpserver.HttpServer;
 import io.minio.MakeBucketArgs;
@@ -143,6 +144,7 @@ class ContextAssemblyTest {
     @Autowired JdbcClient jdbc;
     @Autowired RunWorker worker;
     @Autowired ContextBuilder contexts;
+    @Autowired AgentSpecResolver specs;
 
     static ExternalWorkerFixture fixture;
     static UUID evidence;
@@ -176,6 +178,32 @@ class ContextAssemblyTest {
 
         assertThat(forLong).isEqualTo(forShort);
         assertThat(forLong).isLessThanOrEqualTo(5);
+    }
+
+    @Test
+    void theSnapshotRecordsThePromptVersionModelOutputCapEvidenceSentAndTurnsLeftOut() {
+        SCRIPT.add(toolTurn(call("s1", "evidence_search",
+                Map.of("revisionId", fixture.revision.toString(), "query", "掉毛"))));
+        UUID run = runWithToolTurns(6);
+
+        var spec = specs.research();
+        List<Map<String, Object>> snapshots = jdbc.sql("""
+                SELECT t.turn_no, c.instruction_version, c.model_name, c.max_output_tokens,
+                       c.evidence_refs_json::text AS refs, c.omitted_reason
+                FROM agent_turn t JOIN context_snapshot c ON c.merchant_id = t.merchant_id AND c.id = t.context_id
+                WHERE t.merchant_id = :m AND t.run_id = :run ORDER BY t.turn_no
+                """).param("m", fixture.merchant).param("run", run).query().listOfRows();
+        assertThat(snapshots).hasSize(8);
+        for (Map<String, Object> s : snapshots) {
+            assertThat(s.get("instruction_version")).isEqualTo(spec.id() + "@" + spec.version());
+            assertThat(s.get("model_name")).isEqualTo("gpt-4o-mini");
+            assertThat(s.get("max_output_tokens")).isEqualTo(800);
+        }
+        // turn 2 sees the search result; by turn 8 the 6-turn window has dropped turn 1 and its evidence
+        assertThat(JSON.readTree((String) snapshots.get(1).get("refs")).toString()).contains(evidence.toString());
+        assertThat(snapshots.get(1).get("omitted_reason")).isEqualTo("");
+        assertThat(JSON.readTree((String) snapshots.get(7).get("refs"))).isEmpty();
+        assertThat(snapshots.get(7).get("omitted_reason")).isEqualTo("window: turns 1-1 not sent (last 6 kept)");
     }
 
     // ---------------------------------------------------------------- helpers

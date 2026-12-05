@@ -83,7 +83,9 @@ public class AgentLoop {
 
     public void executeResearch(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId,
                                 long leaseEpoch, LeaseHandle lease) {
-        String instructions = specs.research().instructions();
+        AgentSpecResolver.ResolvedSpec spec = specs.research();
+        String instructions = spec.instructions();
+        String instructionVersion = ContextBuilder.instructionVersion(spec.id(), spec.version());
         var ticket = jdbc.sql("""
                 SELECT r.ticket_id, t.objective
                 FROM agent_run r JOIN ticket t ON t.merchant_id = r.merchant_id AND t.id = r.ticket_id
@@ -114,11 +116,12 @@ public class AgentLoop {
                     """).param("m", merchant).param("run", runId).query(Integer.class).single();
 
             long contextStart = System.nanoTime();
-            List<Map<String, Object>> messages = contexts.buildMessages(
+            ContextBuilder.BuiltContext context = contexts.build(
                     merchant, surveyId, runId, ticketId, taskId, instructions, objective);
+            List<Map<String, Object>> messages = context.messages();
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
-            UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, instructions, messages,
-                    toolSchemas, List.of(), inputEstimate, null);
+            UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
+                    inputEstimate, context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS));
             long contextNanos = System.nanoTime() - contextStart;
             metrics.contextBuild("research", contextNanos);
 

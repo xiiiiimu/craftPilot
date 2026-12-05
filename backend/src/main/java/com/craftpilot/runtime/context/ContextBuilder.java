@@ -2,13 +2,16 @@ package com.craftpilot.runtime.context;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -21,27 +24,59 @@ public class ContextBuilder {
         this.mapper = mapper;
     }
 
+    /**
+     * What a snapshot records besides the messages (round4-todo 5): the real prompt version, the model and its
+     * max_tokens, the context layout, the evidence IDs present in the messages, which turns were left out and why,
+     * and (layered layout) the token estimate of each layer.
+     */
+    public record SnapshotMeta(String instructionVersion, String modelName, int maxOutputTokens, String contextMode,
+                               List<UUID> evidenceRefs, String omitted, Map<String, Object> layers) {}
+
+    /** The messages for one model call and what the snapshot should say about them. */
+    public record BuiltContext(List<Map<String, Object>> messages, List<UUID> evidenceRefs, String omitted,
+                               String mode, Map<String, Object> layers) {
+        public SnapshotMeta meta(String instructionVersion, String modelName, int maxOutputTokens) {
+            return new SnapshotMeta(instructionVersion, modelName, maxOutputTokens, mode, evidenceRefs, omitted,
+                    layers);
+        }
+    }
+
+    public static final String LEGACY = "legacy";
+    static final int LEGACY_WINDOW = 6;
+
     @Transactional
-    public UUID persist(UUID merchant, UUID surveyId, UUID runId, UUID taskId, String instructions,
-                        List<Map<String, Object>> messages, List<Map<String, Object>> toolSchemas,
-                        List<UUID> evidenceRefs, int tokenEstimate, String omitted) {
+    public UUID persist(UUID merchant, UUID surveyId, UUID runId, UUID taskId, List<Map<String, Object>> messages,
+                        List<Map<String, Object>> toolSchemas, int tokenEstimate, SnapshotMeta meta) {
         UUID id = UUID.randomUUID();
         try {
             jdbc.sql("""
                     INSERT INTO context_snapshot
                     (merchant_id, id, survey_id, run_id, task_id, instruction_version, messages_json,
-                     tool_schemas_json, evidence_refs_json, token_estimate, omitted_reason)
-                    VALUES (:m, :id, :survey, :run, :task, 'r3-ctx-1', CAST(:messages AS jsonb),
-                            CAST(:tools AS jsonb), CAST(:evidence AS jsonb), :tokens, :omitted)
+                     tool_schemas_json, evidence_refs_json, token_estimate, omitted_reason, model_name,
+                     max_output_tokens, context_mode, layers_json)
+                    VALUES (:m, :id, :survey, :run, :task, :version, CAST(:messages AS jsonb),
+                            CAST(:tools AS jsonb), CAST(:evidence AS jsonb), :tokens, :omitted, :model,
+                            :maxOut, :mode, CAST(:layers AS jsonb))
                     """).param("m", merchant).param("id", id).param("survey", surveyId).param("run", runId)
-                    .param("task", taskId).param("messages", mapper.writeValueAsString(messages))
+                    .param("task", taskId).param("version", clip(meta.instructionVersion(), 40))
+                    .param("messages", mapper.writeValueAsString(messages))
                     .param("tools", mapper.writeValueAsString(toolSchemas))
-                    .param("evidence", mapper.writeValueAsString(evidenceRefs))
-                    .param("tokens", tokenEstimate).param("omitted", omitted == null ? "" : omitted).update();
+                    .param("evidence", mapper.writeValueAsString(meta.evidenceRefs()))
+                    .param("tokens", tokenEstimate)
+                    .param("omitted", meta.omitted() == null ? "" : clip(meta.omitted(), 200))
+                    .param("model", clip(meta.modelName(), 80)).param("maxOut", meta.maxOutputTokens())
+                    .param("mode", meta.contextMode())
+                    .param("layers", meta.layers() == null ? null : mapper.writeValueAsString(meta.layers()))
+                    .update();
         } catch (Exception ex) {
             throw new IllegalStateException(ex);
         }
         return id;
+    }
+
+    /** Spec or skill id and version as recorded in context_snapshot.instruction_version. */
+    public static String instructionVersion(String id, String version) {
+        return id + "@" + version;
     }
 
     public List<Map<String, Object>> buildMessages(UUID merchant, UUID surveyId, UUID runId, UUID ticketId,
@@ -51,8 +86,68 @@ public class ContextBuilder {
 
     public List<Map<String, Object>> buildMessages(UUID merchant, UUID surveyId, UUID runId, UUID ticketId,
                                                   UUID taskId, String instructions, String objective) {
+        return build(merchant, surveyId, runId, ticketId, taskId, instructions, objective).messages();
+    }
+
+    /** The pre-S4 layout (system prompt, task message, last 6 turns) with what the snapshot should record. */
+    public BuiltContext build(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, UUID taskId,
+                              String instructions, String objective) {
         String task = authorizedSummary(merchant, surveyId, ticketId, objective);
-        return legacyMessages(mapper, instructions, task, loadHistory(merchant, runId, taskId));
+        List<TurnRecord> history = loadHistory(merchant, runId, taskId);
+        List<Map<String, Object>> messages = legacyMessages(mapper, instructions, task, history);
+        int dropped = Math.max(0, history.size() - LEGACY_WINDOW);
+        String omitted = dropped == 0 ? "" : "window: turns " + history.get(0).turnNo() + "-"
+                + history.get(dropped - 1).turnNo() + " not sent (last " + LEGACY_WINDOW + " kept)";
+        return new BuiltContext(messages, evidenceRefs(mapper, messages), omitted, LEGACY, null);
+    }
+
+    /**
+     * Evidence IDs present in the messages: every {@code evidenceId} field (and {@code validIds} entry) in a tool
+     * message, in order of appearance.
+     */
+    public static List<UUID> evidenceRefs(ObjectMapper mapper, List<Map<String, Object>> messages) {
+        Set<UUID> out = new LinkedHashSet<>();
+        for (Map<String, Object> message : messages) {
+            if (!"tool".equals(message.get("role")) || !(message.get("content") instanceof String content)) {
+                continue;
+            }
+            try {
+                collectEvidence(mapper.readTree(content), out);
+            } catch (Exception ignored) {
+                // not JSON: carries no structured evidence ID
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    static void collectEvidence(JsonNode node, Set<UUID> out) {
+        if (node.isObject()) {
+            for (var field : node.properties()) {
+                if (field.getKey().equals("evidenceId")) {
+                    addUuid(field.getValue(), out);
+                } else if (field.getKey().equals("validIds")) {
+                    field.getValue().forEach(v -> addUuid(v, out));
+                } else {
+                    collectEvidence(field.getValue(), out);
+                }
+            }
+        } else if (node.isArray()) {
+            node.forEach(child -> collectEvidence(child, out));
+        }
+    }
+
+    private static void addUuid(JsonNode value, Set<UUID> out) {
+        if (value != null && value.isString()) {
+            try {
+                out.add(UUID.fromString(value.asString()));
+            } catch (IllegalArgumentException ignored) {
+                // not an ID
+            }
+        }
+    }
+
+    static String clip(String value, int max) {
+        return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
     /** One committed turn of a run (or of one task of it) with the results of its tool calls. */
@@ -108,7 +203,7 @@ public class ContextBuilder {
         messages.add(Map.of("role", "system", "content", instructions));
         messages.add(Map.of("role", "user", "content", task));
         // a fixed window of the last 6 turns (not a token budget)
-        int start = Math.max(0, history.size() - 6);
+        int start = Math.max(0, history.size() - LEGACY_WINDOW);
         for (int i = start; i < history.size(); i++) {
             TurnRecord turn = history.get(i);
             messages.addAll(turnMessages(mapper, turn, turn.summary()));

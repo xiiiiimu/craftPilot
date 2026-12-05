@@ -215,12 +215,15 @@ public class SupervisorLoop {
                 return Map.of("ok", false, "error", "CANCELLED_OR_LEASE");
             }
             long contextStart = System.nanoTime();
-            List<Map<String, Object>> messages = contexts.buildMessages(
+            ContextBuilder.BuiltContext context = contexts.build(
                     merchant, surveyId, runId, ticketId, taskId, instructions,
                     "[role=" + role + "] " + objective + " revisionId=" + revisionId);
+            List<Map<String, Object>> messages = context.messages();
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
-            UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, instructions, messages,
-                    toolSchemas, List.of(), inputEstimate, null);
+            UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
+                    inputEstimate, context.meta(ContextBuilder.instructionVersion(
+                            String.valueOf(skill.get("skillId")), String.valueOf(skill.get("version"))),
+                            chat.modelName(), WORKER_MAX_OUTPUT_TOKENS));
             long contextNanos = System.nanoTime() - contextStart;
             metrics.contextBuild("supervisor-worker", contextNanos);
             // Budget refusals (MAX_TURNS_EXCEEDED, ...) propagate; planAndFanout records their code.
