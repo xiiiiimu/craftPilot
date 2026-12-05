@@ -148,7 +148,7 @@
 ### 4.3 需要的迁移（在 S1-2 / S1-3 中新建，不改旧迁移）
 
 - `workflow_release` 新增一行 `launch-research-lg`；`AssignmentService` 的工作流白名单在开关打开时才接受它。
-- `agent_turn` 新增 `idempotency_key`（在 `merchant_id, run_id, idempotency_key` 上建唯一索引，允许为空）、`request_hash`、`response_content text`（完整回复，最终答案校验读这一列，不读截到 900 字符的 `response_summary`）。
+- `agent_turn` 新增 `idempotency_key`（在 `merchant_id, run_id, idempotency_key` 上建唯一索引，允许为空）、`request_hash`、`response_content text`（完整回复，最终答案校验读这一列，不读截到 900 字符的 `response_summary`）、`finish_reason`（上游返回的 `finish_reason`，幂等重放时原样返回，保证重放的响应与第一次完全相同）。迁移为 `V15__external_gateway_turns.sql`；S1-5 另有 `V16__external_final_outcome.sql`（`agent_turn.final_outcome`，最终答案的幂等结果）。
 
 ## 5. MCP Server
 
@@ -156,12 +156,12 @@
 
 - `POST /internal/mcp`，Streamable HTTP，协议版本 `2025-06-18`。第一版**只返回 JSON 响应，不开 SSE 流**；`GET /internal/mcp` 返回 405。
 - 支持的方法：`initialize`、`notifications/initialized`、`ping`、`tools/list`、`tools/call`。
-- `initialize` 要求带服务凭据和 Run 令牌，返回 `Mcp-Session-Id`。会话绑定到（runId, epoch），之后每个请求仍然重新校验令牌。epoch 变化后会话失效，返回 404，按 MCP 规范客户端需要重新 initialize。
+- `initialize` 要求带服务凭据和 Run 令牌，返回 `Mcp-Session-Id`。会话绑定到（runId, epoch, workerId），之后每个请求仍然重新校验令牌。除 initialize 外，请求不带 `Mcp-Session-Id` 头返回 HTTP 400（`error.data.code = SESSION_REQUIRED`）；会话不存在或 epoch 已变化返回 404（`SESSION_NOT_FOUND`），按 MCP 规范客户端需要重新 initialize。会话保存在 Java 进程内存里，Java 重启后同样返回 404。
 
 ### 5.2 工具
 
 - `tools/list` 返回 6 个工具：`sample_get_snapshot`、`survey_get_stats`、`evidence_search`、`evidence_verify`、`vision_get_comparison`、`mcp_material_lookup`。schema 取自 `tool_release`，与模型网关下发的完全一致。
-- `tools/call` 的绑定规则：必须在 `_meta` 里带 `"craftpilot/callId"`，值是**本 Run 最近一个 `RESPONSE_COMMITTED` 轮次**的 `tool_batch_json` 中的某个 call id，并且 `name` 和 `arguments`（按原始字符串的哈希）必须与模型发出的完全一致。否则返回 JSON-RPC 错误，code 映射为 `TOOL_CALL_NOT_REQUESTED`。
+- `tools/call` 的绑定规则：必须在 `_meta` 里带 `"craftpilot/callId"`，值是**本 Run 最近一个 `RESPONSE_COMMITTED` 轮次**的 `tool_batch_json` 中的某个 call id，并且 `name` 和 `arguments` 必须与模型发出的一致。`arguments` 按 **JSON 值**比较：把模型发出的参数字符串解析成 JSON，与请求里的 `arguments` 对象做深度相等比较（键的顺序和空白不影响，值和类型必须相同）；MCP 的 `arguments` 是对象，Worker 拿不到原始字符串，所以不按字符串哈希比较。比较通过后，交给 `ToolBroker` 执行的是**模型发出的原始字符串**，因此 `operation_key` 与 Java 循环完全相同。否则返回 HTTP 200 的 JSON-RPC 错误（`error.code = -32602`，`error.data.code = TOOL_CALL_NOT_REQUESTED`），不写 `tool_invocation`。
   - 这样 Worker 不能绕过模型凭空调工具，也不能篡改参数；`turnId` 和 `ordinal` 也有了确定的来源。
 - 执行一律走 `ToolBroker.dispatch(actor, merchant, survey, run, task, turnId, epoch, ordinal, name, arguments, callId)`。白名单、schema 校验、工具次数上限、epoch fencing、`tool_invocation` 记录、幂等都保持不变。
 - 返回格式：`content: [{type: "text", text: <JSON>}]`，同时给 `structuredContent`。业务错误（如 `MAX_TOOL_CALLS_EXCEEDED`、`FORBIDDEN`）按 MCP 惯例返回 `isError: true`，内容只含 `code`。令牌无效（2.3 第 1 步）返回 HTTP 401，`error.data.code = RUN_TOKEN_INVALID`；fencing 和取消类错误（2.3 第 2、3 步）返回 HTTP 409，body 是 JSON-RPC 错误（`error.code = -32001`，`error.data.code` 为 `LEASE_FENCE` / `RUN_CANCELLED` / `DEADLINE` / `RUN_NOT_ACTIVE`），**不会进入 `ToolBroker`，也不写 `tool_invocation`**。Worker 收到后停止。令牌校验先于 MCP 会话检查，所以 epoch 变化时 Worker 看到的是 `LEASE_FENCE`，而不是会话失效。
