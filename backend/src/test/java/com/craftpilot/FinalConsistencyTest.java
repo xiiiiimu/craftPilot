@@ -261,6 +261,27 @@ class FinalConsistencyTest {
     }
 
     @Test
+    void theCorrectingTurnReplaysTheWholePreviousAnswerNotTheFirst900Characters() {
+        String longAnswer = answer("TRIAL", 1, 2, List.of()).replace("\"test answer\"",
+                JSON.writeValueAsString("长".repeat(1200)));
+        assertThat(longAnswer.length()).isGreaterThan(1200);
+        finals.add(longAnswer);
+        finals.add(answer("TRIAL", 2, 1, List.of()));
+
+        UUID run = runResearch();
+
+        assertThat(status(run)).isEqualTo("SUCCEEDED");
+        JsonNode retry = JSON.readTree(chatRequests.get(chatRequests.size() - 1));
+        List<String> replayed = new ArrayList<>();
+        for (JsonNode message : retry.path("messages")) {
+            if ("assistant".equals(message.path("role").asText()) && message.path("tool_calls").isMissingNode()) {
+                replayed.add(message.path("content").asText());
+            }
+        }
+        assertThat(replayed).containsExactly(longAnswer);
+    }
+
+    @Test
     void concernMentionedByTwoNeedsEvidenceFromTwoDifferentAuthors() {
         Map<String, Object> sameAuthor = concern("掉毛", 2, evidenceA1, evidenceA2);
         finals.add(answer("REVISE", 2, 1, List.of(sameAuthor)));

@@ -170,6 +170,12 @@ class EvalRunnerTest {
         config.add("craftpilot.runtime.tool-versions.survey-get-stats",
                 () -> System.getProperty("eval.surveyStatsVersion", ""));
         config.add("craftpilot.runtime.final-consistency-check", EvalRunnerTest::finalConsistencyCheck);
+        // S4: Java-loop context layout and turn awareness (the LangGraph worker builds its own context)
+        if (SETTINGS.lg() && (!contextMode().equals("legacy") || Boolean.parseBoolean(turnAwareness()))) {
+            throw new IllegalStateException("eval.contextMode / eval.turnAwareness apply to eval.path=java only");
+        }
+        config.add("craftpilot.runtime.context-mode", EvalRunnerTest::contextMode);
+        config.add("craftpilot.runtime.turn-awareness", EvalRunnerTest::turnAwareness);
         config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
         if (!LG_KILL.isEmpty() && (!SETTINGS.lg() || !Set.of("model", "tools").contains(LG_KILL))) {
@@ -314,6 +320,8 @@ class EvalRunnerTest {
         meta.put("researchTokenBudget", RESEARCH_TOKEN_BUDGET);
         meta.put("repeats", REPEATS);
         meta.put("finalConsistencyCheck", Boolean.parseBoolean(finalConsistencyCheck()));
+        meta.put("contextMode", contextMode());
+        meta.put("turnAwareness", Boolean.parseBoolean(turnAwareness()));
         meta.put("git", EvalOutput.gitDescribe());
         meta.put("machine", EvalOutput.machine());
         Files.writeString(outDir.resolve("eval-meta.json"),
@@ -514,6 +522,16 @@ class EvalRunnerTest {
                 }
             }
         }
+    }
+
+    /** {@code -Deval.contextMode=legacy|layered} (S4; default legacy, like production). */
+    static String contextMode() {
+        return System.getProperty("eval.contextMode", "legacy").trim().toLowerCase();
+    }
+
+    /** {@code -Deval.turnAwareness=true} turns on S4-6 (default off, like production). */
+    static String turnAwareness() {
+        return String.valueOf(Boolean.parseBoolean(System.getProperty("eval.turnAwareness", "false")));
     }
 
     /** {@code -Deval.finalConsistencyCheck=true} turns on the round 3 check (default off, like production). */
@@ -887,6 +905,11 @@ class EvalRunnerTest {
         row.put("consistency_retry", bool(m.consistencyRetry()));
         row.put("consistency_outcome", m.consistencyOutcome());
         row.put("first_recommendation", m.firstRecommendation());
+        // S4-6: the run reached the controlled last turn (tool_choice none); its answer is counted separately
+        row.put("controlled_final_turn", bool(jdbc.sql("""
+                SELECT COUNT(*) FROM runtime_event
+                WHERE merchant_id = :m AND run_id = :run AND event_type = 'CONTROLLED_FINAL_TURN'
+                """).param("m", fx.merchant()).param("run", m.runId()).query(Long.class).single() > 0));
         // last: free text, for error analysis
         row.put("final_summary", EvalOutput.summaryCell(m.summary()));
         return row;
@@ -927,8 +950,11 @@ class EvalRunnerTest {
     private List<Map<String, Object>> turns(JsonNode c, int repeat, CaseFixture fx, UUID runId) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (Map<String, Object> t : jdbc.sql("""
-                SELECT turn_no, status, model_latency_ms, context_build_ms, input_tokens, output_tokens
-                FROM agent_turn WHERE merchant_id = :m AND run_id = :run ORDER BY turn_no
+                SELECT t.turn_no, t.status, t.model_latency_ms, t.context_build_ms, t.input_tokens, t.output_tokens,
+                       c.context_mode, c.token_estimate, c.layers_json ->> 'trimLevel' AS trim_level
+                FROM agent_turn t
+                LEFT JOIN context_snapshot c ON c.merchant_id = t.merchant_id AND c.id = t.context_id
+                WHERE t.merchant_id = :m AND t.run_id = :run ORDER BY t.turn_no
                 """).param("m", fx.merchant()).param("run", runId).query().listOfRows()) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("case_id", fx.caseId());
@@ -940,6 +966,9 @@ class EvalRunnerTest {
             row.put("context_ms", nullToEmpty(t.get("context_build_ms")));
             row.put("input_tokens", nullToEmpty(t.get("input_tokens")));
             row.put("output_tokens", nullToEmpty(t.get("output_tokens")));
+            row.put("context_mode", nullToEmpty(t.get("context_mode")));
+            row.put("token_estimate", nullToEmpty(t.get("token_estimate")));
+            row.put("trim_level", nullToEmpty(t.get("trim_level")));
             rows.add(row);
         }
         return rows;
