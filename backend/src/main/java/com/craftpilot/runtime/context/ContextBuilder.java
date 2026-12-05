@@ -147,6 +147,14 @@ public class ContextBuilder {
         return messages;
     }
 
+    /**
+     * The task message the Java loop sends as the first user message every turn; handed to external workers at
+     * claim so both paths give the model the same task description.
+     */
+    public String taskMessage(UUID merchant, UUID surveyId, UUID ticketId, String objective) {
+        return authorizedSummary(merchant, surveyId, ticketId, objective);
+    }
+
     private String authorizedSummary(UUID merchant, UUID surveyId, UUID ticketId, String objective) {
         List<UUID> revisions = jdbc.sql("""
                 SELECT revision_id FROM ticket_revision

@@ -228,6 +228,20 @@ class ExternalWorkerClaimTest {
     }
 
     @Test
+    void claimHandsOutTheJavaLoopTaskMessage() {
+        UUID run = fixture.createRun(LG);
+
+        JsonNode body = claim("lg-a").body();
+
+        assertThat(body.path("taskMessage").asText())
+                .startsWith("Survey " + fixture.surveyId + " objective: Decide whether to produce")
+                .contains("Authorized revisions: [" + fixture.revision + "]")
+                .contains("Active evidence count: ")
+                .endsWith("Cite only verified evidence IDs.");
+        assertThat(run).isNotNull();
+    }
+
+    @Test
     void runPastItsDeadlineFailsAtClaimInsteadOfBeingHandedOut() {
         UUID run = fixture.createRun(LG);
         jdbc.sql("""

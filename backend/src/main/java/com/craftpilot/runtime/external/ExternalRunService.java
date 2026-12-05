@@ -2,6 +2,7 @@ package com.craftpilot.runtime.external;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
+import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.ledger.OrphanRecovery;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import java.time.Duration;
@@ -38,10 +39,12 @@ public class ExternalRunService {
     private final AgentSpecResolver specs;
     private final CheckpointService checkpoints;
     private final OrphanRecovery orphans;
+    private final ContextBuilder contexts;
     private final Duration leaseTtl;
 
     public ExternalRunService(JdbcClient jdbc, TransactionTemplate tx, RunTokenService tokens,
                               AgentSpecResolver specs, CheckpointService checkpoints, OrphanRecovery orphans,
+                              ContextBuilder contexts,
                               @Value("${craftpilot.runtime.lease-seconds:30}") long leaseSeconds) {
         this.jdbc = jdbc;
         this.tx = tx;
@@ -49,6 +52,7 @@ public class ExternalRunService {
         this.specs = specs;
         this.checkpoints = checkpoints;
         this.orphans = orphans;
+        this.contexts = contexts;
         this.leaseTtl = Duration.ofSeconds(leaseSeconds);
     }
 
@@ -209,6 +213,8 @@ public class ExternalRunService {
         out.put("runToken", token);
         out.put("resumed", "RECOVERING".equals(claimed.status()));
         out.put("objective", ticket);
+        // the first user message of the Java loop, recomputed by it every turn (evidence / issue counts)
+        out.put("taskMessage", contexts.taskMessage(m, claimed.surveyId(), claimed.ticketId(), ticket));
         out.put("revisionIds", revisions);
         out.put("prompt", Map.of("specId", spec.id(), "version", spec.version(),
                 "contentHash", spec.contentHash(), "instructions", spec.instructions()));
