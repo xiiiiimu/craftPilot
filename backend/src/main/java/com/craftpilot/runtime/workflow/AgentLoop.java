@@ -1,8 +1,6 @@
 package com.craftpilot.runtime.workflow;
 
 import com.craftpilot.common.ApiFailure;
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
-import com.craftpilot.evidence.EvidenceService;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.TokenEstimator;
@@ -16,31 +14,22 @@ import com.craftpilot.runtime.model.ChatModelGateway.ToolCall;
 import com.craftpilot.runtime.tool.ToolBroker;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class AgentLoop {
     private static final Logger LOG = LoggerFactory.getLogger(AgentLoop.class);
-    private static final Pattern UUID_RE = Pattern.compile(
-            "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     static final int MAX_OUTPUT_TOKENS = 800;
-    /** The only recommendations a final answer may carry; anything else fails the run (INVALID_RECOMMENDATION). */
-    static final List<String> RECOMMENDATIONS = List.of("PRODUCE", "REVISE", "TRIAL", "HOLD");
     /**
      * P1-3: strict JSON Schema for the final answer instead of scraping the first '{' .. last '}'. Off by default
      * ({@code craftpilot.runtime.structured-final-output}): with gpt-4o-mini, sending it together with tools made the
@@ -51,7 +40,7 @@ public class AgentLoop {
                     "type", "object",
                     "properties", Map.of(
                             "recommendation", Map.of("type", "string",
-                                    "enum", RECOMMENDATIONS),
+                                    "enum", FinalAnswerValidator.RECOMMENDATIONS),
                             "summary", Map.of("type", "string"),
                             "evidenceIds", Map.of("type", "array", "items", Map.of("type", "string"))),
                     "required", List.of("recommendation", "summary", "evidenceIds"),
@@ -68,19 +57,16 @@ public class AgentLoop {
     private final ToolBroker tools;
     private final BudgetService budget;
     private final CheckpointService checkpoints;
-    private final EvidenceService evidence;
     private final RuntimeMetrics metrics;
     private final AgentSpecResolver specs;
+    private final FinalAnswerValidator validator;
     private final boolean structuredFinalOutput;
-    /** Round 3: check pollReadings / concerns against the tool results, one corrective turn (default off). */
-    private final boolean finalConsistencyCheck;
 
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
-                     CheckpointService checkpoints, EvidenceService evidence, RuntimeMetrics metrics,
+                     CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
                      AgentSpecResolver specs,
-                     @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
-                     @Value("${craftpilot.runtime.final-consistency-check:false}") boolean finalConsistencyCheck) {
+                     @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -89,11 +75,10 @@ public class AgentLoop {
         this.tools = tools;
         this.budget = budget;
         this.checkpoints = checkpoints;
-        this.evidence = evidence;
+        this.validator = validator;
         this.metrics = metrics;
         this.specs = specs;
         this.structuredFinalOutput = structuredFinalOutput;
-        this.finalConsistencyCheck = finalConsistencyCheck;
     }
 
     public void executeResearch(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId,
@@ -255,215 +240,34 @@ public class AgentLoop {
                 continue;
             }
 
-            // final answer path
-            Map<String, Object> finalOutput = parseFinal(infer.content());
-            if (finalOutput == null) {
-                fail(merchant, surveyId, runId, ticketId, "FINAL_PARSE_FAILED");
-                return;
-            }
-            if (!RECOMMENDATIONS.contains(finalOutput.get("recommendation"))) {
-                fail(merchant, surveyId, runId, ticketId, "INVALID_RECOMMENDATION");
-                return;
-            }
-            if (finalConsistencyCheck
-                    && !consistent(merchant, surveyId, runId, ticketId, turnId, finalOutput)) {
-                if (isTerminal(merchant, runId)) {
-                    return; // second inconsistent answer: the run already failed
+            // final answer path: the checks live in FinalAnswerValidator (shared with the external worker)
+            switch (validator.validate("research", actor, merchant, surveyId, runId, ticketId, turnId,
+                    infer.content())) {
+                case FinalAnswerValidator.Outcome.Accepted accepted -> {
+                    succeed(merchant, surveyId, runId, ticketId, taskId, accepted.finalOutput());
+                    return;
                 }
-                continue; // one corrective turn
-            }
-            List<UUID> claimed = extractEvidenceIds(finalOutput, infer.content());
-            boolean malformedIds = Boolean.TRUE.equals(finalOutput.remove("malformedEvidenceIds"));
-            var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
-                    new EvidenceVerifyRequest(claimed));
-            if (malformedIds || !verified.invalidIds().isEmpty() || claimed.isEmpty()) {
-                fail(merchant, surveyId, runId, ticketId, "EVIDENCE_VALIDATION_FAILED");
-                return;
-            }
-            finalOutput.put("evidenceIds", verified.validIds());
-            succeed(merchant, surveyId, runId, ticketId, taskId, finalOutput);
-            return;
-        }
-    }
-
-    /**
-     * Parses the final answer, or returns {@code null} when there is no JSON object or it has no textual
-     * recommendation; the caller fails the run with FINAL_PARSE_FAILED instead of assuming HOLD. Evidence ids that
-     * are not UUIDs are flagged ({@code malformedEvidenceIds}) so they fail evidence validation, not parsing.
-     */
-    private Map<String, Object> parseFinal(String content) {
-        JsonNode node = null;
-        if (content != null) {
-            // Structured output makes the whole content one JSON object; the brace scan stays as a fallback for
-            // providers that ignore response_format.
-            int start = content.indexOf('{');
-            int end = content.lastIndexOf('}');
-            if (start >= 0 && end > start) {
-                try {
-                    node = mapper.readTree(content.substring(start, end + 1));
-                } catch (Exception ignored) {
-                    node = null;
+                case FinalAnswerValidator.Outcome.Retry retry -> {
+                    if (isTerminal(merchant, runId)) {
+                        return;
+                    }
+                    continue; // one corrective turn
+                }
+                case FinalAnswerValidator.Outcome.Rejected rejected -> {
+                    fail(merchant, surveyId, runId, ticketId, rejected.reason());
+                    if ("INCONSISTENT_FINAL".equals(rejected.reason()) && !isTerminal(merchant, runId)) {
+                        continue; // as before the extraction: only the consistency stage re-checks the run state
+                    }
+                    return;
                 }
             }
         }
-        if (node == null || !node.isObject() || !node.path("recommendation").isString()) {
-            metrics.finalParse("research", false);
-            return null;
-        }
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("recommendation", node.path("recommendation").asText());
-        out.put("summary", node.path("summary").asText(content));
-        List<UUID> ids = new ArrayList<>();
-        boolean malformed = false;
-        if (node.path("evidenceIds").isArray()) {
-            for (JsonNode n : node.path("evidenceIds")) {
-                try {
-                    ids.add(UUID.fromString(n.asText()));
-                } catch (IllegalArgumentException ex) {
-                    malformed = true;
-                }
-            }
-        }
-        out.put("evidenceIds", ids);
-        // round 3 structured fields, kept as given (checked only when the consistency check is on)
-        for (String key : List.of("pollReadings", "concerns")) {
-            if (node.path(key).isArray()) {
-                out.put(key, mapper.convertValue(node.path(key), List.class));
-            }
-        }
-        if (malformed) {
-            out.put("malformedEvidenceIds", true);
-        }
-        metrics.finalParse("research", true);
-        return out;
-    }
-
-    /**
-     * Round 3 consistency check. Returns true when the answer may proceed to evidence validation. On the first
-     * inconsistent answer it stores the correction on this turn (shown to the model by the next context build) and
-     * returns false; on a second one it fails the run with INCONSISTENT_FINAL. The outcome is recorded as a
-     * FINAL_CONSISTENCY runtime event: PASSED, CORRECTED_SAME_RECOMMENDATION (only the numbers changed),
-     * CORRECTED_CHANGED_RECOMMENDATION (the conclusion changed too) or FAILED.
-     */
-    private boolean consistent(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, UUID turnId,
-                               Map<String, Object> finalOutput) {
-        JsonNode answer = mapper.valueToTree(finalOutput);
-        List<String> problems = FinalConsistencyCheck.check(answer, seenPolls(merchant, runId),
-                concernAuthors(merchant, surveyId, FinalConsistencyCheck.concernEvidenceIds(answer)));
-        String recommendation = String.valueOf(finalOutput.get("recommendation"));
-        String firstRecommendation = jdbc.sql("""
-                SELECT consistency_feedback ->> 'firstRecommendation' FROM agent_turn
-                WHERE merchant_id = :m AND run_id = :run AND consistency_feedback IS NOT NULL
-                ORDER BY turn_no LIMIT 1
-                """).param("m", merchant).param("run", runId).query(String.class).optional().orElse(null);
-        boolean retried = firstRecommendation != null;
-
-        if (!problems.isEmpty() && !retried) {
-            Map<String, Object> feedback = new LinkedHashMap<>();
-            feedback.put("message", correction(problems));
-            feedback.put("firstRecommendation", recommendation);
-            feedback.put("problems", problems);
-            jdbc.sql("""
-                    UPDATE agent_turn SET consistency_feedback = CAST(:feedback AS jsonb)
-                    WHERE merchant_id = :m AND id = :id
-                    """).param("m", merchant).param("id", turnId).param("feedback", write(feedback)).update();
-            checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_CONSISTENCY_RETRY", Map.of(
-                    "firstRecommendation", recommendation, "problems", problems));
-            metrics.finalConsistency("research", "RETRY");
-            return false;
-        }
-        String outcome = !problems.isEmpty() ? "FAILED"
-                : !retried ? "PASSED"
-                : firstRecommendation.equals(recommendation) ? "CORRECTED_SAME_RECOMMENDATION"
-                : "CORRECTED_CHANGED_RECOMMENDATION";
-        Map<String, Object> event = new LinkedHashMap<>();
-        event.put("outcome", outcome);
-        event.put("recommendation", recommendation);
-        if (retried) {
-            event.put("firstRecommendation", firstRecommendation);
-        }
-        event.put("problems", problems);
-        checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_CONSISTENCY", event);
-        metrics.finalConsistency("research", outcome);
-        if (!problems.isEmpty()) {
-            fail(merchant, surveyId, runId, ticketId, "INCONSISTENT_FINAL");
-            return false;
-        }
-        return true;
-    }
-
-    private static String correction(List<String> problems) {
-        StringBuilder text = new StringBuilder(
-                "Your final answer failed the consistency check and was not accepted:");
-        for (String problem : problems) {
-            text.append("\n- ").append(problem);
-        }
-        return text.append("\nRe-read the survey_get_stats result and the evidence, fix pollReadings and concerns, ")
-                .append("make sure the recommendation and summary follow from the corrected numbers, and return the ")
-                .append("complete final JSON object again.").toString();
-    }
-
-    /** Polls returned by this run's successful survey_get_stats calls; a later result for the same poll wins. */
-    private List<JsonNode> seenPolls(UUID merchant, UUID runId) {
-        Map<String, JsonNode> polls = new LinkedHashMap<>();
-        for (String body : jdbc.sql("""
-                SELECT result_json::text FROM tool_invocation
-                WHERE merchant_id = :m AND run_id = :run AND tool_name = 'survey_get_stats'
-                  AND status = 'SUCCEEDED' AND result_json IS NOT NULL
-                ORDER BY created_at, ordinal
-                """).param("m", merchant).param("run", runId).query(String.class).list()) {
-            for (JsonNode poll : mapper.readTree(body).path("polls")) {
-                polls.put(poll.path("pollId").asText(), poll);
-            }
-        }
-        return new ArrayList<>(polls.values());
-    }
-
-    /** Author of each cited opinion evidence of this survey (other evidence has no author and is left out). */
-    private Map<UUID, UUID> concernAuthors(UUID merchant, UUID surveyId, List<UUID> evidenceIds) {
-        if (evidenceIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<UUID, UUID> authors = new HashMap<>();
-        jdbc.sql("""
-                SELECT e.id, o.author_id FROM evidence_ref e
-                JOIN feedback_opinion o ON o.merchant_id = e.merchant_id AND o.id = e.source_id
-                WHERE e.merchant_id = :m AND e.survey_id = :survey AND e.source_type = 'FEEDBACK_OPINION'
-                  AND e.visibility = 'ACTIVE' AND e.id IN (:ids)
-                """).param("m", merchant).param("survey", surveyId).param("ids", List.copyOf(Set.copyOf(evidenceIds)))
-                .query((rs, i) -> Map.entry(rs.getObject("id", UUID.class), rs.getObject("author_id", UUID.class)))
-                .list().forEach(e -> authors.put(e.getKey(), e.getValue()));
-        return authors;
     }
 
     private boolean isTerminal(UUID merchant, UUID runId) {
         return jdbc.sql("SELECT status FROM agent_run WHERE merchant_id = :m AND id = :run")
                 .param("m", merchant).param("run", runId).query(String.class).optional()
                 .map(status -> List.of("FAILED", "SUCCEEDED", "CANCELLED").contains(status)).orElse(true);
-    }
-
-    private List<UUID> extractEvidenceIds(Map<String, Object> finalOutput, String content) {
-        Object raw = finalOutput.get("evidenceIds");
-        List<UUID> ids = new ArrayList<>();
-        if (raw instanceof List<?> list) {
-            for (Object o : list) {
-                if (o instanceof UUID u) {
-                    ids.add(u);
-                } else if (o != null) {
-                    try {
-                        ids.add(UUID.fromString(o.toString()));
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
-        }
-        if (ids.isEmpty() && content != null) {
-            Matcher m = UUID_RE.matcher(content);
-            while (m.find()) {
-                ids.add(UUID.fromString(m.group()));
-            }
-        }
-        return ids.stream().distinct().toList();
     }
 
     private void succeed(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, UUID taskId,
