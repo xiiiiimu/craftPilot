@@ -1,6 +1,9 @@
 package com.craftpilot.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 
 import com.craftpilot.retrieval.RetrievalService;
 import com.craftpilot.runtime.external.InternalServer;
@@ -116,6 +119,8 @@ class EvalRunnerTest {
      */
     static final String LG_KILL = System.getProperty("eval.lgKill", "").trim().toLowerCase();
     static final int KILL_LEASE_SECONDS = 6;
+    /** S5 item 7, {@code -Deval.fault=search-first}: the first evidence_search of every run fails. */
+    static final EvalFault FAULT = EvalFault.fromProperty(System.getProperty("eval.fault", ""));
     /** run id -> what fault injection did and what the ledger says afterwards. */
     private final Map<UUID, Map<String, Object>> killRecords = new LinkedHashMap<>();
     private int workerGeneration = 1;
@@ -211,7 +216,7 @@ class EvalRunnerTest {
     @Autowired AgentSpecResolver specs;
     @Autowired RuntimeVersions versions;
     @Autowired InternalServer internal;
-    @Autowired RetrievalService retrieval;
+    @MockitoSpyBean RetrievalService retrieval;
     @Autowired org.springframework.core.env.Environment environment;
     @Autowired javax.sql.DataSource dataSource;
     private LgWorkerProcess lgWorker;
@@ -253,6 +258,15 @@ class EvalRunnerTest {
                 budget.worstCase(plannedRuns).toPlainString(), budget.cap().toPlainString());
 
         EvalOutput.recordRawOutputs(chat, RAW_OUTPUTS, InvocationOnMock::callRealMethod);
+        if (FAULT.enabled()) {
+            doAnswer(inv -> {
+                var failure = FAULT.fire();
+                if (failure != null) {
+                    throw failure;
+                }
+                return inv.callRealMethod();
+            }).when(retrieval).search(any(), any(), any(), any(), any(), anyInt());
+        }
 
         if (SETTINGS.lg()) {
             lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,
@@ -287,6 +301,10 @@ class EvalRunnerTest {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
         meta.put("settings", SETTINGS.describe());
+        if (FAULT.enabled()) {
+            meta.put("faultInjection", Map.of("evalFault", EvalFault.SEARCH_FIRST, "codes", EvalFault.CODES,
+                    "seed", EvalFault.SEED));
+        }
         if (!LG_KILL.isEmpty()) {
             meta.put("faultInjection", Map.of("lgKill", LG_KILL, "leaseSeconds", KILL_LEASE_SECONDS,
                     "workerProcesses", workerGeneration));
@@ -652,6 +670,7 @@ class EvalRunnerTest {
                     runRows.add(skippedRow(c, kind, repeat, spend));
                     continue;
                 }
+                FAULT.arm();
                 UUID runId = runTicket(fx, c.path("objective").asText());
                 RunMetrics metrics = collect(fx, runId);
                 spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
@@ -659,6 +678,9 @@ class EvalRunnerTest {
                 Map<String, Object> runRow = row(c, kind, repeat, fx, metrics);
                 if (!LG_KILL.isEmpty()) {
                     runRow.putAll(killRecords.getOrDefault(runId, Map.of()));
+                }
+                if (FAULT.enabled()) {
+                    runRow.putAll(FAULT.columns(searches(fx, runId)));
                 }
                 // last column: the final turn's raw model output, for diagnosing parse failures
                 runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null
@@ -670,6 +692,19 @@ class EvalRunnerTest {
         } finally {
             STUBS.setCaseMcp(null);
         }
+    }
+
+    /** The run's evidence_search invocations in call order, for the fault-injection columns. */
+    private List<EvalFault.Search> searches(CaseFixture fx, UUID runId) {
+        return jdbc.sql("""
+                        SELECT i.status, i.error_code, i.arguments_json->>'query' AS query
+                        FROM tool_invocation i
+                        WHERE i.merchant_id = :m AND i.run_id = :run AND i.tool_name = 'evidence_search'
+                        ORDER BY i.created_at, i.ordinal
+                        """).param("m", fx.merchant()).param("run", runId)
+                .query((rs, n) -> new EvalFault.Search(rs.getString("status"), rs.getString("error_code"),
+                        rs.getString("query")))
+                .list();
     }
 
     /** Identity and status only; the CSV writer leaves the other columns empty. */
