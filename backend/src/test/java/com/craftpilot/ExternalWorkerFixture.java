@@ -103,29 +103,48 @@ final class ExternalWorkerFixture {
         assertThat(response.getStatusCode().is2xxSuccessful()).as("cancel -> %s", response.getBody()).isTrue();
     }
 
-    record Reply(int status, JsonNode body) {
+    record Reply(int status, JsonNode body, java.net.http.HttpHeaders headers) {
         String code() {
             return body == null ? null : body.path("code").asText(null);
+        }
+
+        String header(String name) {
+            return headers == null ? null : headers.firstValue(name).orElse(null);
         }
     }
 
     /** Plain HTTP call to {@code port} (the management port or the main port). */
     static Reply call(int port, String method, String path, String bearer, String runToken, Object body) {
+        return call(port, method, path, bearer, runToken, body, Map.of(), null);
+    }
+
+    /**
+     * Plain HTTP call with extra headers; {@code timeout} (nullable) makes the client give up and disconnect, which
+     * surfaces as {@link java.net.http.HttpTimeoutException} wrapped in an IllegalStateException.
+     */
+    static Reply call(int port, String method, String path, String bearer, String runToken, Object body,
+                      Map<String, String> extraHeaders, java.time.Duration timeout) {
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                     .header("Content-Type", "application/json")
                     .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
-                            : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));
+                            : HttpRequest.BodyPublishers.ofString(body instanceof String text ? text
+                                    : JSON.writeValueAsString(body)));
             if (bearer != null) {
                 request.header("Authorization", "Bearer " + bearer);
             }
             if (runToken != null) {
                 request.header("X-Run-Token", runToken);
             }
+            extraHeaders.forEach(request::header);
+            if (timeout != null) {
+                request.timeout(timeout);
+            }
             HttpResponse<String> response = HTTP.send(request.build(),
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             String text = response.body();
-            return new Reply(response.statusCode(), text == null || text.isBlank() ? null : JSON.readTree(text));
+            return new Reply(response.statusCode(), text == null || text.isBlank() ? null : JSON.readTree(text),
+                    response.headers());
         } catch (IOException ex) {
             throw new IllegalStateException(ex);
         } catch (InterruptedException ex) {

@@ -43,7 +43,8 @@ public class ChatModelGateway {
                             @Value("${craftpilot.chat.base-url:https://api.openai.com}") String baseUrl,
                             @Value("${craftpilot.chat.api-key:}") String apiKey,
                             @Value("${craftpilot.chat.model:gpt-4o-mini}") String model,
-                            @Value("${craftpilot.chat.max-retries:2}") int maxRetries) {
+                            @Value("${craftpilot.chat.max-retries:2}") int maxRetries,
+                            @Value("${craftpilot.chat.read-timeout-seconds:60}") int readTimeoutSeconds) {
         this.mapper = mapper;
         this.jdbc = jdbc;
         this.baseUrl = baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
@@ -53,7 +54,7 @@ public class ChatModelGateway {
         this.pricing = pricing;
         this.http = new OkHttpClient.Builder()
                 .connectTimeout(Duration.ofSeconds(5))
-                .readTimeout(Duration.ofSeconds(60))
+                .readTimeout(Duration.ofSeconds(readTimeoutSeconds))
                 .build();
     }
 

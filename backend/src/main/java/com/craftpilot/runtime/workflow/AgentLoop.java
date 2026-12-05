@@ -29,13 +29,13 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class AgentLoop {
     private static final Logger LOG = LoggerFactory.getLogger(AgentLoop.class);
-    static final int MAX_OUTPUT_TOKENS = 800;
+    public static final int MAX_OUTPUT_TOKENS = 800;
     /**
      * P1-3: strict JSON Schema for the final answer instead of scraping the first '{' .. last '}'. Off by default
      * ({@code craftpilot.runtime.structured-final-output}): with gpt-4o-mini, sending it together with tools made the
      * model keep calling tools until a budget ran out (evaluation, dataset v2 dev split).
      */
-    static final Map<String, Object> FINAL_FORMAT = Map.of("type", "json_schema", "json_schema", Map.of(
+    public static final Map<String, Object> FINAL_FORMAT = Map.of("type", "json_schema", "json_schema", Map.of(
             "name", "research_final", "strict", true, "schema", Map.of(
                     "type", "object",
                     "properties", Map.of(
@@ -46,7 +46,7 @@ public class AgentLoop {
                     "required", List.of("recommendation", "summary", "evidenceIds"),
                     "additionalProperties", false)));
     /** Budget refusals that end the run with their own code as terminal_reason. */
-    static final Set<String> BUDGET_CODES = Set.of(
+    public static final Set<String> BUDGET_CODES = Set.of(
             "MAX_TURNS_EXCEEDED", "TOKEN_BUDGET_EXCEEDED", "COST_BUDGET_EXCEEDED");
 
     private final JdbcClient jdbc;

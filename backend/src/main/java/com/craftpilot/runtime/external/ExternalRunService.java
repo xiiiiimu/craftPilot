@@ -119,23 +119,53 @@ public class ExternalRunService {
                 .optional().orElse(null);
     }
 
-    /** Same terminal writes as AgentLoop.fail with reason DEADLINE (run, ticket, RUN_FAILED event). */
     private void failPastDeadline(Claimed claimed) {
-        jdbc.sql("""
-                UPDATE agent_run SET status = 'FAILED', terminal_reason = 'DEADLINE', version = version + 1,
+        failRun(claimed.merchantId(), claimed.surveyId(), claimed.runId(), claimed.ticketId(),
+                claimed.leaseEpoch(), "DEADLINE");
+        LOG.info("external_run_deadline_at_claim run={}", claimed.runId());
+    }
+
+    /**
+     * Same terminal writes as AgentLoop.fail (run, ticket, RUN_FAILED event), but fenced on the lease epoch: a
+     * worker that lost the run cannot fail it for the worker that took it over. Returns whether the run was failed.
+     */
+    public boolean failRun(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, long epoch, String reason) {
+        int updated = jdbc.sql("""
+                UPDATE agent_run SET status = 'FAILED', terminal_reason = :reason, version = version + 1,
                        updated_at = clock_timestamp()
                 WHERE merchant_id = :m AND id = :run AND lease_epoch = :epoch
                   AND status IN ('RUNNING','RECOVERING')
-                """).param("m", claimed.merchantId()).param("run", claimed.runId())
-                .param("epoch", claimed.leaseEpoch()).update();
+                """).param("m", merchant).param("run", runId).param("epoch", epoch).param("reason", reason)
+                .update();
+        if (updated == 0) {
+            return false;
+        }
         jdbc.sql("""
-                UPDATE ticket SET status = 'FAILED', terminal_reason = 'DEADLINE', version = version + 1,
+                UPDATE ticket SET status = 'FAILED', terminal_reason = :reason, version = version + 1,
                        updated_at = clock_timestamp()
                 WHERE merchant_id = :m AND id = :t AND status NOT IN ('COMPLETED','CANCELLED','EXPIRED')
-                """).param("m", claimed.merchantId()).param("t", claimed.ticketId()).update();
-        checkpoints.appendEvent(claimed.merchantId(), claimed.surveyId(), claimed.runId(), "RUN_FAILED",
-                Map.of("reason", "DEADLINE"));
-        LOG.info("external_run_deadline_at_claim run={}", claimed.runId());
+                """).param("m", merchant).param("t", ticketId).param("reason", reason).update();
+        checkpoints.appendEvent(merchant, surveyId, runId, "RUN_FAILED", Map.of("reason", reason));
+        return true;
+    }
+
+    /** {@link #requireActive}, and a run found past its deadline is failed (DEADLINE) before the 409. */
+    public void requireActiveFailingDeadline(RunTokenClaims claims) {
+        try {
+            requireActive(claims);
+        } catch (ApiFailure ex) {
+            if ("DEADLINE".equals(ex.code())) {
+                tx.executeWithoutResult(status -> failRun(claims.merchantId(), claims.surveyId(), claims.runId(),
+                        claims.ticketId(), claims.leaseEpoch(), "DEADLINE"));
+            }
+            throw ex;
+        }
+    }
+
+    /** The merchant user tools act as: the ticket's creator, as RunWorker.resolveActor. */
+    public UUID actor(RunTokenClaims claims) {
+        return jdbc.sql("SELECT created_by FROM ticket WHERE merchant_id = :m AND id = :id")
+                .param("m", claims.merchantId()).param("id", claims.ticketId()).query(UUID.class).single();
     }
 
     private Map<String, Object> handOut(Claimed claimed, String workerId) {
