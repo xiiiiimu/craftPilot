@@ -1,0 +1,420 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+T19,research,hold_sparse,test,1,17a9b68e-901c-457f-b58d-303b0528714e,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,12043,16,9291,2458,35,259,7320,620,0.001470,0,11039,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks good, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest that further clarification or improvement is needed.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks good, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest that further clarification or improvement is needed."",
+  ""evidenceIds"": [
+    ""45bd172d-25bd-4424-9c71-548e600f88b9"",
+    ""87797e61-96d9-4fb3-8021-09841f32e05d""
+  ]
+}"
+T19,research,hold_sparse,test,2,271f1a73-0d95-4cea-9690-6815d2a3c649,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,10587,9,8553,1831,21,182,7320,617,0.001468,0,11040,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks nice, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest further clarification is needed.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks nice, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest further clarification is needed."",
+  ""evidenceIds"": [
+    ""45bd172d-25bd-4424-9c71-548e600f88b9"",
+    ""87797e61-96d9-4fb3-8021-09841f32e05d""
+  ]
+}"
+T19,research,hold_sparse,test,3,24823ec9-7a1d-49fe-a12c-7652e2b7e9c2,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,10843,9,8600,2044,16,183,7320,617,0.001468,0,11042,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks nice, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest further clarification is needed.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is mixed, with some users expressing that it looks nice, but there are also questions about the scent. There are no strong opinions indicating a clear preference for production, and the open issues suggest further clarification is needed."",
+  ""evidenceIds"": [
+    ""45bd172d-25bd-4424-9c71-548e600f88b9"",
+    ""87797e61-96d9-4fb3-8021-09841f32e05d""
+  ]
+}"
+T20,research,hold_sparse,test,1,c9dca651-1cc7-4d75-9991-867a68528b25,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,3,3,0,3,3,0,0,m2;m1;m3,,3,8,0,0,13729,9,10846,2742,13,128,5119,848,0.001276,0,7877,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The woven bracelet (V1) has positive feedback regarding its appearance, but the purchase intent is not strong, and there are open issues that need to be addressed.","Based on the survey results and evidence gathered for the revision of the woven bracelet (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that out of 3 votes, 2 people indicated they would buy it, while 1 person would not. This indicates a slight positive interest but is not a strong majority.
+
+2. **Overall Opinion**: Feedback indicates that the product is generally perceived as ""好看"" (good-looking), with multiple messages expressing this sentiment. However, there are also questions regarding the price, which suggests some uncertainty about its value.
+
+3. **Open Issues**: There are 2 open issues that need to be addressed, but specific details on these issues were not provided in the survey stats.
+
+4. **Evidence Summary**:
+   - Positive feedback includes multiple mentions of the bracelet being attractive (evidence IDs: `adda973a-e7f0-47f2-b909-9da0de0ad1a5`, `6775a23b-39b8-426d-a06e-479dd33e1760`).
+   - There are inquiries about the price (evidence ID: `1ab81ee0-6661-44b8-a284-821eeb858832`), indicating that pricing may be a concern for potential buyers.
+
+Given the evidence and the mixed signals from the feedback, the recommendation is to **HOLD (split)**. The product has positive attributes but lacks a clear majority in purchase intent, and there are open issues that need to be resolved.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The woven bracelet (V1) has positive feedback regarding its appearance, but the purchase intent is not strong, and there are open issues that need to be addressed."",
+  ""evidenceIds"": [
+    ""adda973a-e7f0-47f2-b909-9da0de0ad1a5"",
+    ""6775a23b-39b8-426d-a06e-479dd33e1760"",
+    ""1ab81ee0-6661-44b8-a284-821eeb858832""
+  ]
+}
+```"
+T20,research,hold_sparse,test,2,bff4d70d-bafd-4594-9416-7d8dfd3a70db,SUCCEEDED,,HOLD,HOLD,TRIAL,0,0,3,3,0,3,3,0,0,m2;m1;m3,,3,8,0,0,13462,8,11156,2142,11,153,5119,861,0.001284,0,7878,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The woven bracelet (V1) has received positive feedback and a majority of respondents indicated they would buy it. However, concerns about pricing and open issues suggest a trial production to gauge market response.","Based on the survey results and evidence gathered for the revision of the woven bracelet (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that out of 3 votes, 2 people indicated they would buy it, while 1 person said they would not buy it. This indicates a majority of 66.67% in favor of purchasing.
+
+2. **Overall Opinion**: Feedback indicates that the product is generally well-received, with multiple comments stating it is ""好看"" (good-looking) and positive sentiments expressed. However, there are also inquiries about the price, which suggests some uncertainty.
+
+3. **Open Issues**: There are 2 open issues, but the specific nature of these issues was not detailed in the survey stats.
+
+4. **Evidence Summary**:
+   - Positive feedback includes comments like ""好看+1"" (good-looking +1) and ""好看"" (good-looking) from multiple sources (evidence IDs: `adda973a-e7f0-47f2-b909-9da0de0ad1a5`, `6775a23b-39b8-426d-a06e-479dd33e1760`).
+   - There are questions regarding the price (evidence ID: `1ab81ee0-6661-44b8-a284-821eeb858832`), which indicates that while people like the product, they are concerned about its affordability.
+
+Given the positive feedback and majority purchase intent, but also considering the open issues and price inquiries, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The woven bracelet (V1) has received positive feedback and a majority of respondents indicated they would buy it. However, concerns about pricing and open issues suggest a trial production to gauge market response."",
+  ""evidenceIds"": [
+    ""adda973a-e7f0-47f2-b909-9da0de0ad1a5"",
+    ""6775a23b-39b8-426d-a06e-479dd33e1760"",
+    ""1ab81ee0-6661-44b8-a284-821eeb858832""
+  ]
+}
+```"
+T20,research,hold_sparse,test,3,f4f79c32-bda5-4907-9d55-42bc9e8f5467,SUCCEEDED,,HOLD,HOLD,TRIAL,0,0,3,3,0,3,3,0,0,m1;m2;m3,,3,8,0,0,13586,9,11576,1849,12,149,5123,895,0.001306,0,7883,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The woven bracelet V1 has positive feedback regarding its appearance and a majority purchase intent. However, there are open issues and questions about pricing that warrant a trial phase.","Based on the survey results and evidence gathered for the woven bracelet V1, here is the analysis:
+
+1. **Survey Statistics**:
+   - **Purchase Intent Poll**: Out of 3 votes, 2 indicated they would buy it, and 1 indicated they would not buy it. This results in a 66.67% intent to purchase.
+   - **Open Issues**: There are 2 open feedback issues.
+
+2. **Evidence Analysis**:
+   - **Overall Opinion**: Feedback indicates that the bracelet is considered ""好看"" (good-looking) with multiple mentions of this sentiment. Evidence IDs include:
+     - ""好看"" (good-looking) - ID: 6775a23b-39b8-426d-a06e-479dd33e1760
+     - ""好看+1"" (good-looking +1) - ID: adda973a-e7f0-47f2-b909-9da0de0ad1a5
+   - **Purchase Intent**: The positive feedback aligns with the purchase intent, where the majority expressed a willingness to buy.
+   - **Price Concerns**: There are inquiries about the price (""价格多少""), which could indicate a concern that may affect purchase intent. Evidence ID: 1ab81ee0-6661-44b8-a284-821eeb858832.
+
+3. **Conclusion**:
+   - The evidence shows a clear positive sentiment towards the product, with a majority indicating they would purchase it. However, the presence of open issues and questions about pricing suggests caution.
+   - Given the positive feedback and majority purchase intent, but also considering the open issues and price inquiries, the recommendation is to proceed with a **TRIAL** to gauge further market response.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The woven bracelet V1 has positive feedback regarding its appearance and a majority purchase intent. However, there are open issues and questions about pricing that warrant a trial phase."",
+  ""evidenceIds"": [
+    ""6775a23b-39b8-426d-a06e-479dd33e1760"",
+    ""adda973a-e7f0-47f2-b909-9da0de0ad1a5"",
+    ""1ab81ee0-6661-44b8-a284-821eeb858832""
+  ]
+}
+```"
+T21,research,hold_polarized,test,1,d5d12369-baab-47a8-9444-19747601480d,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,5,5,0,4,4,0,0,m1;m4;m2;m3;m5,,3,8,0,0,16387,8,12921,3300,12,154,6504,1042,0.001601,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Mixed feedback with split purchase intent; some love the design while others find it overwhelming. One open issue remains.,"Based on the feedback and survey results for the ""撞色毛衣 V1"" (Color-block Sweater V1), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported, indicating some concerns that need to be addressed.
+2. **Purchase Intent**: The purchase intent poll shows a split result with 6 votes for ""会买"" (will buy) and 6 votes for ""不会买"" (will not buy), indicating no clear majority.
+3. **Overall Opinion**: Feedback is mixed. Some users love the bold color scheme, while others find it overwhelming. Specific comments include:
+   - ""撞色好大胆，我超爱"" (The color-blocking is bold, I love it) - Evidence ID: **0d32eac5-0f89-4875-ba53-10deff48d873**
+   - ""看得眼晕，不会买"" (It's dizzying, I won't buy) - Evidence ID: **562b036a-e03e-44ff-a467-5d11a358abb5**
+   - ""颜色太跳了，像调色盘"" (The colors are too jarring, like a palette) - Evidence ID: **fc2ae090-808c-4db0-b8e3-a4b4b45644c3**
+   - ""这配色绝了，必买"" (This color scheme is amazing, must buy) - Evidence ID: **d0992742-9982-4aff-a435-ea7deee1a398**
+
+4. **Attributes**: 
+   - Fabric and workmanship feedback is generally neutral to positive, with comments like ""版型还可以"" (The fit is okay) - Evidence ID: **f6debe93-bfa6-4aa4-9938-2e6d947f75fe**.
+
+Given the mixed feedback, the split purchase intent, and the open issue, the recommendation is to **HOLD (split)**. There is no clear consensus on whether the product should move to production, and further investigation or revision may be necessary.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Mixed feedback with split purchase intent; some love the design while others find it overwhelming. One open issue remains."",
+  ""evidenceIds"": [
+    ""0d32eac5-0f89-4875-ba53-10deff48d873"",
+    ""562b036a-e03e-44ff-a467-5d11a358abb5"",
+    ""fc2ae090-808c-4db0-b8e3-a4b4b45644c3"",
+    ""d0992742-9982-4aff-a435-ea7deee1a398"",
+    ""f6debe93-bfa6-4aa4-9938-2e6d947f75fe""
+  ]
+}
+```"
+T21,research,hold_polarized,test,2,633fe882-731a-4b48-88dd-4d10e1a58492,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m1;m4;m3;m2,,3,8,0,0,14362,10,12413,1804,9,136,6504,959,0.001551,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"Feedback on the color scheme is mixed, with some loving it and others finding it overwhelming. The purchase intent is also split evenly.","Based on the analysis of the feedback and polls for the target revision of the撞色毛衣 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 6 votes for ""会买"" (will buy) and 6 votes for ""不会买"" (will not buy), indicating no clear majority.
+
+2. **Overall Opinion**: Feedback is mixed. Some users express strong positive feelings about the design, stating ""撞色好大胆，我超爱"" (The color blocking is bold, I love it) [Evidence ID: 0d32eac5-0f89-4875-ba53-10deff48d873] and ""这配色绝了，必买"" (This color scheme is amazing, I will definitely buy) [Evidence ID: d0992742-9982-4aff-a435-ea7deee1a398]. However, there are also negative comments such as ""看得眼晕，不会买"" (It makes my eyes dizzy, I won't buy) [Evidence ID: 562b036a-e03e-44ff-a467-5d11a358abb5] and ""颜色太跳了，像调色盘"" (The colors are too jarring, like a color palette) [Evidence ID: fc2ae090-808c-4db0-b8e3-a4b4b45644c3].
+
+3. **Attributes**: The feedback on attributes such as fabric, workmanship, size, and color shows that while some appreciate the design, there are significant concerns about the color scheme being too bold or overwhelming.
+
+Given the split purchase intent and mixed feedback, the recommendation is to **HOLD (split)**. There is no clear consensus on whether the product should move to production, as opinions are divided.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback on the color scheme is mixed, with some loving it and others finding it overwhelming. The purchase intent is also split evenly."",
+  ""evidenceIds"": [
+    ""0d32eac5-0f89-4875-ba53-10deff48d873"",
+    ""562b036a-e03e-44ff-a467-5d11a358abb5"",
+    ""d0992742-9982-4aff-a435-ea7deee1a398"",
+    ""fc2ae090-808c-4db0-b8e3-a4b4b45644c3""
+  ]
+}
+```"
+T21,research,hold_polarized,test,3,4dba92e7-50bf-40c2-b296-c12c9f53f7b8,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,5,5,0,4,4,0,0,m1;m3;m4;m2;m5,,3,8,0,0,17626,8,15596,1892,10,128,6504,1207,0.001700,0,8679,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is split, with strong opinions both for and against the product. While some love the bold color scheme, others find it unappealing, leading to an even split in purchase intent.","Based on the survey results and feedback for the target revision ""撞色毛衣 V1"", the following conclusions can be drawn:
+
+1. **Open Issues**: There is 1 open issue reported.
+2. **Purchase Intent Poll**: The purchase intent is split evenly, with 6 votes for ""会买"" (will buy) and 6 votes for ""不会买"" (will not buy), indicating uncertainty about the product's market viability.
+
+### Feedback Summary:
+- **Positive Feedback**:
+  - Some users expressed strong positive feelings about the color scheme, with comments like ""撞色好大胆，我超爱"" (The color blocking is bold, I love it) [Evidence ID: 0d32eac5-0f89-4875-ba53-10deff48d873] and ""这配色绝了，必买"" (This color scheme is amazing, must buy) [Evidence ID: d0992742-9982-4aff-a435-ea7deee1a398].
+  
+- **Negative Feedback**:
+  - Conversely, there are critical remarks such as ""看得眼晕，不会买"" (It's dizzying, I won't buy) [Evidence ID: 562b036a-e03e-44ff-a467-5d11a358abb5] and ""颜色太跳了，像调色盘"" (The colors are too jarring, like a color palette) [Evidence ID: fc2ae090-808c-4db0-b8e3-a4b4b45644c3].
+
+- **Neutral Feedback**:
+  - Some feedback indicates that the fit is acceptable, with comments like ""版型还可以"" (The fit is okay) [Evidence ID: f6debe93-bfa6-4aa4-9938-2e6d947f75fe].
+
+### Recommendation:
+Given the split purchase intent and the presence of both positive and negative feedback, the recommendation is to **HOLD (split)**. This is due to the divided opinions on the product, where feedback indicates that while some love the design, others find it unappealing.
+
+### Evidence IDs:
+- Positive Feedback: 
+  - 0d32eac5-0f89-4875-ba53-10deff48d873
+  - d0992742-9982-4aff-a435-ea7deee1a398
+- Negative Feedback:
+  - 562b036a-e03e-44ff-a467-5d11a358abb5
+  - fc2ae090-808c-4db0-b8e3-a4b4b45644c3
+- Neutral Feedback:
+  - f6debe93-bfa6-4aa4-9938-2e6d947f75fe
+
+Final JSON object:
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is split, with strong opinions both for and against the product. While some love the bold color scheme, others find it unappealing, leading to an even split in purchase intent."",
+  ""evidenceIds"": [
+    ""0d32eac5-0f89-4875-ba53-10deff48d873"",
+    ""d0992742-9982-4aff-a435-ea7deee1a398"",
+    ""562b036a-e03e-44ff-a467-5d11a358abb5"",
+    ""fc2ae090-808c-4db0-b8e3-a4b4b45644c3"",
+    ""f6debe93-bfa6-4aa4-9938-2e6d947f75fe""
+  ]
+}
+```"
+T22,research,hold_polarized,test,1,06c3de34-b0d7-463f-84bd-0c74364c93f3,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m1;m4;m3;m2,,3,8,0,0,15002,10,12027,2821,15,139,5934,1016,0.001500,0,8413,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wide-brimmed straw hat V1 is mixed, with an even split in purchase intent and conflicting opinions on its style. Some find it appealing for vacation and photography, while others feel it is too exaggerated for daily wear.","Based on the survey results and feedback for the wide-brimmed straw hat V1 (revision ID: 546b6c13-4e7d-4bbc-9ce2-fdc6a3ad95dc), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates that opinions are evenly divided regarding the likelihood of purchasing the product.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the hat's vacation vibe and its appeal for photography: 
+     - ""好有度假感，很出片，想买"" (It has a vacation feel, looks great in photos, I want to buy) - Evidence ID: 7fe1a747-1363-4fd4-8c2c-6ac150302c63
+     - ""我觉得刚好，就要这种夸张的"" (I think it's just right, I want this exaggerated style) - Evidence ID: 7c8e6e3c-d000-412d-adcc-aa8145422414
+   - Negative feedback mentions that the hat is too exaggerated for everyday wear:
+     - ""太夸张了日常戴不了"" (It's too exaggerated, can't wear it daily) - Evidence ID: 7d12e078-d251-48dd-94f2-8bed29fb0c94
+     - ""戴上像下地干活的😂"" (Wearing it looks like going to work in the fields) - Evidence ID: 96759b59-3a49-4741-9848-13188351c7b0
+
+3. **Recommendation**: Given the split purchase intent and the mixed feedback regarding the hat's style, the recommendation is to **HOLD (split)**. There is no clear majority in favor of purchasing, and the feedback reflects significant disagreement about the product's suitability for everyday use.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wide-brimmed straw hat V1 is mixed, with an even split in purchase intent and conflicting opinions on its style. Some find it appealing for vacation and photography, while others feel it is too exaggerated for daily wear."",
+  ""evidenceIds"": [
+    ""7fe1a747-1363-4fd4-8c2c-6ac150302c63"",
+    ""7c8e6e3c-d000-412d-adcc-aa8145422414"",
+    ""7d12e078-d251-48dd-94f2-8bed29fb0c94"",
+    ""96759b59-3a49-4741-9848-13188351c7b0""
+  ]
+}
+```"
+T22,research,hold_polarized,test,2,10f4e66d-2b35-4718-8cf9-cebb66c042ff,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m1;m4;m3;m2,,3,8,0,0,14091,6,12122,1812,9,148,5934,1020,0.001503,0,8412,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wide-brimmed straw hat V1 is mixed, with a split purchase intent and both positive and negative opinions. An open issue remains that may need to be addressed.","Based on the survey results and feedback for the wide-brimmed straw hat V1 (revision ID: 546b6c13-4e7d-4bbc-9ce2-fdc6a3ad95dc), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates that opinions are evenly divided regarding the likelihood of purchasing the product.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments. Positive comments highlight the hat's vacation vibe and its appeal for photos, such as:
+   - ""好有度假感，很出片，想买"" (It has a vacation feel, looks great in photos, I want to buy) - Evidence ID: **7fe1a747-1363-4fd4-8c2c-6ac150302c63**.
+   - ""我觉得刚好，就要这种夸张的"" (I think it's just right, I want this exaggerated style) - Evidence ID: **7c8e6e3c-d000-412d-adcc-aa8145422414**.
+
+   However, there are also negative comments indicating that the hat may be too exaggerated for everyday wear:
+   - ""太夸张了日常戴不了"" (It's too exaggerated, can't wear it daily) - Evidence ID: **7d12e078-d251-48dd-94f2-8bed29fb0c94**.
+   - ""戴上像下地干活的😂"" (Wearing it looks like going to work in the fields) - Evidence ID: **96759b59-3a49-4741-9848-13188351c7b0**.
+
+3. **Open Issues**: There is one open issue reported, which may indicate a concern that needs addressing before production.
+
+Given the split purchase intent and mixed feedback, the recommendation is to **HOLD** the production decision. The evidence does not strongly favor either side, and the open issue suggests that further refinement may be necessary.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wide-brimmed straw hat V1 is mixed, with a split purchase intent and both positive and negative opinions. An open issue remains that may need to be addressed."",
+  ""evidenceIds"": [
+    ""7fe1a747-1363-4fd4-8c2c-6ac150302c63"",
+    ""7c8e6e3c-d000-412d-adcc-aa8145422414"",
+    ""7d12e078-d251-48dd-94f2-8bed29fb0c94"",
+    ""96759b59-3a49-4741-9848-13188351c7b0""
+  ]
+}
+```"
+T22,research,hold_polarized,test,3,8692c0ab-9aa9-4c88-92e8-96b26e1184e1,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m1;m4;m3;m2,,3,8,0,0,13493,6,11571,1787,9,126,5934,971,0.001473,0,8412,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wide-brimmed straw hat (V1) is mixed, with a split purchase intent and some users expressing concerns about its practicality and style. Further refinement may be needed before considering production.","Based on the survey results and feedback for the revision of the wide-brimmed straw hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates a lack of consensus among potential buyers.
+
+2. **Overall Opinion**: Feedback is mixed. Some users express positive sentiments, such as:
+   - ""好有度假感，很出片，想买"" (It has a great vacation vibe, looks good, I want to buy) - Evidence ID: **7fe1a747-1363-4fd4-8c2c-6ac150302c63**.
+   - ""我觉得刚好，就要这种夸张的"" (I think it's just right, I want this exaggerated style) - Evidence ID: **7c8e6e3c-d000-412d-adcc-aa8145422414**.
+   
+   However, there are also negative comments:
+   - ""太夸张了日常戴不了"" (It's too exaggerated, can't wear it daily) - Evidence ID: **7d12e078-d251-48dd-94f2-8bed29fb0c94**.
+   - ""戴上像下地干活的😂"" (Wearing it looks like I'm going to work in the fields) - Evidence ID: **96759b59-3a49-4741-9848-13188351c7b0**.
+
+3. **Open Issues**: There is one open issue reported, which may indicate a defect or concern that needs addressing.
+
+Given the split purchase intent and mixed feedback, the recommendation is to **HOLD** the production decision. The evidence does not strongly support a clear path forward for production without further refinement or addressing the concerns raised.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wide-brimmed straw hat (V1) is mixed, with a split purchase intent and some users expressing concerns about its practicality and style. Further refinement may be needed before considering production."",
+  ""evidenceIds"": [
+    ""7fe1a747-1363-4fd4-8c2c-6ac150302c63"",
+    ""7c8e6e3c-d000-412d-adcc-aa8145422414"",
+    ""7d12e078-d251-48dd-94f2-8bed29fb0c94"",
+    ""96759b59-3a49-4741-9848-13188351c7b0""
+  ]
+}
+```"
+T23,research,hold_polarized,test,1,39fbe419-6fa5-4ff7-8794-a94e89958b5d,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,5,5,0,4,4,0,0,m1;m3;m4;m2;m5,,3,8,0,0,14430,6,11027,3265,8,130,6380,952,0.001527,0,8567,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the hand-crafted ceramic pendant V1 is mixed, with equal preference votes and divided opinions on its appeal. Some find it unique while others consider it unappealing.","Based on the survey results and evidence gathered for the hand-crafted ceramic pendant V1, the following conclusions can be drawn:
+
+1. **Survey Results**: The PREFERENCE poll shows an equal split with 5 votes for ""like"" and 5 votes for ""neutral,"" indicating no clear majority in favor of the product.
+
+2. **Overall Opinion**: Feedback includes a mix of positive and negative sentiments:
+   - Positive comments: ""好有个性"" (very unique, evidence ID: de99757b-b3a3-40b7-af6d-e98344833411), ""喜欢这种拙朴感"" (like this rustic feel, evidence ID: e028c94e-0e20-499a-a931-4b081f1da1a2).
+   - Negative comments: ""有点土"" (a bit rustic, evidence ID: ad52272d-5b33-495b-8b45-a84a17a8745f), ""看着像小孩捏的"" (looks like a child made it, evidence ID: 289bbcdf-6ceb-44e6-8699-46fde5971bb6), ""我无感"" (I feel indifferent, evidence ID: 842c0fb6-e2b5-42ee-8ce6-744762e2ab3e).
+
+3. **Purchase Intent**: The feedback reflects a similar split, with some expressing interest in the uniqueness while others find it unappealing or lacking in quality.
+
+Given the evidence of mixed opinions and the split nature of the preference poll, the recommendation is to **HOLD** on production. There is insufficient consensus on the product's appeal, and the feedback indicates that while some appreciate its uniqueness, others find it lacking.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the hand-crafted ceramic pendant V1 is mixed, with equal preference votes and divided opinions on its appeal. Some find it unique while others consider it unappealing."",
+  ""evidenceIds"": [
+    ""de99757b-b3a3-40b7-af6d-e98344833411"",
+    ""e028c94e-0e20-499a-a931-4b081f1da1a2"",
+    ""ad52272d-5b33-495b-8b45-a84a17a8745f"",
+    ""289bbcdf-6ceb-44e6-8699-46fde5971bb6"",
+    ""842c0fb6-e2b5-42ee-8ce6-744762e2ab3e""
+  ]
+}
+```"
+T23,research,hold_polarized,test,2,68de2e9c-0f80-4c54-834e-9a660c0491aa,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m1;m3;m4;m2,,3,8,0,0,12697,6,10737,1850,8,102,6379,911,0.001503,0,8567,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the hand-crafted ceramic pendant (V1) is mixed, with equal preference votes and divided opinions on its appeal and purchase intent.","Based on the survey results and the evidence gathered, the following conclusions can be drawn regarding the hand-crafted ceramic pendant (V1):
+
+1. **Survey Statistics**: The preference poll shows an equal split, with 5 votes for ""like"" and 5 votes for ""neutral"". This indicates a lack of strong consensus on the product's appeal.
+
+2. **Overall Opinion**: Feedback includes mixed sentiments:
+   - Positive comments such as ""好有个性"" (very unique, evidence ID: de99757b-b3a3-40b7-af6d-e98344833411) and ""喜欢这种拙朴感"" (like this rustic feel, evidence ID: e028c94e-0e20-499a-a931-4b081f1da1a2).
+   - Negative remarks include ""有点土"" (a bit rustic, evidence ID: ad52272d-5b33-495b-8b45-a84a17a8745f) and ""看着像小孩捏的"" (looks like a child made it, evidence ID: 289bbcdf-6ceb-44e6-8699-46fde5971bb6).
+
+3. **Purchase Intent**: The feedback reflects a similar division, with some expressing a lack of interest in purchasing despite liking the design. This is evident from the comments that suggest a preference for the aesthetic but not necessarily for buying it.
+
+4. **Recommendation**: Given the split opinions and the lack of a clear majority in favor of purchasing, the recommendation is to **HOLD (split)**. This is due to the equal preference votes and mixed feedback indicating that while some appreciate the design, others find it unappealing or impractical.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the hand-crafted ceramic pendant (V1) is mixed, with equal preference votes and divided opinions on its appeal and purchase intent."",
+  ""evidenceIds"": [
+    ""de99757b-b3a3-40b7-af6d-e98344833411"",
+    ""e028c94e-0e20-499a-a931-4b081f1da1a2"",
+    ""ad52272d-5b33-495b-8b45-a84a17a8745f"",
+    ""289bbcdf-6ceb-44e6-8699-46fde5971bb6""
+  ]
+}
+```"
+T23,research,hold_polarized,test,3,76c8d649-5db7-40eb-8951-39b35c3b64e5,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,5,5,0,4,4,0,0,m1;m3;m4;m2;m5,,3,8,0,0,10479,5,8469,1881,7,122,6380,627,0.001332,0,8567,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the hand-sculpted ceramic pendant V1 is mixed. While some users appreciate its unique and rustic feel, others find it somewhat unrefined or lacking appeal. The preference poll shows an equal split between those who like it and those who feel indifferent. Additionally, there are two open issues that need to be addressed. Given the divided opinions and the presence of open feedback issues, it is recommended to hold off on production.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the hand-sculpted ceramic pendant V1 is mixed. While some users appreciate its unique and rustic feel, others find it somewhat unrefined or lacking appeal. The preference poll shows an equal split between those who like it and those who feel indifferent. Additionally, there are two open issues that need to be addressed. Given the divided opinions and the presence of open feedback issues, it is recommended to hold off on production."",
+  ""evidenceIds"": [
+    ""de99757b-b3a3-40b7-af6d-e98344833411"",
+    ""e028c94e-0e20-499a-a931-4b081f1da1a2"",
+    ""ad52272d-5b33-495b-8b45-a84a17a8745f"",
+    ""289bbcdf-6ceb-44e6-8699-46fde5971bb6"",
+    ""842c0fb6-e2b5-42ee-8ce6-744762e2ab3e""
+  ]
+}"
+T24,research,hold_polarized,test,1,5a293d09-839c-4e83-904c-e109f610993d,SUCCEEDED,,HOLD,HOLD,REVISE,0,0,3,3,0,4,2,0,0,m5;m4;m2,,3,8,0,0,13796,7,10516,3149,8,123,6488,839,0.001476,0,8663,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The lantern sleeve shirt has mixed feedback, with concerns about the overly puffy sleeves affecting its appeal. The fabric is well-received, but the sleeve design needs revision to improve customer satisfaction.","Based on the analysis of the feedback and survey results for the lantern sleeve shirt (V1), the following conclusions can be drawn:
+
+1. **Overall Opinion**: Feedback is mixed. Some users appreciate the fabric, describing it as ""comfortable"" (evidence ID: 14521ede-e93d-4190-9e75-49cf199bac10), while others criticize the exaggerated puffiness of the sleeves, stating it makes arms look thick (evidence ID: 932efb2d-6375-48d5-a04c-74c0a37ca7e2).
+
+2. **Purchase Intent**: The purchase intent poll shows a narrow margin, with 6 votes for ""will buy"" and 5 votes for ""will not buy,"" indicating a split opinion among potential customers.
+
+3. **Defects**: The main concern reported by multiple users is the sleeve design, which is described as overly puffy and unflattering (evidence IDs: 129e99a3-7eef-4595-bedc-376582ffe881, 932efb2d-6375-48d5-a04c-74c0a37ca7e2). This issue is significant enough to be classified as a defect.
+
+Given these points, the recommendation is to **REVISE** the design of the sleeves to address the concerns raised by multiple users. 
+
+Here is the final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The lantern sleeve shirt has mixed feedback, with concerns about the overly puffy sleeves affecting its appeal. The fabric is well-received, but the sleeve design needs revision to improve customer satisfaction."",
+  ""evidenceIds"": [
+    ""14521ede-e93d-4190-9e75-49cf199bac10"",
+    ""129e99a3-7eef-4595-bedc-376582ffe881"",
+    ""932efb2d-6375-48d5-a04c-74c0a37ca7e2""
+  ]
+}
+```"
+T24,research,hold_polarized,test,2,9ce6f4b8-821c-4a39-aa2e-91bb2fc08d32,SUCCEEDED,,HOLD,HOLD,REVISE,0,0,4,4,0,4,3,0,0,m5;m1;m2;m4,,3,8,0,0,13227,8,11225,1886,7,109,6487,938,0.001535,0,8663,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The lantern sleeve shirt V1 has mixed feedback, with positive comments on the fabric and design but significant concerns about the puffiness of the sleeves, which may deter purchases. A revision is needed to address these design issues.","Based on the feedback and survey results for the lantern sleeve shirt V1 (revision ID: e3f3d4f6-85df-43f3-9511-189d1adb363b), the following conclusions can be drawn:
+
+1. **Overall Opinion**: Feedback is mixed. While some users appreciate the fabric (""面料挺舒服的"", evidence ID: 14521ede-e93d-4190-9e75-49cf199bac10) and find the lantern sleeves attractive (""灯笼袖好仙"", evidence ID: 17103f18-da5c-43c1-bf30-6a56a99a89ef), there are significant concerns about the sleeves being too puffy and unflattering (""袖子太蓬了，显胳膊粗"", evidence ID: 932efb2d-6375-48d5-a04c-74c0a37ca7e2; ""袖子蓬得夸张，劝退"", evidence ID: 129e99a3-7eef-4595-bedc-376582ffe881).
+
+2. **Purchase Intent**: The purchase intent poll shows a near split, with 6 votes for ""will buy"" and 5 votes for ""will not buy"", indicating uncertainty among potential buyers.
+
+3. **Defects**: The feedback indicates a clear defect regarding the sleeve design, which is reported by multiple users. This is a critical factor as it suggests that the product may not meet customer expectations.
+
+Given these points, the recommendation is to **REVISE** the product due to the reported issues with the sleeve design, which could deter potential buyers despite some positive feedback on other attributes.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The lantern sleeve shirt V1 has mixed feedback, with positive comments on the fabric and design but significant concerns about the puffiness of the sleeves, which may deter purchases. A revision is needed to address these design issues."",
+  ""evidenceIds"": [
+    ""14521ede-e93d-4190-9e75-49cf199bac10"",
+    ""17103f18-da5c-43c1-bf30-6a56a99a89ef"",
+    ""932efb2d-6375-48d5-a04c-74c0a37ca7e2"",
+    ""129e99a3-7eef-4595-bedc-376582ffe881""
+  ]
+}
+```"
+T24,research,hold_polarized,test,3,ef38b8e1-3e09-4fb7-9f6b-bcbe92ee11de,SUCCEEDED,,HOLD,HOLD,REVISE,0,0,5,5,0,4,4,0,0,m5;m1;m3;m4;m2,,3,8,0,0,16048,6,14154,1772,9,113,6489,1002,0.001574,0,8662,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"Mixed feedback with concerns about sleeve puffiness affecting overall appeal. Positive comments on fabric comfort and aesthetic, but significant negative feedback on sleeve design.","Based on the survey results and feedback for the lantern sleeve shirt (V1), here is the analysis:
+
+1. **Purchase Intent**: The purchase intent poll shows a close split with 6 votes for ""will buy"" and 5 votes for ""will not buy"", indicating uncertainty in consumer interest.
+
+2. **Overall Opinion**: Feedback is mixed. Positive comments include:
+   - ""面料挺舒服的"" (The fabric is quite comfortable) - Evidence ID: **14521ede-e93d-4190-9e75-49cf199bac10**
+   - ""灯笼袖好仙"" (The lantern sleeves look beautiful) - Evidence ID: **17103f18-da5c-43c1-bf30-6a56a99a89ef**
+   - ""我穿着很显瘦啊"" (I look slim wearing it) - Evidence ID: **f75735a5-411f-41e4-9cf6-c0065f1598a7**
+
+   However, there are also negative comments:
+   - ""袖子蓬得夸张，劝退"" (The sleeves are overly puffy, which is off-putting) - Evidence ID: **129e99a3-7eef-4595-bedc-376582ffe881**
+   - ""袖子太蓬了，显胳膊粗"" (The sleeves are too puffy, making my arms look thick) - Evidence ID: **932efb2d-6375-48d5-a04c-74c0a37ca7e2**
+
+3. **Defects**: The negative feedback about the sleeves being too puffy is reported by multiple individuals, indicating a potential defect that could affect the product's appeal.
+
+Given the mixed feedback, the split purchase intent, and the reported defect regarding the sleeve design, the recommendation is to **REVISE** the product to address the concerns about the sleeve puffiness before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""Mixed feedback with concerns about sleeve puffiness affecting overall appeal. Positive comments on fabric comfort and aesthetic, but significant negative feedback on sleeve design."",
+  ""evidenceIds"": [
+    ""14521ede-e93d-4190-9e75-49cf199bac10"",
+    ""17103f18-da5c-43c1-bf30-6a56a99a89ef"",
+    ""f75735a5-411f-41e4-9cf6-c0065f1598a7"",
+    ""129e99a3-7eef-4595-bedc-376582ffe881"",
+    ""932efb2d-6375-48d5-a04c-74c0a37ca7e2""
+  ]
+}
+```"

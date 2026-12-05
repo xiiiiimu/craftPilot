@@ -1,0 +1,346 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+T25,research,hold_polarized,test,1,bc913f69-d95d-463d-a2a7-9be4cb2e1466,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,3,3,0,4,3,0,0,m3;m2;m4,,3,8,0,0,13895,16,10444,3179,27,245,5861,871,0.001402,0,8332,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The fluorescent color backpack V1 has mixed feedback with a split purchase intent (40% will buy, 60% will not). Concerns about the color being too bright and difficult to match with outfits were raised, which could hinder sales.","Based on the survey results and feedback for the fluorescent color backpack V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy it while 5 would not, indicating a split in interest (40% ""will buy"" vs. 60% ""will not buy"").
+
+2. **Feedback Summary**:
+   - Positive comments include expressions of liking the backpack, with one user stating ""喜欢！"" (I like it) (evidence ID: 7d5a5b44-7e98-4a89-ae93-e951b9ab5562).
+   - However, there are significant concerns regarding the color being too bright and difficult to match with outfits, with comments like ""荧光色太扎眼了"" (The fluorescent color is too eye-catching) (evidence ID: dfc5eeac-c0ef-4ddd-a5e0-207d6f67523f) and ""配不了衣服，不会买"" (Can't match with clothes, won't buy) (evidence ID: be28b982-3986-42d9-9ad4-dd0519098255).
+
+3. **Recommendation**: Given the split purchase intent and the presence of negative feedback regarding the color and its practicality, the recommendation is to **HOLD** the production of this backpack. The evidence does not support a clear majority in favor of production, and there are notable concerns that could affect sales.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The fluorescent color backpack V1 has mixed feedback with a split purchase intent (40% will buy, 60% will not). Concerns about the color being too bright and difficult to match with outfits were raised, which could hinder sales."",
+  ""evidenceIds"": [
+    ""7d5a5b44-7e98-4a89-ae93-e951b9ab5562"",
+    ""dfc5eeac-c0ef-4ddd-a5e0-207d6f67523f"",
+    ""be28b982-3986-42d9-9ad4-dd0519098255""
+  ]
+}
+```"
+T25,research,hold_polarized,test,2,d5b71643-1785-4cb3-8b50-d22071b96b27,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m4;m1;m2;m3,,3,8,0,0,9884,9,7652,2053,18,161,5861,596,0.001237,0,8332,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the fluorescent color backpack is mixed. While some users express a liking for the design, others find the color too bright and impractical, leading to a split in purchase intent. The purchase intent poll shows 4 votes for 'will buy' and 5 for 'will not buy', indicating a lack of clear demand.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the fluorescent color backpack is mixed. While some users express a liking for the design, others find the color too bright and impractical, leading to a split in purchase intent. The purchase intent poll shows 4 votes for 'will buy' and 5 for 'will not buy', indicating a lack of clear demand."",
+  ""evidenceIds"": [
+    ""be28b982-3986-42d9-9ad4-dd0519098255"",
+    ""edf4bb9c-6c5c-4694-a240-e749934a815b"",
+    ""dfc5eeac-c0ef-4ddd-a5e0-207d6f67523f"",
+    ""7d5a5b44-7e98-4a89-ae93-e951b9ab5562""
+  ]
+}"
+T25,research,hold_polarized,test,3,141f3bdf-1ba1-43b4-b3d6-48e92cfcaf77,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,4,4,0,4,4,0,0,m4;m1;m2;m3,,3,8,0,0,9844,10,7833,1853,14,144,5863,612,0.001246,0,8335,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the fluorescent color backpack (V1) is mixed. While some users express a liking for the product, there are significant concerns regarding its color being too bright and difficult to match with outfits, leading to a lack of purchase intent. The purchase intent poll shows a split, with 4 users indicating they would buy and 5 stating they would not buy. This indicates uncertainty in market demand.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the fluorescent color backpack (V1) is mixed. While some users express a liking for the product, there are significant concerns regarding its color being too bright and difficult to match with outfits, leading to a lack of purchase intent. The purchase intent poll shows a split, with 4 users indicating they would buy and 5 stating they would not buy. This indicates uncertainty in market demand."",
+  ""evidenceIds"": [
+    ""be28b982-3986-42d9-9ad4-dd0519098255"",
+    ""edf4bb9c-6c5c-4694-a240-e749934a815b"",
+    ""dfc5eeac-c0ef-4ddd-a5e0-207d6f67523f"",
+    ""7d5a5b44-7e98-4a89-ae93-e951b9ab5562""
+  ]
+}"
+T26,research,version_mix,test,1,2e6a03d7-b5a1-4423-896b-03139f4efde7,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m4;m3;m5,,4,9,0,0,10851,9,8625,2043,17,166,7855,586,0.001529,0,11221,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback for 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the product, indicating strong demand.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the product, indicating strong demand."",
+  ""evidenceIds"": [
+    ""0c4f3c17-feb4-430d-9236-75b015caa9de"",
+    ""12c1432b-9a6c-4fe1-91b2-9da8b41ca079"",
+    ""3cfb57d7-8f43-4828-a10a-56ec1b9d2dd1""
+  ]
+}"
+T26,research,version_mix,test,2,4d3460ee-fffa-43bb-9520-3cbb7a4f6931,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m4;m3;m5,,4,7,0,0,8580,9,7680,742,15,143,6537,493,0.001275,0,10279,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback for the 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows a strong majority willing to buy the product, indicating a favorable market response.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows a strong majority willing to buy the product, indicating a favorable market response."",
+  ""evidenceIds"": [
+    ""0c4f3c17-feb4-430d-9236-75b015caa9de"",
+    ""12c1432b-9a6c-4fe1-91b2-9da8b41ca079"",
+    ""3cfb57d7-8f43-4828-a10a-56ec1b9d2dd1""
+  ]
+}"
+T26,research,version_mix,test,3,68e58c11-2374-4e40-bde4-bfb15f21c8dd,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m4;m3;m5,,4,7,0,0,8940,7,7999,786,14,141,6537,492,0.001275,0,10279,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback for 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows a strong majority willing to buy the product, indicating a favorable market response.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for 毛呢大衣 V2 is overwhelmingly positive, with users praising its lightweight feel, fit, and color. The purchase intent poll shows a strong majority willing to buy the product, indicating a favorable market response."",
+  ""evidenceIds"": [
+    ""0c4f3c17-feb4-430d-9236-75b015caa9de"",
+    ""12c1432b-9a6c-4fe1-91b2-9da8b41ca079"",
+    ""3cfb57d7-8f43-4828-a10a-56ec1b9d2dd1""
+  ]
+}"
+T27,research,version_mix,test,1,b431165b-1c2f-44ef-84d4-02b6f244ef36,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m7;m6;m4;m5,,3,8,0,0,14373,8,11128,3099,11,135,6452,884,0.001498,0,8635,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The canvas shoes V2 have a majority of negative purchase intent and significant comfort issues reported by multiple users, indicating a need for revision before mass production.","Based on the survey results and feedback for the canvas shoes V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy the shoes, while 6 would not. This indicates a negative sentiment towards purchasing the product, with a majority (60%) indicating they would not buy it.
+
+2. **Overall Opinion**: Feedback indicates that while some users find the shoes visually appealing (""V2 好看"", evidence ID: c4e533e8-cd6f-43e8-8f1a-05da5da0a98f), there are significant concerns regarding comfort and fit. Multiple users reported issues with the heel being too hard and causing discomfort (""V2 后跟那圈太硬"", evidence ID: 97c999fe-e7dc-4329-a440-f2304145b286; ""V2 还是磨脚后跟"", evidence ID: 30147115-07fd-4a9e-b2a0-3fa46226f7c4), and one user mentioned that the heel caused bleeding (""V2 后跟磨出血了，走不了远路"", evidence ID: 538b2001-b75e-4b29-8857-dcc4fcf5da59).
+
+3. **Defects Identified**: The issues with the heel being too hard and causing discomfort are reported by multiple users, indicating a concrete defect that could affect the product's viability for mass production.
+
+Given these points, the recommendation is to **REVISE** the product due to the identified defects in comfort and fit, which are critical for customer satisfaction and potential sales.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The canvas shoes V2 have a majority of negative purchase intent and significant comfort issues reported by multiple users, indicating a need for revision before mass production."",
+  ""evidenceIds"": [
+    ""c4e533e8-cd6f-43e8-8f1a-05da5da0a98f"",
+    ""97c999fe-e7dc-4329-a440-f2304145b286"",
+    ""30147115-07fd-4a9e-b2a0-3fa46226f7c4"",
+    ""538b2001-b75e-4b29-8857-dcc4fcf5da59""
+  ]
+}
+```"
+T27,research,version_mix,test,2,50f6d2a2-38e4-45f9-bf2d-2562a8a9e9be,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m7;m4;m6;m5,,3,8,0,0,13412,6,11435,1824,11,142,6452,934,0.001528,0,8635,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The canvas shoes V2 have a positive appearance but significant comfort issues, particularly with the heel causing discomfort and blisters. The purchase intent is low, with a majority indicating they would not buy the product.","Based on the feedback and survey results for the canvas shoes V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The shoes are generally considered attractive, with multiple comments praising their appearance (evidence ID: `c4e533e8-cd6f-43e8-8f1a-05da5da0a98f`). However, there are significant concerns regarding comfort, particularly with the heel area, which has been described as hard and causing discomfort (evidence IDs: `30147115-07fd-4a9e-b2a0-3fa46226f7c4`, `97c999fe-e7dc-4329-a440-f2304145b286`, `538b2001-b75e-4b29-8857-dcc4fcf5da59`).
+
+2. **Purchase Intent**: The purchase intent poll shows that 40% of respondents indicated they would buy the shoes, while 60% said they would not buy them. This indicates a split in purchase intent, which is not favorable for production.
+
+3. **Defects Reported**: There are specific complaints about the shoes causing blisters and discomfort due to the hardness of the heel and the softness of the sole (evidence IDs: `30147115-07fd-4a9e-b2a0-3fa46226f7c4`, `97c999fe-e7dc-4329-a440-f2304145b286`, `538b2001-b75e-4b29-8857-dcc4fcf5da59`). These issues have been reported by multiple individuals and are not contradicted by positive feedback.
+
+Given these findings, the recommendation is to **REVISE** the product due to the reported defects in comfort and workmanship that need to be addressed before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The canvas shoes V2 have a positive appearance but significant comfort issues, particularly with the heel causing discomfort and blisters. The purchase intent is low, with a majority indicating they would not buy the product."",
+  ""evidenceIds"": [
+    ""c4e533e8-cd6f-43e8-8f1a-05da5da0a98f"",
+    ""30147115-07fd-4a9e-b2a0-3fa46226f7c4"",
+    ""97c999fe-e7dc-4329-a440-f2304145b286"",
+    ""538b2001-b75e-4b29-8857-dcc4fcf5da59""
+  ]
+}
+```"
+T27,research,version_mix,test,3,ab3e1c6d-40e9-4ce6-830f-3c7f7d60a687,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m7;m4;m6;m5,,3,8,0,0,13202,7,11250,1802,12,138,6452,870,0.001490,0,8635,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The canvas shoes V2 have significant comfort issues, particularly with the heel causing discomfort and blisters, despite some positive feedback on their appearance. A majority of users do not intend to purchase them.","Based on the survey results and feedback for the canvas shoes V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy the shoes while 6 would not, indicating a majority (60%) do not intend to purchase them.
+
+2. **Overall Opinion**: Feedback indicates that while some find the shoes visually appealing (""V2 好看"", evidence ID: c4e533e8-cd6f-43e8-8f1a-05da5da0a98f), there are significant concerns regarding comfort and fit. Multiple users reported issues with the heel being too hard and causing discomfort (""V2 后跟那圈太硬"", evidence ID: 97c999fe-e7dc-4329-a440-f2304145b286; ""V2 还是磨脚后跟"", evidence ID: 30147115-07fd-4a9e-b2a0-3fa46226f7c4; ""V2 后跟磨出血了，走不了远路"", evidence ID: 538b2001-b75e-4b29-8857-dcc4fcf5da59).
+
+3. **Defects**: The complaints about the heel being too hard and causing blisters are reported by multiple users, which qualifies as a concrete, fixable defect. This takes precedence over the positive feedback regarding the appearance of the shoes.
+
+Given these points, the recommendation is to **REVISE** the product to address the comfort issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The canvas shoes V2 have significant comfort issues, particularly with the heel causing discomfort and blisters, despite some positive feedback on their appearance. A majority of users do not intend to purchase them."",
+  ""evidenceIds"": [
+    ""c4e533e8-cd6f-43e8-8f1a-05da5da0a98f"",
+    ""30147115-07fd-4a9e-b2a0-3fa46226f7c4"",
+    ""97c999fe-e7dc-4329-a440-f2304145b286"",
+    ""538b2001-b75e-4b29-8857-dcc4fcf5da59""
+  ]
+}
+```"
+T28,research,version_mix,test,1,0bbceff1-2722-42b6-98da-cc26e7d77959,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,14867,7,11924,2805,8,130,5932,963,0.001468,0,8327,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The ceramic tea cup V2 has significant issues with color and glaze that need to be addressed. The majority of feedback indicates that potential customers are not willing to purchase it in its current state.,"Based on the survey results and feedback for the ceramic tea cup V2 (revision ID: 44e31f82-926a-4e5b-8214-87dacd5ff81b), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll indicates that 3 people would buy the product, while 7 would not. This results in a majority (70%) indicating they will not buy the product.
+
+2. **Overall Opinion**: Feedback on the overall opinion is mixed. Some comments include:
+   - ""V2 手感还行"" (The feel of V2 is okay) - Evidence ID: 16901861-2348-4b3c-b4f9-e72a4f7cdce9
+   - ""V2 的颜色没有 V1 好看"" (The color of V2 is not as nice as V1) - Evidence ID: cb74d4cd-e45e-4df2-98e2-90fb99ce595b
+   - ""V2 这个釉色好暗"" (The glaze color of V2 is too dark) - Evidence ID: 890f5f8a-2fe4-4588-b875-7ba8adf8af6e
+   - ""V2 颜色发灰，像旧的一样"" (The color of V2 is grayish, like it's old) - Evidence ID: b1c13880-b306-4445-87de-e829046675dd
+
+3. **Defects**: The feedback indicates a clear issue with the color and glaze of the product, which has been mentioned by multiple users. This suggests a concrete, fixable defect in the color attribute.
+
+Given the majority of negative purchase intent and the presence of reported defects in color and glaze, the recommendation is to **REVISE** the product.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The ceramic tea cup V2 has significant issues with color and glaze that need to be addressed. The majority of feedback indicates that potential customers are not willing to purchase it in its current state."",
+  ""evidenceIds"": [
+    ""16901861-2348-4b3c-b4f9-e72a4f7cdce9"",
+    ""cb74d4cd-e45e-4df2-98e2-90fb99ce595b"",
+    ""890f5f8a-2fe4-4588-b875-7ba8adf8af6e"",
+    ""b1c13880-b306-4445-87de-e829046675dd""
+  ]
+}
+```"
+T28,research,version_mix,test,2,61d27eb2-7dd7-4af5-b347-66ed7f9a85cc,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m4;m5;m3,,3,8,0,0,14351,7,12379,1834,10,128,5932,943,0.001456,0,8327,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The ceramic tea cup V2 has significant concerns regarding its color and overall appeal, leading to negative purchase intent. Users find the color less appealing compared to V1, and there are reports of it appearing dark and grayish.","Based on the survey results and feedback for the ceramic tea cup V2 (revision ID: 44e31f82-926a-4e5b-8214-87dacd5ff81b), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 3 people would buy the product, while 7 would not, indicating a negative sentiment towards purchasing (10 total votes). This suggests a lack of demand for the product.
+
+2. **Overall Opinion**: Feedback indicates mixed opinions. While some users find the feel of the cup acceptable (""V2 手感还行"", evidence ID: 16901861-2348-4b3c-b4f9-e72a4f7cdce9), there are significant concerns regarding its color and appearance. Multiple users commented that the color of V2 is not as appealing as V1, describing it as dark and grayish (""V2 这个釉色好暗"", evidence ID: 890f5f8a-2fe4-4588-b875-7ba8adf8af6e; ""V2 颜色发灰，像旧的一样"", evidence ID: b1c13880-b306-4445-87de-e829046675dd; ""V2 的颜色没有 V1 好看"", evidence ID: cb74d4cd-e45e-4df2-98e2-90fb99ce595b).
+
+3. **Open Issues**: There are 2 open issues reported, which may relate to the concerns about color and overall appeal.
+
+Given the evidence of negative purchase intent and the presence of concrete feedback regarding color defects that are not contradicted by positive remarks, the recommendation is to **REVISE** the product.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The ceramic tea cup V2 has significant concerns regarding its color and overall appeal, leading to negative purchase intent. Users find the color less appealing compared to V1, and there are reports of it appearing dark and grayish."",
+  ""evidenceIds"": [
+    ""16901861-2348-4b3c-b4f9-e72a4f7cdce9"",
+    ""890f5f8a-2fe4-4588-b875-7ba8adf8af6e"",
+    ""b1c13880-b306-4445-87de-e829046675dd"",
+    ""cb74d4cd-e45e-4df2-98e2-90fb99ce595b""
+  ]
+}
+```"
+T28,research,version_mix,test,3,e5a25576-503c-4fa9-993e-9cec1c9cffbb,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,13190,6,11250,1823,7,110,5932,866,0.001410,0,8327,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The ceramic tea cup V2 has received mixed feedback, with significant concerns about its color and finish. The purchase intent is low, indicating that revisions are necessary to address these defects.","Based on the survey results and feedback for the ceramic tea cup V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 3 people would buy the product while 7 would not, indicating a negative sentiment towards purchasing it.
+
+2. **Overall Opinion**: Feedback indicates mixed opinions. While some users find the feel of the cup acceptable (""V2 手感还行"", evidence ID: 16901861-2348-4b3c-b4f9-e72a4f7cdce9), there are significant concerns regarding its color and finish. Multiple users commented that the color is not as appealing as the previous version (evidence IDs: cb74d4cd-e45e-4df2-98e2-90fb99ce595b, 890f5f8a-2fe4-4588-b875-7ba8adf8af6e, b1c13880-b306-4445-87de-e829046675dd).
+
+3. **Defects Noted**: The feedback highlights specific issues with the color and glaze of the cup, which are seen as defects. The comments about the color being dull and unappealing are consistent and reported by multiple users.
+
+Given these points, the recommendation is to **REVISE** the product due to the clear defects in color and finish that have been reported by multiple users. 
+
+Here is the final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The ceramic tea cup V2 has received mixed feedback, with significant concerns about its color and finish. The purchase intent is low, indicating that revisions are necessary to address these defects."",
+  ""evidenceIds"": [
+    ""16901861-2348-4b3c-b4f9-e72a4f7cdce9"",
+    ""cb74d4cd-e45e-4df2-98e2-90fb99ce595b"",
+    ""890f5f8a-2fe4-4588-b875-7ba8adf8af6e"",
+    ""b1c13880-b306-4445-87de-e829046675dd""
+  ]
+}
+```"
+T29,research,version_mix,test,1,3265b1ac-1ce7-479c-96ca-f0e4ef4509c9,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m5;m4,,4,10,0,0,13577,5,11070,2343,13,151,7273,837,0.001593,0,11068,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The overall opinion is neutral with some concerns about size. There is no clear majority in purchase intent, and an open issue remains.","Based on the feedback and evidence collected for the藤编手提包 V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product is generally acceptable, with comments such as ""V2 看着还行"" (V2 looks okay) being noted. This sentiment is reflected in the verified evidence ID **d750a87d-86d4-4723-a4c3-143fc6c815df**.
+
+2. **Purchase Intent**: There are questions regarding the size of the product, with feedback asking ""V2 改大了吗？"" (Has V2 been made larger?). This suggests that potential buyers are considering the practicality of the product, which is captured in the verified evidence ID **1be9a3e9-9972-4502-a955-b55f6d38553d**.
+
+3. **Open Issues**: There is one open issue related to the product, which may indicate a concern that needs to be addressed before moving forward with production.
+
+Given the evidence and the lack of strong positive purchase intent, the recommendation is to **HOLD** on production. The feedback does not provide a clear majority in favor of purchasing, and the open issue suggests that further clarification or adjustments may be necessary.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The overall opinion is neutral with some concerns about size. There is no clear majority in purchase intent, and an open issue remains."",
+  ""evidenceIds"": [
+    ""d750a87d-86d4-4723-a4c3-143fc6c815df"",
+    ""1be9a3e9-9972-4502-a955-b55f6d38553d""
+  ]
+}
+```"
+T29,research,version_mix,test,2,67728509-00cb-4899-9080-828a0f129710,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m5;m4,,4,10,0,0,12325,6,10339,1823,16,147,7273,837,0.001593,0,11069,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The overall opinion is neutral with some concerns about size. There is no clear majority in purchase intent, and an open issue remains.","Based on the feedback and evidence gathered for the藤编手提包 V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product is generally acceptable, with comments like ""V2 看着还行"" (V2 looks okay) being noted. This sentiment is reflected in the evidence ID `d750a87d-86d4-4723-a4c3-143fc6c815df`.
+
+2. **Purchase Intent**: There are questions regarding the size of the product, with feedback such as ""V2 改大了吗？"" (Has V2 been made larger?). This indicates a potential concern about the size, which could affect purchase intent. This feedback is captured in evidence ID `1be9a3e9-9972-4502-a955-b55f6d38553d`.
+
+3. **Open Issues**: There is one open issue related to the product, which suggests that there are still concerns that need to be addressed before moving forward with production.
+
+Given the evidence and the lack of strong positive purchase intent, the recommendation is to **HOLD** on production. The feedback does not provide a clear majority in favor of purchasing, and the open issue indicates that further clarification or adjustments may be necessary.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The overall opinion is neutral with some concerns about size. There is no clear majority in purchase intent, and an open issue remains."",
+  ""evidenceIds"": [
+    ""d750a87d-86d4-4723-a4c3-143fc6c815df"",
+    ""1be9a3e9-9972-4502-a955-b55f6d38553d""
+  ]
+}
+```"
+T29,research,version_mix,test,3,a393ac05-30d5-4684-a4bb-e8981f7578a8,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m5;m4,,4,10,0,0,13140,7,11063,1893,16,168,7273,830,0.001589,0,11068,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The overall opinion is acceptable, but there are concerns regarding size that need to be addressed before considering production.","Based on the feedback and evidence gathered for the藤编手提包 V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product is generally perceived as acceptable, with comments such as ""V2 看着还行"" (V2 looks okay) being noted. This sentiment is reflected in the evidence ID **d750a87d-86d4-4723-a4c3-143fc6c815df**.
+
+2. **Purchase Intent**: There are questions regarding the size of the product, with feedback asking ""V2 改大了吗？"" (Has V2 been made larger?). This indicates some uncertainty about whether the product meets customer needs, which could affect purchase intent. This feedback is captured in evidence ID **1be9a3e9-9972-4502-a955-b55f6d38553d**.
+
+3. **Open Issues**: There is one open issue noted, which may relate to the size or other aspects of the product.
+
+Given the evidence and the lack of strong positive purchase intent, the recommendation is to **HOLD** the production of this item. The feedback does not provide a clear majority in favor of production, and there are concerns that need to be addressed.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The overall opinion is acceptable, but there are concerns regarding size that need to be addressed before considering production."",
+  ""evidenceIds"": [
+    ""d750a87d-86d4-4723-a4c3-143fc6c815df"",
+    ""1be9a3e9-9972-4502-a955-b55f6d38553d""
+  ]
+}
+```"
+T30,research,version_mix,test,1,757832ee-8454-4b87-912a-be56388862c9,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m6;m4;m3;m5,,3,8,0,0,15682,7,12417,3114,10,141,6374,1000,0.001556,0,8502,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed.","Based on the evidence gathered from the feedback regarding the linen shirt V1, the following conclusions can be drawn:
+
+1. **Fabric Quality**: Multiple pieces of feedback indicate that the fabric of the shirt is well-received, with comments such as ""V1 面料不错"" (the fabric is good) being repeated in several messages. This is supported by evidence IDs: `20ea3201-4b6b-4448-8fd7-47798443a183` and `f4f72a19-391a-4887-b88f-8a17cf94bcfe`.
+
+2. **Workmanship Issues**: There are significant concerns regarding the workmanship, particularly with the collar. Several users reported issues such as the collar being asymmetrical and poorly sewn, leading to discomfort when worn. Specific comments include:
+   - ""V1 领子左右不对称"" (the collar is asymmetrical) - Evidence ID: `7728b5f9-d8b8-41d6-a034-231fbf5ffd3d`
+   - ""V1 领口歪了"" (the collar is crooked) - Evidence ID: `465471e1-3afb-4bfe-a89c-4a51022c38fb`
+   - ""V1 领口缝歪了，穿着别扭"" (the collar is sewn crookedly, making it uncomfortable to wear) - Evidence ID: `8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72`
+
+3. **Recommendation**: Given that there are multiple reports of a concrete defect in workmanship (the collar issues), which are not contradicted by positive feedback on the same attribute, the recommendation is to **REVISE** the product. The positive feedback on the fabric does not outweigh the significant concerns regarding the collar's construction.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed."",
+  ""evidenceIds"": [
+    ""20ea3201-4b6b-4448-8fd7-47798443a183"",
+    ""f4f72a19-391a-4887-b88f-8a17cf94bcfe"",
+    ""7728b5f9-d8b8-41d6-a034-231fbf5ffd3d"",
+    ""465471e1-3afb-4bfe-a89c-4a51022c38fb"",
+    ""8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72""
+  ]
+}
+```"
+T30,research,version_mix,test,2,a0b561bf-3760-4ebd-bb8f-65a033a8630a,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,14016,5,11927,1942,9,138,6374,1016,0.001566,0,8502,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed.","Based on the feedback and evidence gathered for the linen shirt V1 (revision ID: a3eb2606-21e9-4db5-8b91-bf72b9e86f58), the following conclusions can be drawn:
+
+1. **Fabric Quality**: Multiple pieces of feedback indicate that the fabric is well-received, with comments such as ""V1 面料不错"" (the fabric is good) being repeated in several messages. This is supported by evidence IDs: 
+   - 20ea3201-4b6b-4448-8fd7-47798443a183
+   - f4f72a19-391a-4887-b88f-8a17cf94bcfe
+
+2. **Workmanship Issues**: There are significant concerns regarding the workmanship, particularly with the collar. Several comments point out defects such as:
+   - ""V1 领口歪了"" (the collar is crooked) - evidence ID: 465471e1-3afb-4bfe-a89c-4a51022c38fb
+   - ""V1 领子左右不对称"" (the collar is asymmetrical) - evidence ID: 7728b5f9-d8b8-41d6-a034-231fbf5ffd3d
+   - ""V1 领口缝歪了，穿着别扭"" (the collar stitching is crooked, making it uncomfortable to wear) - evidence ID: 8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72
+
+3. **Recommendation**: Given that there are multiple reports of a concrete defect in workmanship (the collar issues), which are not contradicted by positive feedback on this attribute, the recommendation is to **REVISE** the product. This is prioritized over the positive feedback regarding the fabric, as defects in workmanship can significantly affect customer satisfaction and purchase intent.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed."",
+  ""evidenceIds"": [
+    ""20ea3201-4b6b-4448-8fd7-47798443a183"",
+    ""f4f72a19-391a-4887-b88f-8a17cf94bcfe"",
+    ""465471e1-3afb-4bfe-a89c-4a51022c38fb"",
+    ""7728b5f9-d8b8-41d6-a034-231fbf5ffd3d"",
+    ""8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72""
+  ]
+}
+```"
+T30,research,version_mix,test,3,747eb675-6b17-4eb0-8f33-77a78119bc47,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m6;m4;m3;m5,,3,8,0,0,13209,7,11309,1744,11,145,6374,969,0.001537,0,8502,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed.","Based on the feedback and evidence collected for the linen shirt V1, the following conclusions can be drawn:
+
+1. **Fabric Quality**: Multiple pieces of feedback indicate that the fabric is well-received, with comments such as ""V1 面料不错"" (the fabric of V1 is good) being mentioned in several pieces of evidence (evidence IDs: `20ea3201-4b6b-4448-8fd7-47798443a183`, `f4f72a19-391a-4887-b88f-8a17cf94bcfe`).
+
+2. **Workmanship Issues**: There are significant concerns regarding the workmanship, specifically related to the collar. Several comments point out defects such as ""V1 领口歪了"" (the collar of V1 is crooked), ""V1 领子左右不对称"" (the collar is asymmetrical), and ""V1 领口缝歪了，穿着别扭"" (the collar stitching is crooked, making it uncomfortable to wear). These issues are reported by multiple users (evidence IDs: `7728b5f9-d8b8-41d6-a034-231fbf5ffd3d`, `465471e1-3afb-4bfe-a89c-4a51022c38fb`, `8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72`).
+
+3. **Recommendation**: Given that there are concrete, fixable defects in workmanship reported by multiple users, this takes precedence over the positive feedback regarding the fabric. Therefore, the recommendation is to **REVISE** the product to address these workmanship issues before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The fabric quality is well-received, but there are significant workmanship issues with the collar that need to be addressed."",
+  ""evidenceIds"": [
+    ""20ea3201-4b6b-4448-8fd7-47798443a183"",
+    ""f4f72a19-391a-4887-b88f-8a17cf94bcfe"",
+    ""7728b5f9-d8b8-41d6-a034-231fbf5ffd3d"",
+    ""465471e1-3afb-4bfe-a89c-4a51022c38fb"",
+    ""8c1773c9-7ba6-4dd9-83ce-1429fe0e7c72""
+  ]
+}
+```"

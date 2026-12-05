@@ -53,16 +53,16 @@
 
 | # | 内容 | 状态 |
 |---|---|---|
-| S2-1 | `agent-py/`：LangGraph 研究 Agent，第一版和 Java 等价（同一提示词、同样的最近 6 轮窗口） | 🔄 |
-| S2-2 | MCP 调工具、模型请求发 Java 网关；状态只放内存，中断后从 transcript 重建 | 🔄 |
-| S2-3 | pytest 加桩服务；CI 增加 Python job | 🔄 |
+| S2-1 | `agent-py/`：LangGraph 研究 Agent，第一版和 Java 等价（同一提示词、同样的最近 6 轮窗口） | ✅ #23 |
+| S2-2 | MCP 调工具、模型请求发 Java 网关；状态只放内存，中断后从 transcript 重建 | ✅ #23 |
+| S2-3 | pytest 加桩服务；CI 增加 Python job | ✅ #23 |
 
 ### S3 对比评测
 
 | # | 内容 | 状态 |
 |---|---|---|
-| S3-1 | 评测运行器支持 `eval.path=java\|lg` | 🔄 |
-| S3-2 | dev 集上对比，按上面的选型标准决定；选定后跑一次 test 集 | ⬜ |
+| S3-1 | 评测运行器支持 `eval.path=java\|lg` | ✅ #23 |
+| S3-2 | dev 集上对比，按上面的选型标准决定；选定后跑一次 test 集 | ✅ 结论：留在 Java 循环（第 3 条未满足，见 [s3-compare.md](evaluation/s3-compare.md)） |
 
 ### S4 Round 4 上下文编排（在选定的路径上做）
 

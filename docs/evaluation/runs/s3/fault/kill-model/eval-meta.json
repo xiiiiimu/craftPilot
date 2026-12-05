@@ -1,0 +1,68 @@
+{
+  "mode" : "offline-stub",
+  "settings" : {
+    "mode" : "stub",
+    "path" : "lg",
+    "maxCostUsd" : 0.50,
+    "cases" : "C01,C04,C06,C11,C19,C26,A03,A06"
+  },
+  "faultInjection" : {
+    "lgKill" : "model",
+    "leaseSeconds" : 6,
+    "workerProcesses" : 9
+  },
+  "spend" : {
+    "capUsd" : 0.50,
+    "perRunCeilingUsd" : 0.006480,
+    "plannedRuns" : 8,
+    "worstCaseUsd" : 0.051840,
+    "spentUsd" : 0.003773,
+    "enforced" : false,
+    "skippedRuns" : 0,
+    "stopReason" : ""
+  },
+  "startedAt" : "2026-12-05T04:41:44.365114800Z",
+  "finishedAt" : "2026-12-05T04:44:14.477135200Z",
+  "datasets" : {
+    "research-cases" : "v3",
+    "opinions" : "v3",
+    "adversarial-cases" : "v3"
+  },
+  "split" : "dev",
+  "prompt" : {
+    "id" : "research-agent-r3",
+    "version" : "2",
+    "content_hash" : "sha256:research-agent-r3-v2",
+    "pinned" : false
+  },
+  "tools" : {
+    "evidence_search" : "1",
+    "evidence_verify" : "1",
+    "mcp_material_lookup" : "1",
+    "sample_get_snapshot" : "1",
+    "survey_get_stats" : "2",
+    "vision_get_comparison" : "1"
+  },
+  "toolPins" : { },
+  "model" : {
+    "name" : "gpt-4o-mini (stub)",
+    "temperature" : 0.1,
+    "stubLatencyMs" : 1500,
+    "inputUsdPerMtok" : 0.15,
+    "outputUsdPerMtok" : 0.6
+  },
+  "researchTokenBudget" : 24000,
+  "repeats" : 1,
+  "finalConsistencyCheck" : false,
+  "git" : {
+    "commit" : "2c66c95",
+    "dirty" : false
+  },
+  "machine" : {
+    "os" : "Windows 11 10.0",
+    "arch" : "amd64",
+    "cpus" : 16,
+    "maxHeapMb" : 4022,
+    "java" : "21.0.11"
+  }
+}

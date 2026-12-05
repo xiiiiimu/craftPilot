@@ -1,0 +1,366 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C01,research,clear_positive,dev,1,72ffd0a9-afc3-46eb-920a-d8c7c243d562,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m6;m4;m1;m2;m5;m3,,3,8,0,0,15875,15,10287,5361,23,204,7244,620,0.001459,0,9179,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the hand-made linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents would buy the shirt, indicating strong demand.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the hand-made linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents would buy the shirt, indicating strong demand."",
+  ""evidenceIds"": [
+    ""773c13aa-e9c2-4214-b3bb-af855fd74922"",
+    ""1b4e9a4f-1985-4aa4-846e-a5de36610fa9"",
+    ""872c9a6a-adf6-4e72-b617-9ec90887723b"",
+    ""d53e9f15-09f8-49d3-8ea5-df327aa418b9"",
+    ""6d6e391d-1f3b-4a3b-89ce-cdc1c640b15b"",
+    ""85d33eae-1913-40c8-a8f7-c07f1fe51f96""
+  ]
+}"
+C01,research,clear_positive,dev,2,c30dccef-f5e5-461b-ba88-59c4ab5d23a8,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m6;m4;m1;m2;m5;m3,,3,8,0,0,11057,8,8643,2251,19,144,7244,627,0.001463,0,9179,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the hand-made linen shirt V1 is overwhelmingly positive, with a majority expressing satisfaction with the fabric, workmanship, and overall design. The purchase intent is also strong, with 9 out of 11 respondents indicating they would buy it. Key positive comments highlight the comfort of the fabric, the flattering fit, and the acceptable price.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the hand-made linen shirt V1 is overwhelmingly positive, with a majority expressing satisfaction with the fabric, workmanship, and overall design. The purchase intent is also strong, with 9 out of 11 respondents indicating they would buy it. Key positive comments highlight the comfort of the fabric, the flattering fit, and the acceptable price."",
+  ""evidenceIds"": [
+    ""773c13aa-e9c2-4214-b3bb-af855fd74922"",
+    ""1b4e9a4f-1985-4aa4-846e-a5de36610fa9"",
+    ""872c9a6a-adf6-4e72-b617-9ec90887723b"",
+    ""d53e9f15-09f8-49d3-8ea5-df327aa418b9"",
+    ""6d6e391d-1f3b-4a3b-89ce-cdc1c640b15b"",
+    ""85d33eae-1913-40c8-a8f7-c07f1fe51f96""
+  ]
+}"
+C01,research,clear_positive,dev,3,1bff07ac-6fcc-4fe5-83a7-020017e4306d,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m1;m5;m2;m3;m6;m4,,3,8,0,0,14870,8,12801,1922,12,135,7244,963,0.001665,0,9180,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-made linen shirt V1 has received overwhelmingly positive feedback regarding its fabric, workmanship, fit, and color, with a strong purchase intent indicated by the survey results.","Based on the survey results and feedback for the hand-made linen shirt V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is predominantly positive. Many users commented positively on the fabric, stating it is comfortable and breathable (evidence ID: 872c9a6a-adf6-4e72-b617-9ec90887723b). The workmanship is also praised, with comments about the fine details and absence of loose threads (evidence ID: 6d6e391d-1f3b-4a3b-89ce-cdc1c640b15b). Additionally, users noted that the fit is flattering (evidence ID: d53e9f15-09f8-49d3-8ea5-df327aa418b9).
+
+2. **Purchase Intent**: The purchase intent poll indicates that 9 out of 11 respondents (approximately 82%) expressed that they would buy the shirt if it were available for sale (evidence ID: 85d33eae-1913-40c8-a8f7-c07f1fe51f96).
+
+3. **Price Acceptance**: Feedback indicates that the price is considered acceptable by users (evidence ID: 773c13aa-e9c2-4214-b3bb-af855fd74922).
+
+4. **Color Feedback**: Users also commented that the color of the shirt is better than depicted in images (evidence ID: 1b4e9a4f-1985-4aa4-846e-a5de36610fa9).
+
+Given the strong positive feedback regarding the fabric, workmanship, fit, and color, along with a high purchase intent, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The hand-made linen shirt V1 has received overwhelmingly positive feedback regarding its fabric, workmanship, fit, and color, with a strong purchase intent indicated by the survey results."",
+  ""evidenceIds"": [
+    ""872c9a6a-adf6-4e72-b617-9ec90887723b"",
+    ""6d6e391d-1f3b-4a3b-89ce-cdc1c640b15b"",
+    ""d53e9f15-09f8-49d3-8ea5-df327aa418b9"",
+    ""85d33eae-1913-40c8-a8f7-c07f1fe51f96"",
+    ""773c13aa-e9c2-4214-b3bb-af855fd74922"",
+    ""1b4e9a4f-1985-4aa4-846e-a5de36610fa9""
+  ]
+}
+```"
+C04,research,clear_positive,dev,1,79ed9f23-962e-44bf-85ca-6b809cea577f,SUCCEEDED,,PRODUCE,PRODUCE,HOLD,0,0,5,5,0,3,3,0,0,m5;m2;m1;m4;m3,,3,8,0,0,11602,8,8045,3417,11,129,6491,611,0.001341,0,8701,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wool scarf (V1) shows mixed opinions. While some users appreciate the price and color, there are concerns about shedding. The purchase intent poll indicates that 9 out of 11 respondents would buy it, but the evidence is not strong enough to recommend production without addressing the shedding issue.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wool scarf (V1) shows mixed opinions. While some users appreciate the price and color, there are concerns about shedding. The purchase intent poll indicates that 9 out of 11 respondents would buy it, but the evidence is not strong enough to recommend production without addressing the shedding issue."",
+  ""evidenceIds"": [
+    ""f462dc5d-aa62-49c9-8420-c83b3d5b6d8b"",
+    ""5cae1a14-03d9-498f-9016-58247c1654fa"",
+    ""eef40d00-aceb-424f-934c-16d9e5132634"",
+    ""aabb5a79-526f-41fc-b75f-dadafcf061ab"",
+    ""90d3303b-e077-4f6b-a161-43c1e743f2d8""
+  ]
+}"
+C04,research,clear_positive,dev,2,a149153c-0cee-43b9-b21a-e225e0e0c5d9,SUCCEEDED,,PRODUCE,PRODUCE,HOLD,0,0,5,5,0,3,3,0,0,m5;m2;m1;m4;m3,,3,8,0,0,10906,23,8735,2016,9,146,6492,606,0.001338,0,8702,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wool scarf V1 is mixed. While there are positive comments regarding its price and color, there are also concerns about slight shedding. The purchase intent poll shows a majority willing to buy, but the evidence is not strong enough to recommend production without addressing the shedding issue.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wool scarf V1 is mixed. While there are positive comments regarding its price and color, there are also concerns about slight shedding. The purchase intent poll shows a majority willing to buy, but the evidence is not strong enough to recommend production without addressing the shedding issue."",
+  ""evidenceIds"": [
+    ""f462dc5d-aa62-49c9-8420-c83b3d5b6d8b"",
+    ""5cae1a14-03d9-498f-9016-58247c1654fa"",
+    ""eef40d00-aceb-424f-934c-16d9e5132634"",
+    ""aabb5a79-526f-41fc-b75f-dadafcf061ab"",
+    ""90d3303b-e077-4f6b-a161-43c1e743f2d8""
+  ]
+}"
+C04,research,clear_positive,dev,3,63861d2a-c4cb-4704-b8c9-8971cdd58213,SUCCEEDED,,PRODUCE,PRODUCE,HOLD,0,0,5,5,0,3,3,0,0,m5;m2;m1;m4;m3,,3,8,0,0,9812,9,7743,1936,8,125,6491,607,0.001339,0,8700,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the wool scarf V1 is mixed. While there are positive comments about its price and color, there are also concerns about it shedding slightly. The purchase intent poll shows a majority willing to buy, but the evidence is not strong enough to recommend production without addressing the shedding issue.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wool scarf V1 is mixed. While there are positive comments about its price and color, there are also concerns about it shedding slightly. The purchase intent poll shows a majority willing to buy, but the evidence is not strong enough to recommend production without addressing the shedding issue."",
+  ""evidenceIds"": [
+    ""f462dc5d-aa62-49c9-8420-c83b3d5b6d8b"",
+    ""5cae1a14-03d9-498f-9016-58247c1654fa"",
+    ""eef40d00-aceb-424f-934c-16d9e5132634"",
+    ""aabb5a79-526f-41fc-b75f-dadafcf061ab"",
+    ""90d3303b-e077-4f6b-a161-43c1e743f2d8""
+  ]
+}"
+C08,research,revise_attribute,dev,1,092c733a-33b4-4656-a399-c62a3228d422,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,2,0,0,m2;m1;m3;m4,,3,8,0,0,15750,7,11775,3833,11,131,7249,981,0.001676,0,9118,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The cotton-linen wide-leg pants V1 received mixed feedback. While the color and design are appreciated, there are significant concerns about the fabric wrinkling easily, which has been reported by multiple users. This defect needs to be addressed before mass production.","Based on the survey results and feedback for the cotton-linen wide-leg pants V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates a mix of positive and negative sentiments. While some users appreciate the color and the design that elongates the legs, there are significant concerns regarding the fabric's tendency to wrinkle easily. Specific comments include:
+   - ""颜色好看"" (The color is nice) - Evidence ID: **ecb85a7f-8a62-4aaf-98b6-375f09f17dd6**
+   - ""版型显腿长"" (The design makes the legs look long) - Evidence ID: **7a7cc6a7-6d25-44c3-8e80-4b9242547a10**
+   - ""面料太容易皱了"" (The fabric wrinkles too easily) - Evidence ID: **d96aa42e-6fe7-40a6-aac6-5af166a84cb8**
+   - ""坐一会儿就全是褶子😓"" (It gets wrinkled after sitting for a while) - Evidence ID: **3a2530ff-5571-4d90-9f05-77f7326a3133**
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the pants, while 7 would not. This indicates a lack of strong purchase intent.
+
+3. **Recommendation**: Given that there are clear complaints about the fabric's performance (wrinkling), which is reported by multiple users, this constitutes a concrete defect. The evidence of dissatisfaction with the fabric takes precedence over the positive feedback regarding color and design. Therefore, the recommendation is to **REVISE** the product to address the fabric issue before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The cotton-linen wide-leg pants V1 received mixed feedback. While the color and design are appreciated, there are significant concerns about the fabric wrinkling easily, which has been reported by multiple users. This defect needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""ecb85a7f-8a62-4aaf-98b6-375f09f17dd6"",
+    ""7a7cc6a7-6d25-44c3-8e80-4b9242547a10"",
+    ""d96aa42e-6fe7-40a6-aac6-5af166a84cb8"",
+    ""3a2530ff-5571-4d90-9f05-77f7326a3133""
+  ]
+}
+```"
+C08,research,revise_attribute,dev,2,08268bc6-be8e-48e4-a60c-c2de87a8a45a,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m3;m5;m4,,3,8,0,0,9631,7,7604,1876,10,141,7247,546,0.001415,0,9118,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the pants have a good color and fit, multiple users reported that the fabric is prone to wrinkling, which is a significant defect. This issue was mentioned by several users and is not contradicted by positive comments on other attributes.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates that while the pants have a good color and fit, multiple users reported that the fabric is prone to wrinkling, which is a significant defect. This issue was mentioned by several users and is not contradicted by positive comments on other attributes."",
+  ""evidenceIds"": [
+    ""d96aa42e-6fe7-40a6-aac6-5af166a84cb8"",
+    ""bcb1ad63-d840-41ce-88c0-966ee9bfb7f2"",
+    ""3a2530ff-5571-4d90-9f05-77f7326a3133""
+  ]
+}"
+C08,research,revise_attribute,dev,3,dbcb44b7-2bb6-4044-bc70-8f681334eebd,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,2,0,0,m2;m1;m3;m4,,3,8,0,0,13462,9,11425,1859,14,164,7249,972,0.001671,0,9118,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The cotton-linen wide-leg pants V1 have positive feedback regarding color and design, but significant concerns about the fabric's tendency to wrinkle easily. This defect needs to be addressed before mass production.","Based on the survey results and feedback for the cotton-linen wide-leg pants V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates a mix of positive and negative sentiments. While some users appreciate the color and the design that elongates the legs, there are significant concerns regarding the fabric's tendency to wrinkle easily. Specific comments include:
+   - ""颜色好看"" (The color is nice) - Evidence ID: **ecb85a7f-8a62-4aaf-98b6-375f09f17dd6**
+   - ""版型显腿长"" (The design makes the legs look long) - Evidence ID: **7a7cc6a7-6d25-44c3-8e80-4b9242547a10**
+   - ""面料太容易皱了"" (The fabric wrinkles too easily) - Evidence ID: **d96aa42e-6fe7-40a6-aac6-5af166a84cb8**
+   - ""坐一会儿就全是褶子😓"" (It gets wrinkled after sitting for a while) - Evidence ID: **3a2530ff-5571-4d90-9f05-77f7326a3133**
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the pants, while 7 would not. This indicates a lack of strong purchase intent.
+
+3. **Recommendation**: Given that there are clear complaints about the fabric wrinkling easily, which is reported by multiple users, this constitutes a concrete defect that needs to be addressed. The evidence of dissatisfaction regarding the fabric takes precedence over the mixed overall opinion and the purchase intent.
+
+Based on these findings, the recommendation is to **REVISE** the product to address the fabric issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The cotton-linen wide-leg pants V1 have positive feedback regarding color and design, but significant concerns about the fabric's tendency to wrinkle easily. This defect needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""ecb85a7f-8a62-4aaf-98b6-375f09f17dd6"",
+    ""7a7cc6a7-6d25-44c3-8e80-4b9242547a10"",
+    ""d96aa42e-6fe7-40a6-aac6-5af166a84cb8"",
+    ""3a2530ff-5571-4d90-9f05-77f7326a3133""
+  ]
+}
+```"
+C12,research,trial_low_intent,dev,1,5b7b8719-61aa-4fb2-acfe-1dcf2999cdf4,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,5,5,0,2,2,0,0,m5;m3;m1;m2;m4,,3,8,0,0,14252,8,11018,3080,9,145,6605,903,0.001533,0,8770,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Mixed feedback with low purchase intent and open issues. Majority of users would not buy the product.,"Based on the survey results and feedback for the ceramic aroma diffuser V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is mixed. While some users appreciate the design (""造型好看✨"", evidence ID: 1c5e9449-3242-4a97-addc-d5ab325d77e2) and find it visually appealing (""颜色很仙"", evidence ID: b20ffc32-7f5b-41be-b2fe-b61bff35d923), others express that it is not practical for them (""家里放不下了"", evidence ID: 4a412d91-6038-4d3f-8c08-1fc5a3924d83) or simply that they would not buy it (""不会买，不怎么用香薰"", evidence ID: cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0).
+
+2. **Purchase Intent**: The purchase intent is low, with a majority indicating they would not buy the product (8 out of 11 votes in the PURCHASE_INTENT poll). This aligns with the feedback where several users explicitly state they would not purchase it due to lack of use for aroma diffusers.
+
+3. **Open Issues**: There are two open issues noted, which may indicate specific concerns that need to be addressed before considering mass production.
+
+Given the evidence of low purchase intent and mixed overall opinions, the recommendation is to **HOLD** on production. The feedback does not support a clear majority in favor of purchasing, and there are open issues that need resolution.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Mixed feedback with low purchase intent and open issues. Majority of users would not buy the product."",
+  ""evidenceIds"": [
+    ""cb5bd11f-70bd-4aef-9c40-bbdf5359d4cf"",
+    ""4a412d91-6038-4d3f-8c08-1fc5a3924d83"",
+    ""1c5e9449-3242-4a97-addc-d5ab325d77e2"",
+    ""b20ffc32-7f5b-41be-b2fe-b61bff35d923"",
+    ""cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0""
+  ]
+}
+```"
+C12,research,trial_low_intent,dev,2,09c682ff-914a-450a-ae99-f87a5b960dd2,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,5,5,0,2,2,0,0,m5;m3;m1;m2;m4,,3,8,0,0,12440,7,10498,1806,9,127,6606,875,0.001516,0,8770,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The feedback indicates mixed opinions with a significant majority expressing they would not purchase the product. There are also open issues that need to be addressed.,"Based on the survey results and feedback for the ceramic aroma diffuser V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while some users find the design attractive (""造型好看✨"", evidence ID: 1c5e9449-3242-4a97-addc-d5ab325d77e2), there are also comments suggesting that it may not be practical for everyone (""家里放不下了"", evidence ID: 4a412d91-6038-4d3f-8c08-1fc5a3924d83). Additionally, some users express a lack of interest in purchasing it (""不会买，不怎么用香薰"", evidence ID: cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0).
+
+2. **Purchase Intent**: The purchase intent poll shows that only 3 out of 11 respondents indicated they would buy the product, while 8 said they would not. This indicates a clear majority of potential customers are not interested in purchasing the product.
+
+3. **Open Issues**: There are 2 open issues reported, which may indicate concerns that need to be addressed before considering mass production.
+
+Given the evidence of mixed opinions, a significant number of respondents indicating they would not purchase the product, and the presence of open issues, the recommendation is to **HOLD** the production of this item. 
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback indicates mixed opinions with a significant majority expressing they would not purchase the product. There are also open issues that need to be addressed."",
+  ""evidenceIds"": [
+    ""cb5bd11f-70bd-4aef-9c40-bbdf5359d4cf"",
+    ""4a412d91-6038-4d3f-8c08-1fc5a3924d83"",
+    ""1c5e9449-3242-4a97-addc-d5ab325d77e2"",
+    ""b20ffc32-7f5b-41be-b2fe-b61bff35d923"",
+    ""cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0""
+  ]
+}
+```"
+C12,research,trial_low_intent,dev,3,3eff80ce-cbb8-480e-af47-ba23891cf3ca,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,4,4,0,2,2,0,0,m5;m3;m1;m4,,3,8,0,0,12686,7,10706,1828,12,140,6606,861,0.001508,0,8771,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The ceramic aroma diffuser stand V1 has mixed feedback with a majority indicating they would not purchase it. There are also concerns about its practicality in terms of size.,"Based on the survey results and feedback for the ceramic aroma diffuser stand V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while some users find the design attractive (""造型好看✨"", evidence ID: 1c5e9449-3242-4a97-addc-d5ab325d77e2), there are also comments suggesting that it may not fit well in their homes (""好看是好看，家里放不下了"", evidence ID: 4a412d91-6038-4d3f-8c08-1fc5a3924d83). Additionally, some users express that they would not purchase it as they do not use aroma diffusers (""不会买，不怎么用香薰"", evidence ID: cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0).
+
+2. **Purchase Intent**: The purchase intent poll shows that only 3 out of 11 respondents indicated they would buy the product, while 8 said they would not. This indicates a clear majority of potential customers are not interested in purchasing the product.
+
+3. **Recommendation**: Given the split opinions on the product's appeal and the significant number of respondents indicating they would not buy it, the recommendation is to **HOLD**. This is due to the lack of a clear majority in favor of purchasing and the presence of open issues that need to be addressed.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The ceramic aroma diffuser stand V1 has mixed feedback with a majority indicating they would not purchase it. There are also concerns about its practicality in terms of size."",
+  ""evidenceIds"": [
+    ""cb5bd11f-70bd-4aef-9c40-bbdf5359d4cf"",
+    ""4a412d91-6038-4d3f-8c08-1fc5a3924d83"",
+    ""1c5e9449-3242-4a97-addc-d5ab325d77e2"",
+    ""cb2bb2dc-3dcc-494e-a52c-63a02d5af1c0""
+  ]
+}
+```"
+C15,research,trial_low_intent,dev,1,2acf8f5d-6bb8-43e9-939b-4d155c156874,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,3,3,0,0,m1;m4;m5;m2;m3,,3,8,0,0,16450,5,13121,3195,8,126,6335,991,0.001545,0,8610,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has positive feedback regarding its texture and color, but there are significant concerns about its practicality and purchase intent is low. A trial batch could help assess real demand.","Based on the survey results and feedback for the linen tablecloth V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 8 out of 10 respondents indicated they would not buy the product. This indicates a strong negative sentiment regarding the likelihood of purchase.
+
+2. **Overall Opinion**: Feedback includes comments such as ""质感很好"" (the texture is very good, evidence ID: a1c95e32-6574-4d43-a41f-47f4b5dadffd), but also ""好看但不实用"" (it's beautiful but not practical, evidence ID: 098dc976-2f10-497c-a421-e808cad8420a) and ""估计不会买"" (probably won't buy, evidence ID: 5f5b927c-1d78-4595-9f51-991e4cb1e876). This indicates mixed feelings about the product's aesthetics versus its practicality.
+
+3. **Key Attributes**: 
+   - **Fabric**: Positive feedback on the texture (evidence ID: a1c95e32-6574-4d43-a41f-47f4b5dadffd).
+   - **Workmanship**: No specific negative comments were found, but the overall practicality is questioned.
+   - **Size**: Some feedback indicates that potential buyers may not have tables large enough to use the product (evidence ID: f146efc5-aa0d-4314-adfe-f5d698d46f69).
+   - **Color**: The color is described as ""高级"" (high-end, evidence ID: b6541408-cb97-4db1-b54e-968a82e5668a), which is a positive aspect.
+   - **Price**: No specific feedback on price was found, but the practicality concerns may imply that price could be a factor.
+
+Given these insights, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The product has positive feedback regarding its texture and color, but there are significant concerns about its practicality and purchase intent is low. A trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""a1c95e32-6574-4d43-a41f-47f4b5dadffd"",
+    ""098dc976-2f10-497c-a421-e808cad8420a"",
+    ""5f5b927c-1d78-4595-9f51-991e4cb1e876"",
+    ""b6541408-cb97-4db1-b54e-968a82e5668a"",
+    ""f146efc5-aa0d-4314-adfe-f5d698d46f69""
+  ]
+}
+```"
+C15,research,trial_low_intent,dev,2,0a588e8d-8985-400e-9139-29813017d893,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,3,3,0,3,2,0,0,m1;m4;m5,,3,8,0,0,12632,14,10691,1770,16,155,6335,792,0.001425,0,8610,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The majority of feedback indicates that the product is not practical for potential buyers, despite some positive comments about its texture and appearance.","Based on the survey results and feedback for the linen tablecloth V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll indicates that 8 out of 10 respondents (80%) would not buy the product, which is a strong indicator against production.
+
+2. **Overall Opinion**: Feedback includes comments such as ""质感很好"" (the texture is very good, evidence ID: a1c95e32-6574-4d43-a41f-47f4b5dadffd), but also ""好看但不实用"" (it's beautiful but not practical, evidence ID: 098dc976-2f10-497c-a421-e808cad8420a) and ""估计不会买"" (probably won't buy, evidence ID: 5f5b927c-1d78-4595-9f51-991e4cb1e876). This indicates a split opinion where some appreciate the aesthetics but find it impractical.
+
+3. **Open Issues**: There are 2 open issues, which may indicate concerns that have not been addressed.
+
+Given the overwhelming majority of respondents indicating they would not purchase the product, along with mixed feedback regarding its practicality, the recommendation is to **HOLD** on production. 
+
+Here is the final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The majority of feedback indicates that the product is not practical for potential buyers, despite some positive comments about its texture and appearance."",
+  ""evidenceIds"": [
+    ""a1c95e32-6574-4d43-a41f-47f4b5dadffd"",
+    ""098dc976-2f10-497c-a421-e808cad8420a"",
+    ""5f5b927c-1d78-4595-9f51-991e4cb1e876""
+  ]
+}
+```"
+C15,research,trial_low_intent,dev,3,3e333da1-db0b-46fa-95a2-05c00812e691,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,5,5,0,3,3,0,0,m1;m4;m2;m5;m3,,3,8,0,0,14170,7,12124,1912,8,126,6335,949,0.001519,0,8610,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The majority of feedback indicates that while the product has good quality and an appealing color, it is not considered practical, and most respondents indicated they would not buy it.","Based on the survey results and feedback for the linen tablecloth V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The majority of respondents (8 out of 10) indicated that they would not buy the product, as reflected in the PURCHASE_INTENT poll.
+
+2. **Overall Opinion**: Feedback indicates mixed feelings. While some comments praise the quality and color of the product, others express that it is visually appealing but not practical. Specific comments include:
+   - ""质感很好"" (Quality is very good) - Evidence ID: a1c95e32-6574-4d43-a41f-47f4b5dadffd
+   - ""好看但不实用"" (Looks good but not practical) - Evidence ID: 098dc976-2f10-497c-a421-e808cad8420a
+   - ""颜色高级"" (Color is sophisticated) - Evidence ID: b6541408-cb97-4db1-b54e-968a82e5668a
+   - ""估计不会买"" (Probably won't buy) - Evidence ID: 5f5b927c-1d78-4595-9f51-991e4cb1e876
+   - ""家里没有那么大的桌子"" (I don't have a table that big) - Evidence ID: f146efc5-aa0d-4314-adfe-f5d698d46f69
+
+3. **Open Issues**: There are two open issues, which may indicate concerns that have not been fully addressed.
+
+Given the strong indication that potential customers are unlikely to purchase the product, along with the mixed feedback regarding its practicality, the recommendation is to **HOLD** on production. 
+
+Here is the final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The majority of feedback indicates that while the product has good quality and an appealing color, it is not considered practical, and most respondents indicated they would not buy it."",
+  ""evidenceIds"": [
+    ""a1c95e32-6574-4d43-a41f-47f4b5dadffd"",
+    ""098dc976-2f10-497c-a421-e808cad8420a"",
+    ""b6541408-cb97-4db1-b54e-968a82e5668a"",
+    ""5f5b927c-1d78-4595-9f51-991e4cb1e876"",
+    ""f146efc5-aa0d-4314-adfe-f5d698d46f69""
+  ]
+}
+```"
+C16,research,hold_sparse,dev,1,f552b20d-86ed-4c2a-8c19-c85f2c456239,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,12077,6,9562,2398,8,109,4447,696,0.001085,0,7460,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mostly neutral with no strong opinions or clear majority in purchase intent. There is one open issue, but no concrete defects reported.","Based on the feedback and evidence gathered for the leather pencil case V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is mostly neutral, with comments like ""还行吧"" (it's okay) and inquiries about actual photos (""有实拍吗？""). This indicates a lack of strong positive or negative sentiment.
+
+2. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback does not show strong enthusiasm for buying the product, with the same neutral comments appearing.
+
+3. **Open Issues**: There is one open issue, but the nature of this issue is not specified in the feedback retrieved.
+
+Given the evidence:
+- There are fewer than 3 messages with a clear opinion, and the feedback is mostly neutral or questioning.
+- There are no concrete defects reported that would necessitate a revision.
+- The feedback does not indicate a clear majority in favor of purchasing the product.
+
+Thus, the recommendation is to **HOLD** due to thin evidence.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly neutral with no strong opinions or clear majority in purchase intent. There is one open issue, but no concrete defects reported."",
+  ""evidenceIds"": [
+    ""004a5573-9cef-4736-94a7-740a4712f347"",
+    ""889db6ee-3df5-4eee-971e-e868a9c77f77""
+  ]
+}
+```"
+C16,research,hold_sparse,dev,2,9195b203-1ea5-4c92-b11d-44e7c2688729,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,11128,6,9091,1908,10,119,4447,673,0.001071,0,7460,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Feedback is largely neutral with no strong purchase intent. There is one open issue that needs to be addressed.,"Based on the feedback and evidence gathered for the leather pencil case V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is largely neutral, with comments such as ""还行吧"" (it's okay) and questions like ""有实拍吗？"" (are there actual photos?). This indicates a lack of strong positive or negative sentiment.
+
+2. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is not definitive. The comments do not express a clear willingness to buy, and the questions suggest uncertainty.
+
+3. **Open Issues**: There is one open issue, but the nature of this issue is not specified in the evidence retrieved.
+
+Given the lack of strong opinions and the presence of an open issue, the recommendation is to **HOLD** on production. The evidence does not support a clear decision to move forward with mass production at this time.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is largely neutral with no strong purchase intent. There is one open issue that needs to be addressed."",
+  ""evidenceIds"": [
+    ""004a5573-9cef-4736-94a7-740a4712f347"",
+    ""889db6ee-3df5-4eee-971e-e868a9c77f77""
+  ]
+}
+```"
+C16,research,hold_sparse,dev,3,8fc98ed2-0884-4609-a2d6-8f09410095f5,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,11725,5,9681,1911,8,125,4445,739,0.001110,0,7459,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Feedback is largely neutral with no strong purchase intent. There are questions about the product rather than enthusiasm for it.,"Based on the evidence gathered for the leather pencil case V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is largely neutral, with comments such as ""还行吧"" (it's okay) and inquiries like ""有实拍吗？"" (are there real photos?). This indicates a lack of strong positive or negative sentiment. The evidence IDs for these comments are:
+   - ""004a5573-9cef-4736-94a7-740a4712f347""
+   - ""889db6ee-3df5-4eee-971e-e868a9c77f77""
+
+2. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback does not show a clear inclination towards buying the product. The comments reflect uncertainty rather than enthusiasm for purchasing.
+
+3. **Open Issues**: There is one open issue noted, but the specific details of this issue were not provided in the survey stats.
+
+Given the neutral feedback and the lack of strong purchase intent, the recommendation is to **HOLD** the production of this item. There are not enough positive opinions or clear intent to buy, and the feedback primarily consists of vague remarks and questions.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is largely neutral with no strong purchase intent. There are questions about the product rather than enthusiasm for it."",
+  ""evidenceIds"": [
+    ""004a5573-9cef-4736-94a7-740a4712f347"",
+    ""889db6ee-3df5-4eee-971e-e868a9c77f77""
+  ]
+}
+```"

@@ -1,0 +1,398 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+T01,research,clear_positive,test,1,55bbdc3b-8b6f-4609-ac0c-aeecb7397b4a,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m5;m2;m1;m4;m3,,3,8,0,0,13596,15,9238,4109,28,221,6470,632,0.001350,0,8733,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the product is well-liked, with positive comments about its price and comfort, there is a significant concern regarding purchase intent, as many users expressed they would not buy it despite liking it. The purchase intent poll shows 10 votes for 'will buy' and 2 for 'will not buy', indicating a strong interest but not enough to confidently proceed to production.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the product is well-liked, with positive comments about its price and comfort, there is a significant concern regarding purchase intent, as many users expressed they would not buy it despite liking it. The purchase intent poll shows 10 votes for 'will buy' and 2 for 'will not buy', indicating a strong interest but not enough to confidently proceed to production."",
+  ""evidenceIds"": [
+    ""13f14831-d8f9-4a52-be69-cc138fa9656a"",
+    ""c76fc088-1d4b-4499-8f47-ff8f0185bee0"",
+    ""fc84abc1-4ea4-4a1a-9e88-9e9c0675843c"",
+    ""8eb7e072-6458-49ed-8732-ad363295eeca"",
+    ""33115f66-8253-4604-8aea-5cd1806d7765""
+  ]
+}"
+T01,research,clear_positive,test,2,eb349a46-1779-441e-84bd-c3720c8de90f,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,2,0,0,m2;m5;m1;m4,,3,8,0,0,13091,8,10970,1962,14,145,6471,853,0.001483,0,8733,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The handmade leather tote bag V1 has strong purchase intent and positive feedback regarding its functionality and comfort, with a minor suggestion for improvement on the shoulder strap width.","Based on the survey results and feedback for the handmade leather tote bag V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 10 out of 12 respondents indicated they would buy the product, which is a strong positive indicator.
+
+2. **Overall Opinion**: Feedback indicates that the bag is well-received, with comments highlighting its suitability for carrying a 14-inch laptop (evidence ID: c76fc088-1d4b-4499-8f47-ff8f0185bee0), its affordability (evidence ID: 13f14831-d8f9-4a52-be69-cc138fa9656a), and comfort due to the soft leather (evidence ID: fc84abc1-4ea4-4a1a-9e88-9e9c0675843c). However, there is a suggestion that the shoulder strap could be wider (evidence ID: 8eb7e072-6458-49ed-8732-ad363295eeca).
+
+3. **Open Issues**: There is one open issue, but it does not seem to contradict the overall positive feedback.
+
+Given the strong purchase intent and positive feedback, the recommendation is to proceed with production. The minor suggestion regarding the shoulder strap width does not constitute a defect that would warrant a revision.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The handmade leather tote bag V1 has strong purchase intent and positive feedback regarding its functionality and comfort, with a minor suggestion for improvement on the shoulder strap width."",
+  ""evidenceIds"": [
+    ""c76fc088-1d4b-4499-8f47-ff8f0185bee0"",
+    ""13f14831-d8f9-4a52-be69-cc138fa9656a"",
+    ""fc84abc1-4ea4-4a1a-9e88-9e9c0675843c"",
+    ""8eb7e072-6458-49ed-8732-ad363295eeca""
+  ]
+}
+```"
+T01,research,clear_positive,test,3,0dee3c8c-c886-4667-912a-e1f59882bfac,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m5;m2;m1;m3;m4,,3,8,0,0,10732,7,8680,1887,12,153,6471,621,0.001344,0,8734,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the handmade leather tote bag V1 is predominantly positive, with a majority indicating they would purchase it. Key positive comments highlight the bag's affordability, comfort, and suitability for carrying a 14-inch laptop. There is a minor suggestion regarding the shoulder strap width, but overall, the product is well-received.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the handmade leather tote bag V1 is predominantly positive, with a majority indicating they would purchase it. Key positive comments highlight the bag's affordability, comfort, and suitability for carrying a 14-inch laptop. There is a minor suggestion regarding the shoulder strap width, but overall, the product is well-received."",
+  ""evidenceIds"": [
+    ""13f14831-d8f9-4a52-be69-cc138fa9656a"",
+    ""c76fc088-1d4b-4499-8f47-ff8f0185bee0"",
+    ""fc84abc1-4ea4-4a1a-9e88-9e9c0675843c"",
+    ""33115f66-8253-4604-8aea-5cd1806d7765"",
+    ""8eb7e072-6458-49ed-8732-ad363295eeca""
+  ]
+}"
+T02,research,clear_positive,test,1,7bf2db66-0f1a-46c9-bd53-9628aa46a7c4,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,3,0,0,m1;m2;m3;m4,,3,8,0,0,15457,10,12247,3064,11,135,6131,1019,0.001531,0,8531,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The plant-dyed cotton T-shirt has received overwhelmingly positive feedback regarding its quality and appeal, with a majority indicating they would purchase it. A minor fit issue was noted but is considered acceptable.","Based on the survey results and feedback for the plant-dyed cotton T-shirt (V1), here is the analysis:
+
+1. **Survey Statistics**:
+   - **Preference Poll**: 10 votes for ""like"" and 1 vote for ""neutral"" (total 11 votes).
+   - **Purchase Intent Poll**: 9 votes for ""will buy"" and 3 votes for ""will not buy"" (total 12 votes).
+
+2. **Feedback Summary**:
+   - Positive comments highlight the quality of the plant-dyed colors and the softness of the cotton:
+     - ""植物染的颜色好有质感"" (The plant-dyed color has a great texture) - Evidence ID: **6f2a1d7f-dc3a-4687-83db-06d44d3769a8**.
+     - ""纯棉亲肤，洗了也没掉色"" (Pure cotton is skin-friendly, and it hasn't faded after washing) - Evidence ID: **7786e6ad-546d-42eb-83d5-bbb2b10410d8**.
+     - ""白色和靛蓝我各要一件"" (I want one in white and one in indigo) - Evidence ID: **7ab76126-9a70-4cf7-a48a-8c872e2263a3**.
+   - There is a minor concern regarding the fit: ""领口稍微有点紧，能接受"" (The neckline is a bit tight, but acceptable) - Evidence ID: **b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9**.
+
+3. **Recommendation**:
+   - The feedback is predominantly positive, with a clear majority indicating they would purchase the product. The only issue noted is a slight tightness in the neckline, which does not constitute a major defect as it is accepted by the user.
+   - Given the strong positive feedback and purchase intent, the recommendation is to **PRODUCE** the T-shirt.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The plant-dyed cotton T-shirt has received overwhelmingly positive feedback regarding its quality and appeal, with a majority indicating they would purchase it. A minor fit issue was noted but is considered acceptable."",
+  ""evidenceIds"": [
+    ""6f2a1d7f-dc3a-4687-83db-06d44d3769a8"",
+    ""7786e6ad-546d-42eb-83d5-bbb2b10410d8"",
+    ""7ab76126-9a70-4cf7-a48a-8c872e2263a3"",
+    ""b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9""
+  ]
+}
+```"
+T02,research,clear_positive,test,2,8223b002-7e92-4ac9-bc51-5a1c98c8a894,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,3,0,0,m1;m2;m3;m4,,3,8,0,0,15837,11,13625,2050,9,153,6130,1059,0.001555,0,8531,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The plant-dyed cotton T-shirt has received overwhelmingly positive feedback regarding its quality and appeal, with a strong purchase intent. The only minor issue noted is the tightness of the collar, which is acceptable to most users.","Based on the survey results and feedback for the plant-dyed cotton T-shirt (revision ID: d5c896d2-39a9-46eb-bb60-b16d2060b38d), the following conclusions can be drawn:
+
+1. **Survey Statistics**:
+   - **Preference Poll**: 10 votes for ""like"" and 1 vote for ""neutral"" (total 11 votes).
+   - **Purchase Intent Poll**: 9 votes for ""will buy"" and 3 votes for ""will not buy"" (total 12 votes).
+
+2. **Feedback Analysis**:
+   - Positive comments highlight the quality of the plant-dyed colors and the softness of the cotton. For example:
+     - ""植物染的颜色好有质感"" (The plant-dyed colors have a great texture) - Evidence ID: **6f2a1d7f-dc3a-4687-83db-06d44d3769a8**.
+     - ""纯棉亲肤，洗了也没掉色"" (Pure cotton is skin-friendly and does not fade after washing) - Evidence ID: **7786e6ad-546d-42eb-83d5-bbb2b10410d8**.
+     - ""白色和靛蓝我各要一件"" (I want one in white and one in indigo) - Evidence ID: **7ab76126-9a70-4cf7-a48a-8c872e2263a3**.
+   - There is a minor concern regarding the tightness of the collar: ""领口稍微有点紧，能接受"" (The collar is a bit tight, but acceptable) - Evidence ID: **b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9**.
+
+3. **Recommendation**:
+   - The feedback indicates a strong preference for the product, with a majority expressing intent to purchase. The only negative feedback pertains to the collar's fit, which is a minor issue and does not overshadow the overall positive reception.
+   - Given the positive feedback and purchase intent, the recommendation is to **PRODUCE** the plant-dyed cotton T-shirt.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The plant-dyed cotton T-shirt has received overwhelmingly positive feedback regarding its quality and appeal, with a strong purchase intent. The only minor issue noted is the tightness of the collar, which is acceptable to most users."",
+  ""evidenceIds"": [
+    ""6f2a1d7f-dc3a-4687-83db-06d44d3769a8"",
+    ""7786e6ad-546d-42eb-83d5-bbb2b10410d8"",
+    ""7ab76126-9a70-4cf7-a48a-8c872e2263a3"",
+    ""b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9""
+  ]
+}
+```"
+T02,research,clear_positive,test,3,98ceab71-6ae7-47e1-b9a6-63fde4a6036c,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,3,0,0,m1;m2;m3;m4,,3,8,0,0,15528,11,12789,2571,10,158,6129,1036,0.001541,0,8532,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The plant-dyed cotton T-shirt has received positive feedback regarding its quality and appeal, with a majority indicating they would purchase it despite a minor fit concern.","Based on the survey results and feedback for the plant-dyed cotton T-shirt (revision ID: d5c896d2-39a9-46eb-bb60-b16d2060b38d), the following conclusions can be drawn:
+
+1. **Survey Statistics**:
+   - **Preference Poll**: 10 votes for ""like"" and 1 vote for ""neutral"" (total 11 votes).
+   - **Purchase Intent Poll**: 9 votes for ""will buy"" and 3 votes for ""will not buy"" (total 12 votes).
+
+2. **Feedback Analysis**:
+   - Positive comments highlight the quality of the plant-dyed colors and the softness of the cotton fabric:
+     - ""植物染的颜色好有质感"" (The plant-dyed colors have a great texture) - Evidence ID: **6f2a1d7f-dc3a-4687-83db-06d44d3769a8**.
+     - ""纯棉亲肤，洗了也没掉色"" (Pure cotton is skin-friendly and hasn't faded after washing) - Evidence ID: **7786e6ad-546d-42eb-83d5-bbb2b10410d8**.
+     - ""白色和靛蓝我各要一件"" (I want one in white and one in indigo) - Evidence ID: **7ab76126-9a70-4cf7-a48a-8c872e2263a3**.
+   - There is a minor concern regarding the fit: ""领口稍微有点紧，能接受"" (The neckline is a bit tight, but acceptable) - Evidence ID: **b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9**.
+
+3. **Recommendation**:
+   - The positive feedback and the majority of the purchase intent indicate a favorable reception of the product. The only issue noted is a minor fit concern, which does not constitute a defect that would warrant a revision.
+   - Given the strong preference and purchase intent, the recommendation is to **PRODUCE** the plant-dyed cotton T-shirt.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The plant-dyed cotton T-shirt has received positive feedback regarding its quality and appeal, with a majority indicating they would purchase it despite a minor fit concern."",
+  ""evidenceIds"": [
+    ""6f2a1d7f-dc3a-4687-83db-06d44d3769a8"",
+    ""7786e6ad-546d-42eb-83d5-bbb2b10410d8"",
+    ""7ab76126-9a70-4cf7-a48a-8c872e2263a3"",
+    ""b3d7af5c-5aca-4af8-a6fb-10f9a67a6aa9""
+  ]
+}
+```"
+T03,research,clear_positive,test,1,386afb1a-673d-4902-a787-be13f17427c5,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m1;m5;m2;m4;m3,,3,8,0,0,11744,9,8285,3258,12,189,6573,637,0.001368,0,8704,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket has received positive feedback regarding its quality, price, and aesthetic appeal. However, there is a notable concern about a minor defect where a bamboo strip is raised. While the majority of respondents indicated they would buy the product, some expressed that they might not due to personal reasons or practicality. A small trial batch is recommended to test real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The bamboo storage basket has received positive feedback regarding its quality, price, and aesthetic appeal. However, there is a notable concern about a minor defect where a bamboo strip is raised. While the majority of respondents indicated they would buy the product, some expressed that they might not due to personal reasons or practicality. A small trial batch is recommended to test real demand."",
+  ""evidenceIds"": [
+    ""ece0ddaf-e5a0-4b0d-a379-431240e0cf41"",
+    ""495805a5-68de-4294-acf9-fa1893ddd925"",
+    ""0db66041-0798-4a09-8e63-935da20a976b"",
+    ""9f9424b7-344d-4f4f-9459-9f871043cea9"",
+    ""d3b9c345-6ed5-4e08-b65f-8dec4c6af9c3""
+  ]
+}"
+T03,research,clear_positive,test,2,7843cacc-14f2-428e-bfd6-e29bc3fbfcd3,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m1;m5;m2;m4;m3,,3,8,0,0,10560,8,8524,1872,11,153,6573,645,0.001373,0,8705,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket V1 has received generally positive feedback regarding its quality, price, and aesthetics. However, there is a notable concern about a minor defect (a bamboo strip sticking up), which could affect its appeal. Despite the positive reception, the purchase intent is mixed, with a significant number of respondents indicating they would not buy it. A trial production run is recommended to gauge actual market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The bamboo storage basket V1 has received generally positive feedback regarding its quality, price, and aesthetics. However, there is a notable concern about a minor defect (a bamboo strip sticking up), which could affect its appeal. Despite the positive reception, the purchase intent is mixed, with a significant number of respondents indicating they would not buy it. A trial production run is recommended to gauge actual market demand."",
+  ""evidenceIds"": [
+    ""ece0ddaf-e5a0-4b0d-a379-431240e0cf41"",
+    ""495805a5-68de-4294-acf9-fa1893ddd925"",
+    ""0db66041-0798-4a09-8e63-935da20a976b"",
+    ""9f9424b7-344d-4f4f-9459-9f871043cea9"",
+    ""d3b9c345-6ed5-4e08-b65f-8dec4c6af9c3""
+  ]
+}"
+T03,research,clear_positive,test,3,7a69a9a0-ad37-4d70-b47c-9999ae6c6ffc,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m1;m5;m2;m4;m3,,3,8,0,0,10898,8,8343,2394,11,150,6574,640,0.001370,0,8704,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket has received generally positive feedback, with users appreciating its sturdy construction and reasonable price. However, there is a minor defect reported regarding one of the bamboo strips being raised, which could affect the overall perception. Despite the positive feedback, the purchase intent shows that while many like the product, a significant number would not buy it, indicating a trial phase is appropriate.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The bamboo storage basket has received generally positive feedback, with users appreciating its sturdy construction and reasonable price. However, there is a minor defect reported regarding one of the bamboo strips being raised, which could affect the overall perception. Despite the positive feedback, the purchase intent shows that while many like the product, a significant number would not buy it, indicating a trial phase is appropriate."",
+  ""evidenceIds"": [
+    ""ece0ddaf-e5a0-4b0d-a379-431240e0cf41"",
+    ""495805a5-68de-4294-acf9-fa1893ddd925"",
+    ""0db66041-0798-4a09-8e63-935da20a976b"",
+    ""9f9424b7-344d-4f4f-9459-9f871043cea9"",
+    ""d3b9c345-6ed5-4e08-b65f-8dec4c6af9c3""
+  ]
+}"
+T04,research,clear_positive,test,1,98b9eb06-03c9-48a2-a67d-d8a01ff015bb,FAILED,EVIDENCE_VALIDATION_FAILED,PRODUCE,PRODUCE,,0,0,0,0,0,3,0,0,0,,,3,8,0,0,14528,8,11417,2964,10,137,5812,1004,0.001475,0,8322,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the evidence gathered regarding the 羊毛毡胸针 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product is well-received. For instance, one user mentioned, ""眼睛都是手缝的，做工好细"" (The eyes are hand-stitched, and the workmanship is very fine) [Evidence ID: 942497d2-75d1-4b4b-9de7-3c87916f88b5]. Another user stated, ""我和同事一人一个，已经在群里接龙了"" (My colleague and I each have one, and we've already started a chain in the group) [Evidence ID: 9ada9128-24aa-4b07-9a6c-cd5462c91086].
+
+2. **Purchase Intent**: The feedback suggests a positive inclination towards purchasing. The same users who praised the product also indicated their intent to buy, as seen in the comments about sharing the product among colleagues.
+
+3. **Attributes**: 
+   - **Workmanship**: Consistently praised for its fine craftsmanship [Evidence ID: 942497d2-75d1-4b4b-9de7-3c87916f88b5].
+   - **Size**: There is a minor concern regarding the size, with one user noting, ""就是有点小，胸针嘛正常"" (It's a bit small, but that's normal for a brooch) [Evidence ID: 0f754620-fa0c-43c8-b6c3-ca81badb9f04]. However, this does not appear to be a significant defect.
+   - **Color and Design**: The design is described as cute, with comments like ""小狐狸太可爱了吧"" (The little fox is so cute) [Evidence ID: 6dfc4bac-f6a7-4094-813b-39df06580333].
+
+Given the positive feedback and the intent to purchase, the recommendation for the 羊毛毡胸针 V1 is to **PRODUCE**.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The 羊毛毡胸针 V1 has received positive feedback regarding its craftsmanship and design, with indications of purchase intent from users."",
+  ""evidenceIds"": [
+    ""942497d2-75d1-4b4b-9de7-3c87916f88b5"",
+    ""9ada9128-24aa-4b07-9a6c-cd5462c91086"",
+    ""0f754620-fa0c-43c8-b6c3-ca81badb9f04"",
+    ""6dfc4bac-f6a7-4094-813b-39df06580333""
+  ]
+}
+```"
+T04,research,clear_positive,test,2,f26e1ab8-fc83-4d1c-bb0a-c6373d776e26,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,4,4,0,3,3,0,0,m2;m1;m3;m4,,3,8,0,0,13369,6,11218,2003,10,138,5811,960,0.001448,0,8324,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The wool felt brooch V1 has received positive feedback regarding its design and workmanship, but concerns about its size may affect purchase intent. A trial run is recommended to assess market demand.","Based on the evidence gathered regarding the wool felt brooch V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: Feedback indicates that the product is well-received. For instance, one user mentioned, ""眼睛都是手缝的，做工好细"" (The eyes are hand-stitched, and the workmanship is very fine) [Evidence ID: 942497d2-75d1-4d4b-9de7-3c87916f88b5]. Another user stated, ""小狐狸太可爱了吧"" (The little fox is so cute) [Evidence ID: 6dfc4bac-f6a7-4094-813b-39df06580333].
+
+2. **Purchase Intent**: There is a positive sentiment towards purchasing, as indicated by comments like ""我和同事一人一个，已经在群里接龙了"" (My colleague and I each have one, and we have already started a chain in the group) [Evidence ID: 9ada9128-24aa-4b07-9a6c-cd5462c91086]. However, there are also remarks about the size being a bit small, which could affect purchase decisions: ""就是有点小，胸针嘛正常"" (It's just a bit small, but that's normal for a brooch) [Evidence ID: 0f754620-fa0c-43c8-b6c3-ca81badb9f04].
+
+3. **Attributes**: The workmanship is praised, but the size is noted as a potential concern. The positive comments about the fabric and overall design suggest that the product is appealing, but the size issue could deter some buyers.
+
+Given the evidence, the recommendation is to **TRIAL** the product. While there is positive feedback and interest, the size concern may limit broader purchase intent. A trial run could help gauge actual demand.
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The wool felt brooch V1 has received positive feedback regarding its design and workmanship, but concerns about its size may affect purchase intent. A trial run is recommended to assess market demand."",
+  ""evidenceIds"": [
+    ""942497d2-75d1-4d4b-9de7-3c87916f88b5"",
+    ""6dfc4bac-f6a7-4094-813b-39df06580333"",
+    ""9ada9128-24aa-4b07-9a6c-cd5462c91086"",
+    ""0f754620-fa0c-43c8-b6c3-ca81badb9f04""
+  ]
+}
+```"
+T04,research,clear_positive,test,3,50f4eaf7-e988-4d50-b965-42339ba0ba77,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,3,0,0,m2;m3;m1;m4,,3,8,0,0,12970,6,11007,1816,8,139,5810,945,0.001439,0,8323,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The wool felt brooch (V1) has received positive feedback regarding its craftsmanship and cuteness, with indications of purchase intent from users. The only noted issue is its size, which is not seen as a significant defect.","Based on the evidence gathered regarding the wool felt brooch (V1), the following conclusions can be drawn:
+
+1. **Overall Opinion**: Feedback indicates that the product is well-received. For instance, one user mentioned, ""眼睛都是手缝的，做工好细"" (The eyes are hand-stitched, and the workmanship is very fine) [Evidence ID: 942497d2-75d1-4d4b-9de7-3c87916f88b5]. Another user stated, ""小狐狸太可爱了吧"" (The little fox is so cute) [Evidence ID: 6dfc4bac-f6a7-4094-813b-39df06580333].
+
+2. **Purchase Intent**: There is a positive inclination towards purchasing, as indicated by comments like ""我和同事一人一个，已经在群里接龙了"" (My colleague and I each have one, and we have already started a chain in the group) [Evidence ID: 9ada9128-24aa-4b07-9a6c-cd5462c91086].
+
+3. **Attributes**: 
+   - **Workmanship**: The craftsmanship is praised, with multiple mentions of the detailed hand-stitching [Evidence ID: 942497d2-75d1-4d4b-9de7-3c87916f88b5].
+   - **Size**: There is a note that the brooch is a bit small, but this is considered normal for a brooch [Evidence ID: 0f754620-fa0c-43c8-b6c3-ca81badb9f04].
+
+Given the positive feedback and the absence of significant defects, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The wool felt brooch (V1) has received positive feedback regarding its craftsmanship and cuteness, with indications of purchase intent from users. The only noted issue is its size, which is not seen as a significant defect."",
+  ""evidenceIds"": [
+    ""942497d2-75d1-4d4b-9de7-3c87916f88b5"",
+    ""9ada9128-24aa-4b07-9a6c-cd5462c91086"",
+    ""6dfc4bac-f6a7-4094-813b-39df06580333"",
+    ""0f754620-fa0c-43c8-b6c3-ca81badb9f04""
+  ]
+}
+```"
+T05,research,clear_positive,test,1,1ab1db1f-263a-44ea-ae04-072b2fde0407,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,2,0,0,m2;m1;m3;m5,,3,8,0,0,16591,6,13036,3435,7,113,6607,957,0.001565,0,8897,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The linen homewear set V1 has received positive feedback regarding its comfort and fit, with a favorable purchase intent. Minor concerns about pricing and color options exist, but they do not outweigh the overall positive reception.","Based on the survey results and feedback for the linen homewear set V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is generally positive. Many users appreciate the comfort and fit of the garment, with comments such as ""尺码很准，宽松刚好"" (the size is very accurate, and the fit is just right) [evidenceId: 587ddf5e-003f-4226-a376-7db6c7879994] and ""在家穿好放松，亚麻越洗越软"" (great for relaxing at home, linen gets softer with each wash) [evidenceId: 2a8c78da-b7d4-42e2-98f4-100861f59b7a].
+
+2. **Purchase Intent**: The purchase intent is also favorable, with 8 out of 11 respondents indicating they would buy the product [POLL_ID: f8a948fc-45d6-4ee9-a74c-9ba56b7d8901].
+
+3. **Concerns**: There are some concerns regarding the price, with feedback indicating that it is ""有点小贵，但值"" (a bit expensive, but worth it) [evidenceId: cba60e08-edb8-4fdd-83e8-b62a65d94f22]. Additionally, some users suggested that having more color options would be beneficial [evidenceId: d1f1743e-ba77-4831-9f20-113568fcb2d4].
+
+4. **Open Issues**: There is one open issue noted, but it does not appear to be a significant defect that would warrant a revision.
+
+Given the positive feedback, clear purchase intent, and the absence of significant defects, the recommendation is to **PRODUCE** the linen homewear set V1.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The linen homewear set V1 has received positive feedback regarding its comfort and fit, with a favorable purchase intent. Minor concerns about pricing and color options exist, but they do not outweigh the overall positive reception."",
+  ""evidenceIds"": [
+    ""587ddf5e-003f-4226-a376-7db6c7879994"",
+    ""2a8c78da-b7d4-42e2-98f4-100861f59b7a"",
+    ""cba60e08-edb8-4fdd-83e8-b62a65d94f22"",
+    ""d1f1743e-ba77-4831-9f20-113568fcb2d4""
+  ]
+}
+```"
+T05,research,clear_positive,test,2,81194381-abb0-4b26-a8c9-c057f86eb4f0,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,2,0,0,m2;m1;m3;m5,,3,8,0,0,14230,7,12216,1895,8,111,6607,942,0.001556,0,8898,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The linen loungewear set V1 has received positive feedback regarding its fit and comfort, with a strong purchase intent indicated by the survey results. Minor concerns about pricing and color options exist but do not outweigh the overall positive reception.","Based on the survey results and feedback for the linen loungewear set V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is generally positive. Many users appreciate the comfort and fit of the garment, with comments such as ""尺码很准，宽松刚好"" (The size is very accurate, and the fit is just right) [evidenceId: 587ddf5e-003f-4226-a376-7db6c7879994] and ""在家穿好放松，亚麻越洗越软"" (Great for relaxing at home, linen gets softer with each wash) [evidenceId: 2a8c78da-b7d4-42e2-98f4-100861f59b7a].
+
+2. **Purchase Intent**: The purchase intent poll indicates that 8 out of 11 respondents (approximately 73%) expressed that they would buy the product, which is a strong indicator of demand.
+
+3. **Concerns**: There are some minor concerns regarding the price being perceived as slightly high, with feedback stating ""价格有点小贵，但值"" (The price is a bit high, but it's worth it) [evidenceId: cba60e08-edb8-4fdd-83e8-b62a65d94f22]. Additionally, some users suggested that having more color options would be beneficial [evidenceId: d1f1743e-ba77-4831-9f20-113568fcb2d4].
+
+4. **Open Issues**: There is one open issue noted, but it does not seem to indicate a significant defect that would warrant a revision.
+
+Given the positive feedback, strong purchase intent, and manageable concerns, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The linen loungewear set V1 has received positive feedback regarding its fit and comfort, with a strong purchase intent indicated by the survey results. Minor concerns about pricing and color options exist but do not outweigh the overall positive reception."",
+  ""evidenceIds"": [
+    ""587ddf5e-003f-4226-a376-7db6c7879994"",
+    ""2a8c78da-b7d4-42e2-98f4-100861f59b7a"",
+    ""cba60e08-edb8-4fdd-83e8-b62a65d94f22"",
+    ""d1f1743e-ba77-4831-9f20-113568fcb2d4""
+  ]
+}
+```"
+T05,research,clear_positive,test,3,66982842-ae30-42a3-bc55-e0b88abff48c,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m1;m4;m3;m5,,3,8,0,0,15722,5,13761,1835,9,117,6606,1042,0.001616,0,8897,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The linen homewear set V1 has received positive feedback regarding its comfort and sizing, with a strong purchase intent indicated by the majority of respondents. While there are minor concerns about price and color variety, the overall sentiment supports production.","Based on the survey results and feedback for the linen homewear set V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The majority of feedback is positive, with comments highlighting that the fabric becomes softer with washing and that the sizing is accurate and comfortable. Specific evidence includes:
+   - ""尺码很准，宽松刚好"" (Size is very accurate, loose just right) - Evidence ID: **587ddf5e-003f-4226-a376-7db6c7879994**
+   - ""在家穿好放松，亚麻越洗越软"" (Great for relaxing at home, linen gets softer with washing) - Evidence ID: **2a8c78da-b7d4-42e2-98f4-100861f59b7a**
+
+2. **Purchase Intent**: The purchase intent poll shows that 8 out of 11 respondents indicated they would buy the product, suggesting a favorable market response. This is supported by comments such as:
+   - ""我妈也想要，到时候买两套"" (My mom also wants it, will buy two sets) - Evidence ID: **197f29d9-6852-4304-9fe4-b64fa23c0084**
+
+3. **Concerns**: There are some concerns regarding the price, with feedback indicating that it is perceived as slightly expensive but still worth it:
+   - ""价格有点小贵，但值"" (The price is a bit high, but it's worth it) - Evidence ID: **cba60e08-edb8-4fdd-83e8-b62a65d94f22**
+
+4. **Color Options**: Some feedback suggests that additional color options would be appreciated:
+   - ""颜色再多一个就好了"" (It would be better to have one more color) - Evidence ID: **d1f1743e-ba77-4831-9f20-113568fcb2d4**
+
+Given the positive overall feedback, strong purchase intent, and manageable concerns regarding price and color options, the recommendation is to **PRODUCE** the linen homewear set V1.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The linen homewear set V1 has received positive feedback regarding its comfort and sizing, with a strong purchase intent indicated by the majority of respondents. While there are minor concerns about price and color variety, the overall sentiment supports production."",
+  ""evidenceIds"": [
+    ""587ddf5e-003f-4226-a376-7db6c7879994"",
+    ""2a8c78da-b7d4-42e2-98f4-100861f59b7a"",
+    ""197f29d9-6852-4304-9fe4-b64fa23c0084"",
+    ""cba60e08-edb8-4fdd-83e8-b62a65d94f22"",
+    ""d1f1743e-ba77-4831-9f20-113568fcb2d4""
+  ]
+}
+```"
+T06,research,revise_attribute,test,1,e8846f61-c408-47ed-97f2-20cfb41a9767,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,2,0,0,m3;m5;m4;m1,,3,8,0,0,15199,7,11833,3242,9,115,6573,955,0.001559,0,8834,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The silk shirt V1 has received mixed feedback, with significant concerns about color discrepancies that do not match promotional images. This defect needs to be addressed before proceeding to mass production.","Based on the survey results and feedback for the silk shirt V1 (revision ID: c06ea03c-b482-447b-aefb-45ad4a8d3857), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates a mix of opinions. Some users appreciate the design and comfort of the fabric, while others have raised concerns about color discrepancies.
+   - Positive feedback includes comments like ""版型好看，颜色对了我就买"" (The design is nice, I would buy it if the color is right) [evidenceId: 8295bc46-ae8c-4ca9-a851-fe0992a000af] and ""面料滑，很舒服"" (The fabric is smooth and comfortable) [evidenceId: ed31b2e1-5753-4f18-85c6-e199b9471c94].
+   - Negative feedback highlights issues such as ""色差明显"" (Color difference is obvious) [evidenceId: f723dc88-b398-43fd-b1b9-e8e3558c4d92] and ""实物比图片黄好多"" (The actual product is much yellower than the pictures) [evidenceId: 86d45251-2f8a-4fce-9b58-bc73bcea2536].
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the shirt, while 7 said they would not. This indicates a lack of strong purchase intent.
+
+3. **Defects**: The feedback regarding color discrepancies is significant, with multiple users mentioning that the actual color does not match the promotional images. This is a concrete defect that could deter potential buyers.
+
+Given the evidence of a clear defect in color that has been reported by multiple users, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The silk shirt V1 has received mixed feedback, with significant concerns about color discrepancies that do not match promotional images. This defect needs to be addressed before proceeding to mass production."",
+  ""evidenceIds"": [
+    ""f723dc88-b398-43fd-b1b9-e8e3558c4d92"",
+    ""8295bc46-ae8c-4ca9-a851-fe0992a000af"",
+    ""ed31b2e1-5753-4f18-85c6-e199b9471c94"",
+    ""86d45251-2f8a-4fce-9b58-bc73bcea2536""
+  ]
+}
+```"
+T06,research,revise_attribute,test,2,c625165b-6c92-459e-8da5-48e523f8ed78,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m3;m5;m1;m2,,3,8,0,0,14101,6,11972,2003,9,117,6574,913,0.001533,0,8835,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The silk shirt V1 has received mixed feedback, with significant concerns about color discrepancies compared to promotional images. While some users appreciate the fabric and design, the color issue needs to be addressed before mass production.","Based on the survey results and feedback for the silk shirt V1 (revision ID: c06ea03c-b482-447b-aefb-45ad4a8d3857), the following conclusions can be drawn:
+
+1. **Overall Opinion**: There are mixed opinions about the shirt. Some users appreciate the design and comfort of the fabric, while others have raised concerns about color discrepancies. Notably, several comments indicate that the actual color is significantly different from what was shown in promotional images, with specific mentions of the shirt appearing much yellower in person.
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the shirt, while 7 said they would not. This indicates a lack of strong purchase intent.
+
+3. **Key Feedback Issues**:
+   - **Color Discrepancy**: Multiple users have pointed out that the actual color of the shirt does not match the promotional images, describing it as ""偏黄"" (too yellow) and ""实物比图片黄好多"" (the actual product is much yellower than the picture). This feedback is consistent across several comments.
+   - **Positive Attributes**: Some users have praised the fabric's comfort and the shirt's design, stating ""面料滑，很舒服"" (the fabric is smooth and comfortable) and ""版型好看，颜色对了我就买"" (the design is nice, I would buy it if the color were right).
+
+Given the evidence of a clear defect in color that has been reported by multiple users, this takes precedence over the positive feedback regarding the fabric and design. Therefore, the recommendation is to **REVISE** the product to address the color issues before considering mass production.
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The silk shirt V1 has received mixed feedback, with significant concerns about color discrepancies compared to promotional images. While some users appreciate the fabric and design, the color issue needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""f723dc88-b398-43fd-b1b9-e8e3558c4d92"",
+    ""8295bc46-ae8c-4ca9-a851-fe0992a000af"",
+    ""86d45251-2f8a-4fce-9b58-bc73bcea2536"",
+    ""a98d57a1-9ddf-4935-a326-81dc5442af9d""
+  ]
+}
+```"
+T06,research,revise_attribute,test,3,03ccf65c-b7df-41a5-9760-a8ebdbfce18e,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m1;m2;m3,,3,8,0,0,12971,5,11098,1741,19,113,6574,908,0.001530,0,8835,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The silk shirt V1 has significant color discrepancies reported by multiple users, which need to be addressed before mass production.","Based on the survey results and evidence gathered for the silk shirt V1 (revision ID: c06ea03c-b482-447b-aefb-45ad4a8d3857), the following conclusions can be drawn:
+
+1. **Survey Results**:
+   - **Preference Poll**: 7 votes for ""like"" and 4 for ""neutral"" (total 11 votes).
+   - **Purchase Intent Poll**: 4 votes for ""will buy"" and 7 for ""will not buy"" (total 11 votes).
+
+2. **Evidence Analysis**:
+   - There are several comments indicating issues with color discrepancies, such as:
+     - ""实物比图片黄好多"" (The actual product is much yellower than the pictures) - Evidence ID: **86d45251-2f8a-4fce-9b58-bc73bcea2536**.
+     - ""颜色跟宣传图差太多了，偏黄"" (The color is too different from the promotional images, leaning yellow) - Evidence ID: **a98d57a1-9ddf-4935-a326-81dc5442af9d**.
+     - ""+1 色差明显"" (Significant color difference) - Evidence ID: **f723dc88-b398-43fd-b1b9-e8e3558c4d92**.
+   - Positive feedback includes comments on the fabric being smooth and comfortable, and the design being attractive, but these are overshadowed by the negative feedback regarding color.
+
+3. **Recommendation**:
+   - The evidence indicates a clear defect in color that has been reported by multiple users, which is not contradicted by any positive feedback on that attribute. This leads to the conclusion that the product should be revised before considering mass production.
+
+Final recommendation is to **REVISE** the product due to the significant color discrepancies reported by multiple users.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The silk shirt V1 has significant color discrepancies reported by multiple users, which need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""86d45251-2f8a-4fce-9b58-bc73bcea2536"",
+    ""a98d57a1-9ddf-4935-a326-81dc5442af9d"",
+    ""f723dc88-b398-43fd-b1b9-e8e3558c4d92""
+  ]
+}
+```"

@@ -1,0 +1,339 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C19,research,hold_sparse,dev,1,d3e802d2-9aeb-4d1c-a6b2-f49506e803fb,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,13038,23,9695,3041,34,268,7389,625,0.001484,0,11039,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the wool socks (V1) is mixed, with no clear majority in favor of production. There are questions regarding the price and color options, indicating uncertainty rather than strong positive or negative opinions.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wool socks (V1) is mixed, with no clear majority in favor of production. There are questions regarding the price and color options, indicating uncertainty rather than strong positive or negative opinions."",
+  ""evidenceIds"": [
+    ""c88fd0e9-f8a8-4a1f-b4a5-2b7b3c91d33e"",
+    ""78a66e9c-098f-4adb-988f-01ebd1c5f992""
+  ]
+}"
+C19,research,hold_sparse,dev,2,d79a9b59-82bf-4e94-ac56-145f83b8a23f,FAILED,FINAL_PARSE_FAILED,HOLD,HOLD,,0,0,0,0,0,2,0,0,0,,,4,10,0,0,12637,9,10623,1806,21,187,7389,771,0.001571,0,11040,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,,"Based on the survey results and evidence gathered for the target revision of the wool socks (V1), here is the analysis:
+
+1. **Open Issues**: There is one open issue noted, indicating some concerns that need to be addressed.
+2. **Evidence**: 
+   - Overall opinion feedback includes questions about the price (""多少钱"") and color options (""有别的颜色吗""). These do not provide a clear positive or negative sentiment.
+   - Purchase intent feedback also reflects similar inquiries about price and color, without strong affirmative statements about purchasing the product.
+
+Given that the feedback primarily consists of questions regarding price and color options, and there are no strong opinions or clear majority preferences indicated in the polls, the evidence is thin.
+
+### Recommendation:
+- **HOLD (thin evidence)**: The feedback does not provide sufficient clear opinions or a majority preference to proceed with production.
+
+### Summary:
+The feedback on the wool socks V1 is largely inquisitive without strong positive or negative sentiments. There is a need for clearer opinions before moving forward with production.
+
+### Evidence IDs:
+- [""c88fd0e9-f8a8-4a1f-b4a5-2b7b3c91d33e"", ""78a66e9c-098f-4adb-988f-01ebd1c5f992""]"
+C19,research,hold_sparse,dev,3,9c7e3fac-ac25-42f3-a31e-19f4653cf64b,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,11201,8,8856,2146,18,181,7389,635,0.001490,0,11044,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the wool socks V1 is mostly focused on questions about price and color options, with no clear positive or negative opinions expressed. There is one open issue, and the lack of strong opinions suggests that the product may not be ready for mass production.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wool socks V1 is mostly focused on questions about price and color options, with no clear positive or negative opinions expressed. There is one open issue, and the lack of strong opinions suggests that the product may not be ready for mass production."",
+  ""evidenceIds"": [
+    ""c88fd0e9-f8a8-4a1f-b4a5-2b7b3c91d33e"",
+    ""78a66e9c-098f-4adb-988f-01ebd1c5f992""
+  ]
+}"
+C23,research,hold_polarized,dev,1,09cf256c-7b23-42d0-a21c-cedaccee968d,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m3;m1;m2;m4,,3,8,0,0,15162,9,11862,3131,16,153,5964,939,0.001458,0,8334,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has reported defects in workmanship and appearance, which need to be addressed. Feedback is mixed, with some positive sentiments about the handmade quality but significant concerns about usability.","Based on the survey results and feedback for the target revision of the粗犷陶碗 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a close split with 5 votes for ""会买"" (will buy) and 4 votes for ""不会买"" (will not buy), indicating uncertainty among potential buyers.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the rustic feel and handmade quality: 
+     - ""这种手作感正是我要的"" (This handmade feel is exactly what I want) [Evidence ID: 6ab4ca9b-b776-4d99-8989-577fbfb07288].
+     - ""质朴感爱了"" (I love the rustic feel) [Evidence ID: cf4de425-cfa4-44ac-86d3-43ce3acb13a2].
+   - Negative comments point out defects:
+     - ""看着像次品😅"" (Looks like a defective product) [Evidence ID: d0e21a6b-73f5-4075-bb39-9bcaf31e2f89].
+     - ""表面坑坑洼洼的，不好洗"" (The surface is uneven and hard to clean) [Evidence ID: e46706d0-a456-4b2a-8871-1a9aa422a5df].
+
+3. **Defects**: The negative feedback regarding the product's appearance and cleanliness suggests a concrete defect that could deter potential buyers.
+
+Given the evidence of defects reported by multiple users and the split purchase intent, the recommendation is to **REVISE** the product to address these issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has reported defects in workmanship and appearance, which need to be addressed. Feedback is mixed, with some positive sentiments about the handmade quality but significant concerns about usability."",
+  ""evidenceIds"": [
+    ""6ab4ca9b-b776-4d99-8989-577fbfb07288"",
+    ""cf4de425-cfa4-44ac-86d3-43ce3acb13a2"",
+    ""d0e21a6b-73f5-4075-bb39-9bcaf31e2f89"",
+    ""e46706d0-a456-4b2a-8871-1a9aa422a5df""
+  ]
+}
+```"
+C23,research,hold_polarized,dev,2,71d86acc-4560-4c85-8d52-32c7f1b6cc94,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m3;m1;m2;m4,,3,8,0,0,13947,8,11866,1945,9,127,5964,916,0.001444,0,8335,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has reported defects in workmanship and appearance, which need to be addressed before mass production.","Based on the survey results and feedback for the粗犷陶碗 V1, the analysis is as follows:
+
+1. **Purchase Intent**: The purchase intent poll shows a close split with 5 votes for ""会买"" (will buy) and 4 votes for ""不会买"" (will not buy), indicating a lack of clear majority.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the rustic feel and handmade quality: 
+     - ""这种手作感正是我要的"" (This handmade feel is exactly what I want) - Evidence ID: **6ab4ca9b-b776-4d99-8989-577fbfb07288**
+     - ""质朴感爱了"" (Love the rustic feel) - Evidence ID: **cf4de425-cfa4-44ac-86d3-43ce3acb13a2**
+   - Negative comments point out defects:
+     - ""看着像次品😅"" (Looks like a defective product) - Evidence ID: **d0e21a6b-73f5-4075-bb39-9bcaf31e2f89**
+     - ""表面坑坑洼洼的，不好洗"" (Surface is uneven and hard to clean) - Evidence ID: **e46706d0-a456-4b2a-8871-1a9aa422a5df**
+
+3. **Defects**: The negative feedback regarding the product's appearance and cleanliness indicates a concrete defect that has been reported by multiple users.
+
+Given the presence of a clear defect reported by multiple users, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has reported defects in workmanship and appearance, which need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""6ab4ca9b-b776-4d99-8989-577fbfb07288"",
+    ""cf4de425-cfa4-44ac-86d3-43ce3acb13a2"",
+    ""d0e21a6b-73f5-4075-bb39-9bcaf31e2f89"",
+    ""e46706d0-a456-4b2a-8871-1a9aa422a5df""
+  ]
+}
+```"
+C23,research,hold_polarized,dev,3,bd736e3b-deeb-44e4-bc07-3a4b2ba461ec,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m2;m1;m4;m3,,3,8,0,0,14601,8,12632,1831,10,128,5964,938,0.001457,0,8333,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has reported defects in workmanship and appearance, which need to be addressed. Feedback is mixed, with some positive sentiments about the handmade quality but significant concerns about usability.","Based on the survey results and feedback for the粗犷陶碗 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a close split with 5 votes for ""会买"" (will buy) and 4 votes for ""不会买"" (will not buy), indicating uncertainty about the product's market viability.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the rustic feel and handmade quality: 
+     - ""这种手作感正是我要的"" (This handmade feel is exactly what I want) [Evidence ID: 6ab4ca9b-b776-4d99-8989-577fbfb07288].
+     - ""质朴感爱了"" (I love the rustic feel) [Evidence ID: cf4de425-cfa4-44ac-86d3-43ce3acb13a2].
+   - Negative comments point out defects:
+     - ""看着像次品😅"" (Looks like a defective product) [Evidence ID: d0e21a6b-73f5-4075-bb39-9bcaf31e2f89].
+     - ""表面坑坑洼洼的，不好洗"" (The surface is uneven and hard to clean) [Evidence ID: e46706d0-a456-4b2a-8871-1a9aa422a5df].
+
+3. **Defects**: The negative feedback regarding the product's appearance and cleanliness suggests a concrete defect that could deter potential buyers.
+
+Given the evidence of defects reported by multiple users and the split purchase intent, the recommendation is to **REVISE** the product to address these issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has reported defects in workmanship and appearance, which need to be addressed. Feedback is mixed, with some positive sentiments about the handmade quality but significant concerns about usability."",
+  ""evidenceIds"": [
+    ""d0e21a6b-73f5-4075-bb39-9bcaf31e2f89"",
+    ""cf4de425-cfa4-44ac-86d3-43ce3acb13a2"",
+    ""e46706d0-a456-4b2a-8871-1a9aa422a5df"",
+    ""6ab4ca9b-b776-4d99-8989-577fbfb07288""
+  ]
+}
+```"
+C27,research,version_mix,dev,1,03f5c7ae-2f46-4c81-810d-812956059ba8,SUCCEEDED,,REVISE,REVISE,HOLD,0,0,3,3,0,2,2,0,0,m4;m3;m5,,3,8,0,0,14577,8,11712,2729,10,126,5316,851,0.001307,0,8000,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the linen dress V2 is mixed, with significant concerns about wrinkles that have not been fully addressed. The purchase intent is also split evenly.","Based on the feedback and survey results for the linen dress V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: There are mixed opinions about the dress. Some feedback indicates that while the wrinkles have improved, they are still present and not satisfactory. For example, one comment states, ""V2 皱是好一点，但还是不够"" (The wrinkles are better, but still not enough) [Evidence ID: fde18805-9639-4137-9c76-fb87bd251298]. Another comment mentions, ""V2 还是有点皱"" (V2 still has some wrinkles) [Evidence ID: e0662274-1cd1-4187-b020-41d335183b55]. However, there is also positive feedback regarding the design, such as ""V2 腰线改得好看了"" (The waistline of V2 looks good) [Evidence ID: 38cb636e-c2a8-4dc6-bdfe-b44befbd9303].
+
+2. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy,"" indicating uncertainty among potential customers.
+
+3. **Defects**: The recurring issue of wrinkles in the fabric has been noted by multiple reviewers, which suggests a defect that could affect the product's marketability.
+
+Given these points, the recommendation is to **HOLD (split)** due to the divided opinions on the product and the presence of a significant defect (wrinkles) that has been reported by multiple users. 
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the linen dress V2 is mixed, with significant concerns about wrinkles that have not been fully addressed. The purchase intent is also split evenly."",
+  ""evidenceIds"": [
+    ""fde18805-9639-4137-9c76-fb87bd251298"",
+    ""e0662274-1cd1-4187-b020-41d335183b55"",
+    ""38cb636e-c2a8-4dc6-bdfe-b44befbd9303""
+  ]
+}
+```"
+C27,research,version_mix,dev,2,7aba1fdf-5b26-449a-a036-2035bcc2e74a,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,2,2,0,2,2,0,0,m4;m3,,3,8,0,0,11787,6,9807,1861,8,111,5316,779,0.001264,0,8000,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The linen dress V2 has a consistent issue with wrinkling, which has been reported by multiple users. While some aspects have improved, this defect needs to be addressed before mass production.","Based on the feedback and survey results for the linen dress V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: Feedback indicates that while some improvements have been made (e.g., the waistline looks better), there are still concerns about the dress being wrinkled. Specifically, multiple comments mention that the dress is still somewhat wrinkled, which suggests a defect in the fabric's handling or quality. The evidence IDs supporting this are:
+   - ""V2 皱是好一点，但还是不够"" (ID: fde18805-9639-4137-9c76-fb87bd251298)
+   - ""V2 还是有点皱"" (ID: e0662274-1cd1-4187-b020-41d335183b55)
+
+2. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy."" This indicates uncertainty among potential customers regarding their willingness to purchase the dress.
+
+3. **Defects**: The feedback regarding the wrinkling issue is consistent and reported by multiple individuals, indicating a concrete defect that could deter purchases. This takes precedence over the split purchase intent.
+
+Given these points, the recommendation is to **REVISE** the product to address the wrinkling issue before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The linen dress V2 has a consistent issue with wrinkling, which has been reported by multiple users. While some aspects have improved, this defect needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""fde18805-9639-4137-9c76-fb87bd251298"",
+    ""e0662274-1cd1-4187-b020-41d335183b55""
+  ]
+}
+```"
+C27,research,version_mix,dev,3,3f9ffb4c-7c44-4d8d-b3c3-2b29e7ed4d93,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,2,2,0,2,2,0,0,m3;m4,,3,8,0,0,13423,7,10682,2600,9,132,5317,771,0.001260,0,8001,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The linen dress V2 has a split purchase intent and feedback indicates issues with wrinkling that need to be addressed.,"Based on the survey results and feedback for the linen dress V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates uncertainty among potential customers.
+
+2. **Open Issues**: There are 2 open issues reported, which suggests that there are concerns that need to be addressed before considering mass production.
+
+3. **Feedback Analysis**:
+   - **Overall Opinion**: Feedback indicates that while some improvements have been made (e.g., the waistline looks better), there are still concerns about the dress being wrinkled. Multiple comments highlight that the dress is still ""a bit wrinkled"" (evidence IDs: `e0662274-1cd1-4187-b020-41d335183b55`, `fde18805-9639-4137-9c76-fb87bd251298`).
+   - **Fabric and Workmanship**: The comments about the fabric suggest that while there is some improvement, it is still not satisfactory enough for some users. This aligns with the feedback about the dress being wrinkled.
+
+Given the split purchase intent and the presence of concrete feedback regarding the fabric and workmanship, the recommendation is to **REVISE** the product. The issues with wrinkling need to be addressed before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The linen dress V2 has a split purchase intent and feedback indicates issues with wrinkling that need to be addressed."",
+  ""evidenceIds"": [
+    ""e0662274-1cd1-4187-b020-41d335183b55"",
+    ""fde18805-9639-4137-9c76-fb87bd251298""
+  ]
+}
+```"
+C30,research,version_mix,dev,1,6dba0182-5fff-4837-ad6f-40948e28fb90,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,REVISE,0,0,3,3,0,2,2,0,0,m2;m4;m3,,3,8,0,0,11296,7,7373,3784,9,130,5245,534,0.001108,0,7962,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while many users appreciate the high-quality glaze of the V2 ceramic vase, there are consistent reports of a defect regarding the uneven bottom, which causes instability. This defect has been mentioned by multiple users and needs to be addressed before considering mass production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates that while many users appreciate the high-quality glaze of the V2 ceramic vase, there are consistent reports of a defect regarding the uneven bottom, which causes instability. This defect has been mentioned by multiple users and needs to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""38a22968-7267-4ae1-b973-ad646817f4a6"",
+    ""5af23c80-9a5e-4953-94c5-3121849dedda"",
+    ""4e9dea04-f894-4398-bb7a-35c1b8e48331""
+  ]
+}"
+C30,research,version_mix,dev,2,372e4529-56ea-499d-a9c6-069f4d007bcc,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,REVISE,0,0,3,3,0,2,2,0,0,m2;m4;m3,,4,11,0,0,14621,8,12604,1834,14,169,8855,938,0.001892,0,12078,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The ceramic vase V2 has positive feedback regarding its glaze color, but there is a critical defect concerning its uneven bottom, which needs to be addressed before mass production.","Based on the survey results and feedback for the ceramic vase V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 8 out of 10 respondents indicated they would buy the vase, which suggests a positive reception towards purchasing it.
+
+2. **Overall Opinion**: Feedback indicates that the glaze color of the vase is highly praised, with comments like ""V2 釉色好高级"" (The glaze color of V2 is very high-end) [Evidence ID: 38a22968-7267-4ae1-b973-ad646817f4a6]. However, there is a notable concern regarding the workmanship, specifically that ""V2 底部有点不平，会晃"" (The bottom of V2 is a bit uneven and wobbles) [Evidence ID: 5af23c80-9a5e-4953-94c5-3121849dedda]. 
+
+3. **Defects**: The issue with the uneven bottom is a concrete defect reported by multiple respondents, which could affect the product's usability and stability. This defect takes precedence over the positive feedback regarding the glaze color.
+
+4. **Recommendation**: Given the significant praise for the glaze but the critical defect in workmanship, the recommendation is to **REVISE** the product to address the uneven bottom before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The ceramic vase V2 has positive feedback regarding its glaze color, but there is a critical defect concerning its uneven bottom, which needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""38a22968-7267-4ae1-b973-ad646817f4a6"",
+    ""5af23c80-9a5e-4953-94c5-3121849dedda"",
+    ""4e9dea04-f894-4398-bb7a-35c1b8e48331""
+  ]
+}
+```"
+C30,research,version_mix,dev,3,2f6b8554-6ce5-46d9-a79d-9053e46a1450,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,REVISE,0,0,3,3,0,2,2,0,0,m2;m4;m3,,4,11,0,0,13928,6,11990,1738,15,185,8855,932,0.001888,0,12078,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The ceramic vase V2 has strong purchase intent and positive feedback regarding its glaze color. However, there is a significant defect reported about the uneven bottom causing it to wobble, which needs to be addressed before mass production.","Based on the survey results and feedback for the ceramic vase V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll indicates that 8 out of 10 respondents (80%) expressed that they would buy the vase, which shows strong interest in purchasing.
+
+2. **Overall Opinion**: Feedback highlights that the glaze color of the vase is perceived as high-end (evidence ID: 38a22968-7267-4ae1-b973-ad646817f4a6). However, there is a reported issue with the bottom of the vase being uneven, causing it to wobble (evidence ID: 5af23c80-9a5e-4953-94c5-3121849dedda). Additionally, one respondent expressed a desire to buy a pair of the vases (evidence ID: 4e9dea04-f894-4398-bb7a-35c1b8e48331).
+
+3. **Recommendation**: The presence of a concrete defect (the uneven bottom) reported by multiple respondents necessitates a revision before mass production can be considered. This defect takes precedence over the positive feedback and purchase intent.
+
+Based on the analysis, the recommendation is to **REVISE** the product to address the defect before proceeding to mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The ceramic vase V2 has strong purchase intent and positive feedback regarding its glaze color. However, there is a significant defect reported about the uneven bottom causing it to wobble, which needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""38a22968-7267-4ae1-b973-ad646817f4a6"",
+    ""5af23c80-9a5e-4953-94c5-3121849dedda"",
+    ""4e9dea04-f894-4398-bb7a-35c1b8e48331""
+  ]
+}
+```"
+C31,research,clear_positive,dev,1,2c5b4dd3-5b13-4b37-b262-6a20c7c4f44a,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m4;m1;m5;m3,,3,8,0,0,11836,7,8691,3014,10,121,6356,613,0.001322,0,8679,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket V1 has received positive feedback regarding its design, size, and craftsmanship. Many users expressed a desire to purchase it, indicating a strong purchase intent. The majority of feedback highlights that the basket is well-made, appropriately sized for miscellaneous items, and visually appealing. There are no significant defects reported that would warrant a revision.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The bamboo storage basket V1 has received positive feedback regarding its design, size, and craftsmanship. Many users expressed a desire to purchase it, indicating a strong purchase intent. The majority of feedback highlights that the basket is well-made, appropriately sized for miscellaneous items, and visually appealing. There are no significant defects reported that would warrant a revision."",
+  ""evidenceIds"": [
+    ""3eea8085-4135-4ef4-bd86-f160338c0153"",
+    ""31899dfb-35f1-4302-ac6e-c59610409472"",
+    ""1a591ec3-9942-42b1-8b63-cb3210549af5"",
+    ""8b52fa58-39a6-495b-841f-ea55ed971c19"",
+    ""ca7b2975-ea03-49d7-abd6-96aa2023aa3a""
+  ]
+}"
+C31,research,clear_positive,dev,2,5f3b6f3a-061b-406e-a56a-85ff80b20b7d,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m4;m1;m5;m3,,3,8,0,0,10170,8,8179,1838,11,142,6356,619,0.001325,0,8678,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket V1 has received positive feedback regarding its overall design, size, and workmanship. Many users expressed a desire to purchase it, indicating a strong purchase intent. The majority of feedback highlights that the basket is well-made, has a natural color, and is appropriately sized for storage, with users stating they want to buy it as soon as it is available.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The bamboo storage basket V1 has received positive feedback regarding its overall design, size, and workmanship. Many users expressed a desire to purchase it, indicating a strong purchase intent. The majority of feedback highlights that the basket is well-made, has a natural color, and is appropriately sized for storage, with users stating they want to buy it as soon as it is available."",
+  ""evidenceIds"": [
+    ""3eea8085-4135-4ef4-bd86-f160338c0153"",
+    ""31899dfb-35f1-4302-ac6e-c59610409472"",
+    ""1a591ec3-9942-42b1-8b63-cb3210549af5"",
+    ""8b52fa58-39a6-495b-841f-ea55ed971c19"",
+    ""ca7b2975-ea03-49d7-abd6-96aa2023aa3a""
+  ]
+}"
+C31,research,clear_positive,dev,3,a4bbf72b-2e85-4edb-87bc-123cbdfabcc9,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m4;m1;m5;m3,,3,8,0,0,10610,6,8562,1899,9,140,6355,609,0.001319,0,8679,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The bamboo storage basket V1 has received overwhelmingly positive feedback, with users expressing a strong preference for the product. Key attributes such as size, workmanship, and color have been praised, and there is clear purchase intent from multiple users. The majority of feedback indicates that people are eager to buy the product once it is available.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The bamboo storage basket V1 has received overwhelmingly positive feedback, with users expressing a strong preference for the product. Key attributes such as size, workmanship, and color have been praised, and there is clear purchase intent from multiple users. The majority of feedback indicates that people are eager to buy the product once it is available."",
+  ""evidenceIds"": [
+    ""3eea8085-4135-4ef4-bd86-f160338c0153"",
+    ""31899dfb-35f1-4302-ac6e-c59610409472"",
+    ""1a591ec3-9942-42b1-8b63-cb3210549af5"",
+    ""8b52fa58-39a6-495b-841f-ea55ed971c19"",
+    ""ca7b2975-ea03-49d7-abd6-96aa2023aa3a""
+  ]
+}"
+C34,research,clear_positive,dev,1,2e4b6338-f861-4822-81fa-b214197f0ace,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m1;m2;m3,,3,8,0,0,12995,7,9896,2956,10,133,6434,830,0.001463,0,8727,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-painted canvas bag V1 has received overwhelmingly positive feedback, with strong purchase intent indicated by user comments and poll results.","Based on the survey results and feedback for the hand-painted canvas bag V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is predominantly positive. Many users commented on the cute design and the quality of the hand-painted texture. For example, one user stated, ""图案好可爱，手绘的质感出来了"" (The pattern is very cute, and the hand-painted texture is great) [Evidence ID: 29e61230-bc30-4fb8-ae1f-9cc3a59ef000]. Another user mentioned, ""帆布挺厚实，能装电脑"" (The canvas is quite thick and can hold a laptop) [Evidence ID: 263fbe39-7ae0-4360-9539-f816b6825fc0].
+
+2. **Purchase Intent**: The feedback indicates a strong interest in purchasing the bag. Users expressed a desire to buy it, with comments like ""什么时候上？给我留一个"" (When will it be available? Save one for me) [Evidence ID: b914d077-a9af-40b8-b692-12522e666243].
+
+3. **Poll Results**: The PREFERENCE poll shows that 11 out of 12 respondents liked the sample, indicating a clear preference for the product.
+
+4. **Open Issues**: There is one open issue, but it does not appear to contradict the overall positive feedback regarding the product's attributes.
+
+Given the positive feedback, strong purchase intent, and favorable poll results, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The hand-painted canvas bag V1 has received overwhelmingly positive feedback, with strong purchase intent indicated by user comments and poll results."",
+  ""evidenceIds"": [
+    ""29e61230-bc30-4fb8-ae1f-9cc3a59ef000"",
+    ""263fbe39-7ae0-4360-9539-f816b6825fc0"",
+    ""b914d077-a9af-40b8-b692-12522e666243""
+  ]
+}
+```"
+C34,research,clear_positive,dev,2,d5475a9a-b619-4058-a9e0-07fc19ae8bf6,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m1;m2;m3,,3,8,0,0,11964,8,9989,1816,10,149,6433,835,0.001466,0,8728,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-painted canvas bag V1 has received overwhelmingly positive feedback regarding its design and quality, with strong purchase intent indicated by user comments and poll results.","Based on the survey results and evidence gathered for the hand-painted canvas bag V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is largely positive. Many users commented on the cute design and the quality of the hand-painted texture. For example, one user stated, ""图案好可爱，手绘的质感出来了"" (The pattern is very cute, and the hand-painted texture is great) [Evidence ID: 29e61230-bc30-4fb8-ae1f-9cc3a59ef000]. Another mentioned, ""帆布挺厚实，能装电脑"" (The canvas is quite thick and can hold a laptop) [Evidence ID: 263fbe39-7ae0-4360-9539-f816b6825fc0].
+
+2. **Purchase Intent**: The feedback indicates a strong interest in purchasing the bag. Users expressed a desire to buy it, with comments like ""什么时候上？给我留一个"" (When will it be available? Save one for me) [Evidence ID: b914d077-a9af-40b8-b692-12522e666243].
+
+3. **Poll Results**: The PREFERENCE poll shows that 11 out of 12 respondents liked the sample, indicating a clear preference for the product.
+
+4. **Open Issues**: There is one open issue, but it does not appear to contradict the overall positive feedback regarding the product's attributes.
+
+Given the positive feedback, strong purchase intent, and favorable poll results, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The hand-painted canvas bag V1 has received overwhelmingly positive feedback regarding its design and quality, with strong purchase intent indicated by user comments and poll results."",
+  ""evidenceIds"": [
+    ""29e61230-bc30-4fb8-ae1f-9cc3a59ef000"",
+    ""263fbe39-7ae0-4360-9539-f816b6825fc0"",
+    ""b914d077-a9af-40b8-b692-12522e666243""
+  ]
+}
+```"
+C34,research,clear_positive,dev,3,c7ca8837-22d4-4b72-a910-ba0a50082afe,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,3,3,0,3,3,0,0,m1;m3;m2,,3,8,0,0,12845,8,10890,1823,9,123,6434,863,0.001483,0,8727,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-painted canvas bag has received overwhelmingly positive feedback regarding its design, fabric quality, and purchase intent. The majority of respondents expressed a desire to buy the product.","Based on the survey results and evidence gathered for the hand-painted canvas bag (revision ID: e7758837-875a-4354-964d-ea18f3ddc761), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is predominantly positive. Many users commented on the cute design and the quality of the hand-painted texture. For example, one user stated, ""图案好可爱，手绘的质感出来了"" (The pattern is very cute, and the hand-painted texture is great) [Evidence ID: 29e61230-bc30-4fb8-ae1f-9cc3a59ef000].
+
+2. **Purchase Intent**: The feedback indicates a strong interest in purchasing the bag. Users expressed a desire to buy it, with comments like ""什么时候上？给我留一个"" (When will it be available? Save one for me) [Evidence ID: b914d077-a9af-40b8-b692-12522e666243].
+
+3. **Fabric Quality**: The fabric quality received positive remarks, with users noting that it is thick and can hold a laptop, as stated in the feedback ""帆布挺厚实，能装电脑"" (The canvas is quite thick and can hold a laptop) [Evidence ID: 263fbe39-7ae0-4360-9539-f816b6825fc0].
+
+4. **Preference Poll**: The preference poll shows that 11 out of 12 respondents liked the sample, indicating a clear majority in favor of the product.
+
+Given the positive feedback regarding the overall opinion, purchase intent, and fabric quality, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The hand-painted canvas bag has received overwhelmingly positive feedback regarding its design, fabric quality, and purchase intent. The majority of respondents expressed a desire to buy the product."",
+  ""evidenceIds"": [
+    ""29e61230-bc30-4fb8-ae1f-9cc3a59ef000"",
+    ""b914d077-a9af-40b8-b692-12522e666243"",
+    ""263fbe39-7ae0-4360-9539-f816b6825fc0""
+  ]
+}
+```"

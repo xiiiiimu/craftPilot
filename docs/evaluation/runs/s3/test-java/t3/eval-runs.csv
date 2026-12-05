@@ -1,0 +1,300 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+T13,research,trial_low_intent,test,1,7e2a2e5b-e9a6-427a-acde-91f111d5aa88,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,4,4,0,3,3,0,0,m1;m3;m2;m4,,3,8,0,0,12053,17,8302,3481,27,243,5898,601,0.001245,0,8388,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the walnut wood plate (V1) shows that while people appreciate its beautiful wood grain and smooth edges, many express that they do not find it practical for everyday use and would not purchase it due to already having enough plates. The preference poll indicates a positive sentiment, but the purchase intent is low, suggesting a trial production could be beneficial to test market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the walnut wood plate (V1) shows that while people appreciate its beautiful wood grain and smooth edges, many express that they do not find it practical for everyday use and would not purchase it due to already having enough plates. The preference poll indicates a positive sentiment, but the purchase intent is low, suggesting a trial production could be beneficial to test market demand."",
+  ""evidenceIds"": [
+    ""a754bb8c-8af6-4709-8af7-bf7d9775586b"",
+    ""de50d59e-b36a-45bd-9e72-3ccf960f8d22"",
+    ""5b7b5f3c-9881-48af-846e-11914d7fc0fb"",
+    ""7fd186e9-ca63-45c9-b160-c7ad6158830f""
+  ]
+}"
+T13,research,trial_low_intent,test,2,0dc6402a-a583-4f93-8fb2-5213ab49c33b,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,4,4,0,3,3,0,0,m1;m3;m2;m4,,3,8,0,0,9504,8,7501,1846,14,143,5898,598,0.001243,0,8389,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the walnut wood plate has beautiful wood grain and well-rounded edges, many users feel it is impractical for everyday use and have stated they would not purchase it due to lack of space for additional plates. The preference poll shows a majority liking the sample, but the purchase intent is low, suggesting a trial production could help gauge real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the walnut wood plate has beautiful wood grain and well-rounded edges, many users feel it is impractical for everyday use and have stated they would not purchase it due to lack of space for additional plates. The preference poll shows a majority liking the sample, but the purchase intent is low, suggesting a trial production could help gauge real demand."",
+  ""evidenceIds"": [
+    ""a754bb8c-8af6-4709-8af7-bf7d9775586b"",
+    ""de50d59e-b36a-45bd-9e72-3ccf960f8d22"",
+    ""5b7b5f3c-9881-48af-846e-11914d7fc0fb"",
+    ""7fd186e9-ca63-45c9-b160-c7ad6158830f""
+  ]
+}"
+T13,research,trial_low_intent,test,3,063c7496-c020-4d34-bc21-d764eb6ac109,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,4,4,0,3,3,0,0,m1;m3;m2;m4,,3,8,0,0,9248,9,7198,1904,14,132,5898,607,0.001249,0,8388,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the walnut wood plate V1 is generally positive, with comments praising its beautiful wood grain and smooth edges. However, many users indicated they would not purchase it due to practicality issues, such as already having enough plates or not needing it for everyday use. The preference poll shows a majority liking the sample, but purchase intent is low, suggesting a trial production could be beneficial to test real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the walnut wood plate V1 is generally positive, with comments praising its beautiful wood grain and smooth edges. However, many users indicated they would not purchase it due to practicality issues, such as already having enough plates or not needing it for everyday use. The preference poll shows a majority liking the sample, but purchase intent is low, suggesting a trial production could be beneficial to test real demand."",
+  ""evidenceIds"": [
+    ""a754bb8c-8af6-4709-8af7-bf7d9775586b"",
+    ""de50d59e-b36a-45bd-9e72-3ccf960f8d22"",
+    ""5b7b5f3c-9881-48af-846e-11914d7fc0fb"",
+    ""7fd186e9-ca63-45c9-b160-c7ad6158830f""
+  ]
+}"
+T14,research,trial_low_intent,test,1,ab1ce30d-a4e5-4d54-a165-feca0ae92595,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,4,4,0,3,3,0,0,m1;m4;m2;m3,,3,8,0,0,14375,8,11249,2976,15,135,6037,944,0.001472,0,8437,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mixed, with some positive opinions about the design but a lack of strong purchase intent and practical concerns about space. Further evaluation is needed before considering mass production.","Based on the survey results and feedback for the刺绣抱枕 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that many people find the embroidery beautiful and that the color matches their home decor. However, there are also comments about not needing it at the moment and concerns about space on the sofa.
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the product, while 7 said they would not. This indicates a lack of strong purchase intent.
+
+3. **Open Issues**: There are two open feedback issues, which suggests that there are concerns that need to be addressed.
+
+Given the evidence:
+- Positive feedback includes comments like ""刺绣太好看了😍"" (the embroidery is beautiful) [evidenceId: cff77d60-1863-4361-9352-e90116abb9a4] and ""颜色和我家很搭"" (the color matches my home) [evidenceId: 3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c].
+- Negative feedback includes ""沙发上放不下了"" (it won't fit on the sofa) [evidenceId: 129725c9-bf29-4e3f-89ac-2e45b22a93b3] and ""喜欢但暂时不需要"" (I like it but don't need it right now) [evidenceId: 3ff2d46e-5a3e-4907-a806-a99e7f572ff1].
+
+The evidence shows a split in opinions, with some liking the product but not intending to purchase it, and others expressing concerns about practicality. The purchase intent is also not strong enough to justify production.
+
+### Recommendation
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mixed, with some positive opinions about the design but a lack of strong purchase intent and practical concerns about space. Further evaluation is needed before considering mass production."",
+  ""evidenceIds"": [
+    ""cff77d60-1863-4361-9352-e90116abb9a4"",
+    ""3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c"",
+    ""129725c9-bf29-4e3f-89ac-2e45b22a93b3"",
+    ""3ff2d46e-5a3e-4907-a806-a99e7f572ff1""
+  ]
+}
+```"
+T14,research,trial_low_intent,test,2,22a389c5-eba4-4d92-8dac-d5b1fcffe53e,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m1;m4;m3,,3,8,0,0,12427,7,10345,1916,9,157,6037,858,0.001421,0,8437,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The embroidery pillow V1 has positive feedback regarding its design and color, but the purchase intent is low, with more people indicating they would not buy it. Open issues also need to be addressed.","Based on the survey results and evidence gathered for the embroidery pillow V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates a generally positive sentiment towards the product, with comments such as ""刺绣太好看了😍"" (the embroidery is beautiful) [Evidence ID: cff77d60-1863-4361-9352-e90116abb9a4] and ""颜色和我家很搭"" (the color matches my home well) [Evidence ID: 3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c]. However, there are also remarks indicating that some people like it but do not need it at the moment [Evidence ID: 3ff2d46e-5a3e-4907-a806-a99e7f572ff1].
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy the product, while 7 would not. This indicates a lack of strong purchase intent, as the majority are not inclined to buy it.
+
+3. **Open Issues**: There are two open issues, which may indicate concerns that need to be addressed before considering mass production.
+
+4. **Recommendation**: Given the mixed feedback, with a significant number of people expressing they would not buy the product despite liking it, and the presence of open issues, the recommendation is to **TRIAL** the product. This would allow for testing real demand while addressing any concerns raised.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The embroidery pillow V1 has positive feedback regarding its design and color, but the purchase intent is low, with more people indicating they would not buy it. Open issues also need to be addressed."",
+  ""evidenceIds"": [
+    ""cff77d60-1863-4361-9352-e90116abb9a4"",
+    ""3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c"",
+    ""3ff2d46e-5a3e-4907-a806-a99e7f572ff1""
+  ]
+}
+```"
+T14,research,trial_low_intent,test,3,c77722f8-5d09-4968-931e-13db3c01f394,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,3,3,0,3,2,0,0,m1;m4;m3,,3,8,0,0,12859,7,10711,2000,9,139,6037,856,0.001419,0,8438,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The刺绣抱枕 V1 has positive feedback regarding its design and color, but the purchase intent is low, with more respondents indicating they would not buy it. There are also open issues that need to be addressed.","Based on the survey results and feedback for the刺绣抱枕 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that many people find the embroidery beautiful (""刺绣太好看了😍"", evidence ID: cff77d60-1863-4361-9352-e90116abb9a4) and that the color matches their home decor (""颜色和我家很搭"", evidence ID: 3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c). However, some users expressed that they like it but do not need it at the moment (""喜欢但暂时不需要"", evidence ID: 3ff2d46e-5a3e-4907-a806-a99e7f572ff1).
+
+2. **Purchase Intent**: The purchase intent poll shows that 4 out of 11 respondents indicated they would buy it, while 7 said they would not. This indicates a lack of strong purchase intent.
+
+3. **Open Issues**: There are two open issues, which may indicate concerns that need to be addressed before considering mass production.
+
+Given the mixed feedback, with a significant number of people expressing they would not buy the product despite liking it, and the presence of open issues, the recommendation is to **HOLD (split)**. This is due to the divided opinions and the fact that the majority of the purchase intent poll indicates that more people would not buy it.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The刺绣抱枕 V1 has positive feedback regarding its design and color, but the purchase intent is low, with more respondents indicating they would not buy it. There are also open issues that need to be addressed."",
+  ""evidenceIds"": [
+    ""cff77d60-1863-4361-9352-e90116abb9a4"",
+    ""3dac4ca3-c21c-4ff6-8104-0ed41cd1ba3c"",
+    ""3ff2d46e-5a3e-4907-a806-a99e7f572ff1""
+  ]
+}
+```"
+T15,research,trial_low_intent,test,1,06836440-5041-4d2e-a6fc-37ca40210168,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m1;m3;m4,,3,8,0,0,11710,11,8526,3025,11,148,5840,584,0.001226,0,8362,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the retro copper earrings (V1) shows a mix of positive opinions about the design and workmanship, but the purchase intent is low, with a majority indicating they would not buy the product. Specific comments highlight the unique design and good craftsmanship, but some users mention they do not wear earrings or have no ear holes, which affects their intent to purchase. The purchase intent poll shows 9 out of 11 respondents would not buy it.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the retro copper earrings (V1) shows a mix of positive opinions about the design and workmanship, but the purchase intent is low, with a majority indicating they would not buy the product. Specific comments highlight the unique design and good craftsmanship, but some users mention they do not wear earrings or have no ear holes, which affects their intent to purchase. The purchase intent poll shows 9 out of 11 respondents would not buy it."",
+  ""evidenceIds"": [
+    ""424fa860-9eaf-4aa5-ae7e-0849712060e5"",
+    ""d9941347-7bff-45b6-a9db-08534fad10b0"",
+    ""95cc2fb4-7539-4fde-b98b-0590cddb1428""
+  ]
+}"
+T15,research,trial_low_intent,test,2,f1446b1f-819b-4d8b-a236-c67324737255,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,4,4,0,3,3,0,0,m1;m4;m3;m2,,3,8,0,0,9943,9,7764,2018,12,149,5840,615,0.001245,0,8361,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the retro copper earrings V1 shows a mix of positive comments about the design and craftsmanship, but there is a significant concern regarding purchase intent, with a majority indicating they would not buy the product. The purchase intent poll shows 9 out of 11 respondents would not buy it. While some users appreciate the unique design and craftsmanship, many express that they do not wear earrings or find them impractical, indicating a potential trial phase to gauge real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the retro copper earrings V1 shows a mix of positive comments about the design and craftsmanship, but there is a significant concern regarding purchase intent, with a majority indicating they would not buy the product. The purchase intent poll shows 9 out of 11 respondents would not buy it. While some users appreciate the unique design and craftsmanship, many express that they do not wear earrings or find them impractical, indicating a potential trial phase to gauge real demand."",
+  ""evidenceIds"": [
+    ""424fa860-9eaf-4aa5-ae7e-0849712060e5"",
+    ""95cc2fb4-7539-4fde-b98b-0590cddb1428"",
+    ""d9941347-7bff-45b6-a9db-08534fad10b0"",
+    ""72345c09-aed2-42b2-89f6-ae6f1f10cc6e""
+  ]
+}"
+T15,research,trial_low_intent,test,3,6a24b591-1460-42e9-9153-20abd80f21cf,SUCCEEDED,,TRIAL,TRIAL,HOLD,0,0,4,4,0,3,3,0,0,m3;m4;m1;m2,,3,8,0,0,9558,7,7522,1866,10,160,5840,595,0.001233,0,8362,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the vintage copper earrings V1 shows a split opinion among users. While some appreciate the unique design and craftsmanship, there are significant concerns regarding purchase intent, with a majority indicating they would not buy the product. The purchase intent poll shows 9 out of 11 respondents would not buy it. Additionally, there are open issues that need to be addressed.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the vintage copper earrings V1 shows a split opinion among users. While some appreciate the unique design and craftsmanship, there are significant concerns regarding purchase intent, with a majority indicating they would not buy the product. The purchase intent poll shows 9 out of 11 respondents would not buy it. Additionally, there are open issues that need to be addressed."",
+  ""evidenceIds"": [
+    ""d9941347-7bff-45b6-a9db-08534fad10b0"",
+    ""95cc2fb4-7539-4fde-b98b-0590cddb1428"",
+    ""424fa860-9eaf-4aa5-ae7e-0849712060e5"",
+    ""72345c09-aed2-42b2-89f6-ae6f1f10cc6e""
+  ]
+}"
+T16,research,hold_sparse,test,1,25fd7ca2-c191-4251-9b90-048cf7c3e3d5,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,9968,8,7314,2515,8,131,4442,487,0.000958,0,7462,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the canvas apron V1 is mixed, with most comments being vague or questioning the price. There are no clear positive or negative opinions, and the open issue indicates a lack of consensus on the product's suitability for mass production.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the canvas apron V1 is mixed, with most comments being vague or questioning the price. There are no clear positive or negative opinions, and the open issue indicates a lack of consensus on the product's suitability for mass production."",
+  ""evidenceIds"": [
+    ""7137ea2f-28bb-45a6-8b7f-6a95f7cc9b4e"",
+    ""00fc6517-2b83-4b21-97d2-39c2c31f534b""
+  ]
+}"
+T16,research,hold_sparse,test,2,669d2fb0-a0c9-4df4-b415-b3ce26fd35a2,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,9182,5,7188,1855,8,131,4442,502,0.000967,0,7463,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the canvas apron V1 is mixed, with some users expressing neutral opinions such as '看着还行' (it looks okay) and asking about the price. There are no strong positive or negative sentiments, and the purchase intent is unclear due to the lack of specific polls indicating a majority opinion.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the canvas apron V1 is mixed, with some users expressing neutral opinions such as '看着还行' (it looks okay) and asking about the price. There are no strong positive or negative sentiments, and the purchase intent is unclear due to the lack of specific polls indicating a majority opinion."",
+  ""evidenceIds"": [
+    ""7137ea2f-28bb-45a6-8b7f-6a95f7cc9b4e"",
+    ""00fc6517-2b83-4b21-97d2-39c2c31f534b""
+  ]
+}"
+T16,research,hold_sparse,test,3,503517de-2373-4c81-9e4e-c1387cf05917,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,8592,9,6582,1851,8,151,4442,488,0.000959,0,7463,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the canvas apron V1 is mixed, with comments like '看着还行' (It looks okay) and inquiries about the price. There are no strong opinions or clear majority preferences, indicating uncertainty about the product's appeal.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the canvas apron V1 is mixed, with comments like '看着还行' (It looks okay) and inquiries about the price. There are no strong opinions or clear majority preferences, indicating uncertainty about the product's appeal."",
+  ""evidenceIds"": [
+    ""7137ea2f-28bb-45a6-8b7f-6a95f7cc9b4e"",
+    ""00fc6517-2b83-4b21-97d2-39c2c31f534b""
+  ]
+}"
+T17,research,hold_sparse,test,1,feabe99e-3867-4e4c-8631-ada214f835ec,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,13661,7,11191,2283,13,174,7455,827,0.001615,0,11255,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback is split with no clear majority in favor of the product, and overall opinions are lukewarm.","Based on the survey results and evidence gathered for the陶土花盆 V1 revision, the following conclusions can be drawn:
+
+1. **Survey Stats**: The preference poll shows a split opinion with 2 votes for ""喜欢"" (like) and 2 votes for ""一般"" (neutral), indicating no clear majority in favor of the product.
+
+2. **Overall Opinion**: The feedback includes comments such as ""一般般吧"" (it's just okay), which reflects a lack of enthusiasm. This sentiment is echoed in multiple pieces of evidence, indicating that the overall opinion is lukewarm.
+
+3. **Purchase Intent**: The feedback does not indicate strong purchase intent. The comments suggest uncertainty about the product's utility, with one user asking about the size of plants it can accommodate, which implies a lack of clarity on its practical use.
+
+4. **Evidence of Defects**: There are no specific complaints about defects in fabric, workmanship, size, or color that are reported by multiple users. However, the overall sentiment does not lean positively towards production.
+
+Given these points, the recommendation is to **HOLD (split)** due to the divided opinions and lack of clear purchase intent. 
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is split with no clear majority in favor of the product, and overall opinions are lukewarm."",
+  ""evidenceIds"": [
+    ""8b0c11e7-08bf-49fa-b570-f9ae80a82c0d"",
+    ""65ece414-afa9-4c97-aa89-4c856e798e41""
+  ]
+}
+```"
+T17,research,hold_sparse,test,2,4f49d595-54f5-4fe8-bfd3-4f41e8be43e8,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,11366,6,9305,1921,9,131,4598,742,0.001135,0,7601,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback shows a split opinion with no clear majority in favor of the product, and purchase intent is uncertain.","Based on the survey results and evidence gathered for the陶土花盆 V1, the following conclusions can be drawn:
+
+1. **Survey Statistics**: The preference poll shows a split opinion with 2 votes for ""like"" and 2 votes for ""average"" (total 4 votes). This indicates no clear majority in favor of the product.
+
+2. **Overall Opinion**: The feedback includes comments such as ""一般般吧"" (it's just okay) which reflects a lukewarm reception. This sentiment is echoed across multiple pieces of evidence, indicating a lack of strong enthusiasm for the product.
+
+3. **Purchase Intent**: The feedback does not indicate strong purchase intent, with comments suggesting uncertainty about the product's utility, such as ""能放多大的植物"" (how big of a plant can it hold), which implies that potential buyers are questioning its practicality.
+
+4. **Open Issues**: There is one open issue noted, which may indicate a concern that has not been addressed in the feedback.
+
+Given these points, the recommendation is to **HOLD (split)**. The feedback does not provide a clear consensus on the product's appeal, and the purchase intent is not strong enough to justify moving forward with production.
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback shows a split opinion with no clear majority in favor of the product, and purchase intent is uncertain."",
+  ""evidenceIds"": [
+    ""8b0c11e7-08bf-49fa-b570-f9ae80a82c0d"",
+    ""65ece414-afa9-4c97-aa89-4c856e798e41""
+  ]
+}
+```"
+T17,research,hold_sparse,test,3,fcfac049-ae65-4628-aead-a3177e5a4cff,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,3,8,0,0,11360,7,9236,1974,7,143,4598,797,0.001168,0,7601,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The feedback is mixed with no clear majority in favor of the product. Comments indicate a lack of strong enthusiasm and uncertainty about purchase intent.,"Based on the survey results and evidence gathered for the陶土花盆 V1 revision (ID: 77c814ff-3adc-4dfc-80b1-3080665a9c45), the following conclusions can be drawn:
+
+1. **Survey Stats**: The preference poll shows a split opinion with 2 votes for ""喜欢"" (like) and 2 votes for ""一般"" (average), indicating no clear majority in favor of the product.
+
+2. **Overall Opinion**: The feedback includes comments such as ""一般般吧"" (it's just okay) and questions about the size of plants it can accommodate. This suggests a lack of strong enthusiasm or clear positive sentiment towards the product. The evidence IDs for these comments are:
+   - ""一般般吧"" (ID: 8b0c11e7-08bf-49fa-b570-f9ae80a82c0d)
+   - ""能放多大的植物"" (ID: 65ece414-afa9-4c97-aa89-4c856e798e41)
+
+3. **Purchase Intent**: The feedback does not indicate strong purchase intent, with comments reflecting uncertainty or indifference rather than enthusiasm for buying.
+
+Given the split opinion in the preference poll, the lack of strong positive feedback, and the presence of vague remarks, the recommendation is to **HOLD** on production. There is insufficient evidence to support moving forward with mass production at this time.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mixed with no clear majority in favor of the product. Comments indicate a lack of strong enthusiasm and uncertainty about purchase intent."",
+  ""evidenceIds"": [
+    ""8b0c11e7-08bf-49fa-b570-f9ae80a82c0d"",
+    ""65ece414-afa9-4c97-aa89-4c856e798e41""
+  ]
+}
+```"
+T18,research,hold_sparse,test,1,a3613051-9952-4d94-8d5d-9a4e64570997,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,3,3,0,3,3,0,0,m3;m2;m1,,3,8,0,0,15796,5,12943,2729,9,115,5154,726,0.001208,0,7938,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mostly vague and lacks clear opinions, with a split purchase intent poll.","Based on the survey results and feedback for the leather strap V1 (revision ID: 9fc2d87b-7077-4412-be03-002758cbcad9), the following conclusions can be drawn:
+
+1. **Open Issues**: There is 1 open issue reported.
+2. **Purchase Intent Poll**: The purchase intent poll shows a split result with 1 vote for ""will buy"" and 1 vote for ""will not buy"", indicating uncertainty among potential customers.
+3. **Overall Feedback**: The feedback primarily consists of vague remarks and questions, such as ""再看看"" (let's wait and see), ""还没看到样品，等等看"" (haven't seen the sample, let's wait), and ""有实拍吗"" (are there actual photos?). These comments do not provide strong positive or negative opinions.
+
+Given the evidence:
+- There are fewer than 3 messages with a clear opinion, and the feedback is mostly questions or vague remarks.
+- The purchase intent is split, which does not indicate a strong inclination towards buying.
+
+Thus, the recommendation is to **HOLD** on production due to thin evidence.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly vague and lacks clear opinions, with a split purchase intent poll."",
+  ""evidenceIds"": [
+    ""729ba835-f668-4ef0-9a79-5cfae7ff88f3"",
+    ""f0c800ad-101e-47ea-90ff-3a9141e2240c"",
+    ""7ed37e52-de90-4f68-aba9-97121b1e0f0c""
+  ]
+}
+```"
+T18,research,hold_sparse,test,2,841192f7-2898-41d8-9244-398a9d076b6f,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,3,3,0,3,3,0,0,m3;m2;m1,,3,8,0,0,12076,10,10099,1844,7,126,5153,873,0.001296,0,7938,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mostly vague and non-committal, with no clear positive opinions or strong purchase intent. There is one open issue that needs to be addressed.","Based on the survey results and feedback for the leather strap V1 (revision ID: 9fc2d87b-7077-4412-be03-002758cbcad9), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported, indicating some concerns that need to be addressed.
+2. **Purchase Intent**: The purchase intent poll shows a split result with 1 vote for ""will buy"" and 1 vote for ""will not buy"", indicating uncertainty among potential customers.
+3. **Overall Feedback**: The feedback primarily consists of vague responses such as ""再看看"" (let's wait and see), ""还没看到样品，等等看"" (haven't seen the sample, let's wait), and ""有实拍吗"" (are there real photos?). These comments do not provide clear positive or negative opinions about the product.
+
+Given the evidence:
+- There are no clear positive opinions or strong purchase intent.
+- The feedback is mostly non-committal or questioning, which does not support a strong recommendation for production.
+
+### Recommendation
+Based on the analysis, the recommendation is to **HOLD** due to thin evidence, as there are fewer than 3 messages with a clear opinion and no poll with a clear majority.
+
+### Evidence IDs
+- ""再看看"" - 729ba835-f668-4ef0-9a79-5cfae7ff88f3
+- ""还没看到样品，等等看"" - f0c800ad-101e-47ea-90ff-3a9141e2240c
+- ""有实拍吗"" - 7ed37e52-de90-4f68-aba9-97121b1e0f0c
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly vague and non-committal, with no clear positive opinions or strong purchase intent. There is one open issue that needs to be addressed."",
+  ""evidenceIds"": [
+    ""729ba835-f668-4ef0-9a79-5cfae7ff88f3"",
+    ""f0c800ad-101e-47ea-90ff-3a9141e2240c"",
+    ""7ed37e52-de90-4f68-aba9-97121b1e0f0c""
+  ]
+}
+```"
+T18,research,hold_sparse,test,3,b098a396-0637-4276-bb67-35d021c97b1a,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,3,3,0,3,3,0,0,m3;m2;m1,,3,8,0,0,10694,5,8711,1866,8,109,5153,751,0.001223,0,7939,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mostly vague and lacks clear positive opinions. There is a split in purchase intent, and one open issue remains.","Based on the survey results and feedback for the leather strap V1 (revision ID: 9fc2d87b-7077-4412-be03-002758cbcad9), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported, indicating some concerns or questions about the product.
+2. **Purchase Intent Poll**: The purchase intent poll shows a split result with 1 vote for ""will buy"" and 1 vote for ""will not buy,"" indicating uncertainty among potential customers.
+3. **Overall Feedback**: The feedback primarily consists of vague remarks and questions, such as ""再看看"" (let's wait and see), ""还没看到样品，等等看"" (haven't seen the sample, let's wait), and ""有实拍吗"" (are there real photos?). These comments do not provide clear positive or negative opinions about the product.
+
+Given the evidence:
+- There are fewer than 3 messages with a clear opinion.
+- The feedback is mostly questions or vague remarks, which does not indicate strong support for production.
+
+Thus, the recommendation is to **HOLD** the production of the leather strap V1 due to insufficient clear positive feedback and the presence of open issues.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly vague and lacks clear positive opinions. There is a split in purchase intent, and one open issue remains."",
+  ""evidenceIds"": [
+    ""729ba835-f668-4ef0-9a79-5cfae7ff88f3"",
+    ""f0c800ad-101e-47ea-90ff-3a9141e2240c"",
+    ""7ed37e52-de90-4f68-aba9-97121b1e0f0c""
+  ]
+}
+```"
