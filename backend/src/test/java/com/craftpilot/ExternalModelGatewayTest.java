@@ -347,6 +347,76 @@ class ExternalModelGatewayTest {
         assertThat(turnsUsed(run.id())).isEqualTo(1);
     }
 
+    @Test
+    void identicalRequestsArrivingTogetherCallTheModelAndChargeOnce() throws Exception {
+        Claimed run = claimNew("lg-a");
+        MODE.set(Mode.BLOCK);
+        int parallel = 6;
+        CountDownLatch go = new CountDownLatch(1);
+        List<CompletableFuture<Reply>> replies = new ArrayList<>();
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(parallel);
+        try {
+            for (int i = 0; i < parallel; i++) {
+                replies.add(CompletableFuture.supplyAsync(() -> {
+                    try {
+                        go.await();
+                    } catch (InterruptedException ex) {
+                        throw new IllegalStateException(ex);
+                    }
+                    return chat(run, "k-race", run.messages());
+                }, pool));
+            }
+            go.countDown();
+            assertThat(entered.await(10, TimeUnit.SECONDS)).isTrue();
+            // every request but the one holding the model call is answered while that call is still running
+            List<Reply> early = new ArrayList<>();
+            for (CompletableFuture<Reply> reply : replies) {
+                try {
+                    early.add(reply.get(200, TimeUnit.MILLISECONDS));
+                } catch (java.util.concurrent.TimeoutException stillRunning) {
+                    // the winner
+                }
+            }
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while (early.size() < parallel - 1 && System.nanoTime() < deadline) {
+                early.clear();
+                for (CompletableFuture<Reply> reply : replies) {
+                    if (reply.isDone()) {
+                        early.add(reply.get());
+                    }
+                }
+                Thread.sleep(50);
+            }
+            assertThat(early).hasSize(parallel - 1);
+            for (Reply r : early) {
+                assertThat(r.status()).isEqualTo(409);
+                assertThat(r.code()).isEqualTo("TURN_IN_PROGRESS");
+                assertThat(r.body().path("retryable").asBoolean()).isTrue();
+            }
+
+            release.countDown();
+            long ok = 0;
+            for (CompletableFuture<Reply> reply : replies) {
+                if (reply.get(15, TimeUnit.SECONDS).status() == 200) {
+                    ok++;
+                }
+            }
+            assertThat(ok).isEqualTo(1);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(UPSTREAM_CALLS.get()).isEqualTo(1);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM agent_turn WHERE merchant_id = :m AND run_id = :run")
+                .param("m", fixture.merchant).param("run", run.id()).query(Long.class).single()).isEqualTo(1);
+        assertThat(reservations(run.id(), null)).as("losers' reservations rolled back").isEqualTo(1);
+        assertThat(reservations(run.id(), "SETTLED")).isEqualTo(1);
+        assertThat(turnsUsed(run.id())).isEqualTo(1);
+        assertThat(ledgerRows(run.id())).isEqualTo(1);
+        assertThat(tokensUsed(run.id())).isEqualTo(150);
+        assertThat(chat(run, "k-race", run.messages()).status()).as("and replays afterwards").isEqualTo(200);
+        assertThat(UPSTREAM_CALLS.get()).isEqualTo(1);
+    }
+
     // ------------------------------------------------------------------ failure paths: settle or release, never HELD
 
     @Test
