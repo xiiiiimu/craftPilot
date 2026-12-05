@@ -19,10 +19,18 @@ import java.util.function.Function;
  */
 record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researchTokenBudget, long stubLatencyMs,
                     Set<String> caseFilter, String chatBaseUrl, String chatKey, String chatModel,
-                    String embeddingsBaseUrl, String embeddingsKey, Map<String, Integer> repeatsByCase) {
+                    String embeddingsBaseUrl, String embeddingsKey, Map<String, Integer> repeatsByCase,
+                    String path) {
 
     static final String STUB = "stub";
     static final String LIVE = "live";
+    /** {@code eval.path}: the Java AgentLoop (default) or the LangGraph worker in {@code agent-py/}. */
+    static final String JAVA = "java";
+    static final String LG = "lg";
+
+    boolean lg() {
+        return LG.equals(path);
+    }
 
     boolean live() {
         return LIVE.equals(mode);
@@ -66,10 +74,14 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
         Arrays.stream(value(props.apply("eval.cases"), "").split(","))
                 .map(String::trim).filter(s -> !s.isEmpty()).forEach(cases::add);
         Map<String, Integer> repeatsByCase = parseRepeatsFor(value(props.apply("eval.repeatsFor"), ""));
+        String path = value(props.apply("eval.path"), JAVA).trim().toLowerCase();
+        if (!path.equals(JAVA) && !path.equals(LG)) {
+            throw new IllegalStateException("eval.path must be 'java' or 'lg', got '" + path + "'");
+        }
 
         if (!mode.equals(LIVE)) {
             return new EvalSettings(mode, cap, repeats, budget, latency, cases, null, null, "gpt-4o-mini", null, null,
-                    repeatsByCase);
+                    repeatsByCase, path);
         }
         String openaiKey = env.apply("CRAFTPILOT_OPENAI_API_KEY");
         String chatKey = first(env.apply("CRAFTPILOT_CHAT_API_KEY"), openaiKey);
@@ -84,7 +96,7 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
         String chatBase = first(env.apply("CRAFTPILOT_CHAT_BASE_URL"), openaiBase);
         String chatModel = first(env.apply("CRAFTPILOT_CHAT_MODEL"), "gpt-4o-mini");
         return new EvalSettings(mode, cap, repeats, budget, latency, cases, chatBase, chatKey, chatModel,
-                openaiBase, openaiKey, repeatsByCase);
+                openaiBase, openaiKey, repeatsByCase, path);
     }
 
     private static Map<String, Integer> parseRepeatsFor(String raw) {
@@ -114,6 +126,7 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
     Map<String, Object> describe() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("mode", mode);
+        out.put("path", path);
         out.put("maxCostUsd", maxCostUsd);
         out.put("cases", caseFilter.isEmpty() ? "all" : String.join(",", caseFilter));
         if (!repeatsByCase.isEmpty()) {
