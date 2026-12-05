@@ -3,6 +3,7 @@ package com.craftpilot.runtime.workflow;
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
+import com.craftpilot.runtime.context.LayeredContext;
 import com.craftpilot.runtime.context.TokenEstimator;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
@@ -61,12 +62,15 @@ public class AgentLoop {
     private final AgentSpecResolver specs;
     private final FinalAnswerValidator validator;
     private final boolean structuredFinalOutput;
+    /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
+    private String contextMode;
 
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
                      AgentSpecResolver specs,
-                     @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput) {
+                     @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
+                     @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -79,6 +83,7 @@ public class AgentLoop {
         this.metrics = metrics;
         this.specs = specs;
         this.structuredFinalOutput = structuredFinalOutput;
+        this.contextMode = ContextBuilder.contextMode(contextMode);
     }
 
     public void executeResearch(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId,
@@ -116,8 +121,23 @@ public class AgentLoop {
                     """).param("m", merchant).param("run", runId).query(Integer.class).single();
 
             long contextStart = System.nanoTime();
-            ContextBuilder.BuiltContext context = contexts.build(
-                    merchant, surveyId, runId, ticketId, taskId, instructions, objective);
+            ContextBuilder.BuiltContext context;
+            try {
+                context = LayeredContext.MODE.equals(contextMode)
+                        ? contexts.buildLayered(merchant, surveyId, runId, ticketId, taskId, instructions, objective,
+                                toolSchemas, MAX_OUTPUT_TOKENS, null)
+                        : contexts.build(merchant, surveyId, runId, ticketId, taskId, instructions, objective);
+            } catch (LayeredContext.BudgetExceeded ex) {
+                // S4-5: not even the never-cut part of the context fits what is left of the token budget
+                LOG.info("runtime_context_budget_exceeded run={} required={} budget={}", runId, ex.required(),
+                        ex.budget());
+                if (isCancelRequested(merchant, runId)) {
+                    cancel(merchant, surveyId, runId, ticketId);
+                } else {
+                    fail(merchant, surveyId, runId, ticketId, leaseEpoch, "CONTEXT_BUDGET_EXCEEDED");
+                }
+                return;
+            }
             List<Map<String, Object>> messages = context.messages();
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
             UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,

@@ -101,6 +101,32 @@ public class ContextBuilder {
         return new BuiltContext(messages, evidenceRefs(mapper, messages), omitted, LEGACY, null);
     }
 
+    /** {@code craftpilot.runtime.context-mode}: {@code legacy} (default) or {@code layered}; anything else fails. */
+    public static String contextMode(String raw) {
+        String mode = raw == null ? LEGACY : raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!mode.equals(LEGACY) && !mode.equals(LayeredContext.MODE)) {
+            throw new IllegalStateException("craftpilot.runtime.context-mode must be 'legacy' or 'layered', got '"
+                    + raw + "'");
+        }
+        return mode;
+    }
+
+    /**
+     * The layered layout (S4-4) cut to the run's remaining token budget (S4-5): token_budget minus tokens_used, which
+     * already holds every reservation, so a context that fits is one the reservation will accept.
+     *
+     * @throws LayeredContext.BudgetExceeded when even the never-cut part does not fit
+     */
+    public BuiltContext buildLayered(UUID merchant, UUID surveyId, UUID runId, UUID ticketId, UUID taskId,
+                                     String instructions, String objective, List<Map<String, Object>> toolSchemas,
+                                     int outputReserve, String notice) {
+        int remaining = jdbc.sql("""
+                SELECT token_budget - tokens_used FROM agent_run WHERE merchant_id = :m AND id = :run
+                """).param("m", merchant).param("run", runId).query(Integer.class).single();
+        return LayeredContext.assemble(mapper, instructions, taskCard(merchant, surveyId, ticketId, objective),
+                loadHistory(merchant, runId, taskId), remaining, toolSchemas, outputReserve, notice);
+    }
+
     /**
      * Evidence IDs present in the messages: every {@code evidenceId} field (and {@code validIds} entry) in a tool
      * message, in order of appearance.
@@ -310,6 +336,15 @@ public class ContextBuilder {
     }
 
     private String authorizedSummary(UUID merchant, UUID surveyId, UUID ticketId, String objective) {
+        LayeredContext.TaskCard card = taskCard(merchant, surveyId, ticketId, objective);
+        return "Survey " + surveyId + " objective: " + objective
+                + ". Authorized revisions: " + card.revisions()
+                + ". Active evidence count: " + card.activeEvidence()
+                + ". Open feedback issues: " + card.openIssues()
+                + ". Use tools to inspect evidence before concluding. Cite only verified evidence IDs.";
+    }
+
+    LayeredContext.TaskCard taskCard(UUID merchant, UUID surveyId, UUID ticketId, String objective) {
         List<UUID> revisions = jdbc.sql("""
                 SELECT revision_id FROM ticket_revision
                 WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id
@@ -322,10 +357,6 @@ public class ContextBuilder {
                 SELECT COUNT(*) FROM feedback_issue
                 WHERE merchant_id = :m AND survey_id = :survey AND status = 'OPEN'
                 """).param("m", merchant).param("survey", surveyId).query(Long.class).single();
-        return "Survey " + surveyId + " objective: " + objective
-                + ". Authorized revisions: " + revisions
-                + ". Active evidence count: " + evidence
-                + ". Open feedback issues: " + issues
-                + ". Use tools to inspect evidence before concluding. Cite only verified evidence IDs.";
+        return new LayeredContext.TaskCard(surveyId, objective, revisions, evidence, issues);
     }
 }

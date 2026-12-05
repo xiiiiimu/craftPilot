@@ -105,6 +105,9 @@ craftpilot:
     # Per-run token budgets; evaluation runs may raise these without changing the defaults.
     research-token-budget: ${CRAFTPILOT_RUNTIME_RESEARCH_TOKEN_BUDGET:8000}
     supervise-token-budget: ${CRAFTPILOT_RUNTIME_SUPERVISE_TOKEN_BUDGET:16000}
+    # S4 research context: legacy (system, task, last 6 turns verbatim) or layered (task card, fact ledger, summary
+    # card, last 2 turns verbatim, cut to the remaining token budget; CONTEXT_BUDGET_EXCEEDED if the core does not fit)
+    context-mode: ${CRAFTPILOT_RUNTIME_CONTEXT_MODE:legacy}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

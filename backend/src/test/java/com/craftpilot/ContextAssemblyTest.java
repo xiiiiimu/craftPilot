@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.release.AgentSpecResolver;
+import com.craftpilot.runtime.workflow.AgentLoop;
 import com.craftpilot.runtime.worker.RunWorker;
 import com.sun.net.httpserver.HttpServer;
 import io.minio.MakeBucketArgs;
@@ -38,6 +39,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
@@ -157,8 +159,11 @@ class ContextAssemblyTest {
         evidence = fixture.evidence(jdbc, encoder, "颜色好看，就是有点掉毛");
     }
 
+    @Autowired AgentLoop loop;
+
     @BeforeEach
     void reset() {
+        ReflectionTestUtils.setField(loop, "contextMode", "legacy");
         SCRIPT.clear();
         REQUESTS.clear();
         jdbc.sql("""
@@ -204,6 +209,69 @@ class ContextAssemblyTest {
         assertThat(snapshots.get(1).get("omitted_reason")).isEqualTo("");
         assertThat(JSON.readTree((String) snapshots.get(7).get("refs"))).isEmpty();
         assertThat(snapshots.get(7).get("omitted_reason")).isEqualTo("window: turns 1-1 not sent (last 6 kept)");
+    }
+
+    @Test
+    void layeredModeSendsTheTaskCardTheLedgerASummaryCardAndTheLastTwoTurns() {
+        ReflectionTestUtils.setField(loop, "contextMode", "layered");
+        String rev = fixture.revision.toString();
+        SCRIPT.add(toolTurn(call("l1", "survey_get_stats", Map.of("revisionId", rev))));
+        SCRIPT.add(toolTurn(call("l2", "evidence_search", Map.of("revisionId", rev, "query", "掉毛"))));
+        SCRIPT.add(toolTurn(call("l3", "evidence_verify", Map.of("evidenceId", evidence.toString()))));
+        SCRIPT.add(toolTurn(call("l4", "survey_get_stats", Map.of("revisionId", rev))));
+        UUID run = fixture.createRun("launch-research-r3");
+        assertThat(worker.claimAndRun(1)).isEqualTo(1);
+
+        JsonNode last = REQUESTS.get(4).path("messages");
+        assertThat(last.get(0).path("role").asText()).isEqualTo("system");
+        assertThat(last.get(1).path("content").asText()).startsWith("Task card").contains("Survey: " + fixture.surveyId);
+        assertThat(last.get(2).path("content").asText()).startsWith("Fact ledger")
+                .contains("verified valid by evidence_verify: " + evidence, "\"掉毛\": ");
+        assertThat(last.get(3).path("content").asText()).startsWith("Earlier turns").contains("Turn 1:", "Turn 2:",
+                evidence.toString());
+        List<String> toolIds = new java.util.ArrayList<>();
+        last.forEach(m -> {
+            if ("tool".equals(m.path("role").asText())) {
+                toolIds.add(m.path("tool_call_id").asText());
+            }
+        });
+        assertThat(toolIds).containsExactly("l3", "l4");
+
+        Map<String, Object> snapshot = jdbc.sql("""
+                SELECT c.context_mode, c.layers_json::text AS layers, c.omitted_reason, c.evidence_refs_json::text AS refs
+                FROM agent_turn t JOIN context_snapshot c ON c.merchant_id = t.merchant_id AND c.id = t.context_id
+                WHERE t.merchant_id = :m AND t.run_id = :run AND t.turn_no = 5
+                """).param("m", fixture.merchant).param("run", run).query().singleRow();
+        assertThat(snapshot.get("context_mode")).isEqualTo("layered");
+        JsonNode layers = JSON.readTree((String) snapshot.get("layers"));
+        assertThat(layers.path("verbatimTurns").toString()).isEqualTo("[3,4]");
+        assertThat(layers.path("budget").asInt()).isPositive();
+        assertThat(snapshot.get("omitted_reason")).isEqualTo("summarized turns 1,2");
+        assertThat((String) snapshot.get("refs")).contains(evidence.toString());
+    }
+
+    @Test
+    void aLayeredContextThatCannotFitTheRemainingBudgetFailsTheRunBeforeAnyModelCall() {
+        ReflectionTestUtils.setField(loop, "contextMode", "layered");
+        UUID run = fixture.createRun("launch-research-r3");
+        jdbc.sql("UPDATE agent_run SET token_budget = 900 WHERE merchant_id = :m AND id = :run")
+                .param("m", fixture.merchant).param("run", run).update();
+
+        assertThat(worker.claimAndRun(1)).isEqualTo(1);
+
+        Map<String, Object> state = jdbc.sql("""
+                SELECT r.status, r.terminal_reason, r.tokens_used, t.status AS ticket_status,
+                       (SELECT COUNT(*) FROM budget_reservation b WHERE b.merchant_id = r.merchant_id AND b.run_id = r.id)
+                           AS reservations
+                FROM agent_run r JOIN ticket t ON t.merchant_id = r.merchant_id AND t.id = r.ticket_id
+                WHERE r.merchant_id = :m AND r.id = :run
+                """).param("m", fixture.merchant).param("run", run).query().singleRow();
+        assertThat(state.get("status")).isEqualTo("FAILED");
+        assertThat(state.get("terminal_reason")).isEqualTo("CONTEXT_BUDGET_EXCEEDED");
+        assertThat(state.get("ticket_status")).isEqualTo("FAILED");
+        assertThat(state.get("tokens_used")).isEqualTo(0);
+        assertThat(state.get("reservations")).isEqualTo(0L);
+        assertThat(REQUESTS).isEmpty();
     }
 
     // ---------------------------------------------------------------- helpers

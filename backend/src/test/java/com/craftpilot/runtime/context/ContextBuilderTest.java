@@ -132,4 +132,12 @@ class ContextBuilderTest {
                 List.of(result(0, "a", "{}"), result(0, "a", "{}")), null));
         assertThat(messages.stream().filter(m -> "tool".equals(m.get("role")))).hasSize(1);
     }
+
+    @Test
+    void theContextModeIsLegacyOrLayeredAndAnythingElseIsRefused() {
+        assertThat(ContextBuilder.contextMode(" Layered ")).isEqualTo("layered");
+        assertThat(ContextBuilder.contextMode("legacy")).isEqualTo("legacy");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> ContextBuilder.contextMode("compact"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("craftpilot.runtime.context-mode");
+    }
 }
