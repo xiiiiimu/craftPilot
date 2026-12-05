@@ -4,7 +4,7 @@ CraftPilot：面向原创手作商家的调研平台。商家在群聊里发起�
 
 ## 当前任务
 
-按 `docs/evaluation/plan.md` 推进评测与优化，按编号（P0-1…P0-5、P1-1…P1-6）一次只做一项。
+按 `docs/roadmap-v2.md` 推进第二阶段，按编号（S0-2…S7）一次只做一项；评测方法和第 1–3 轮的记录见 `docs/evaluation/plan.md`。
 
 ## 技术栈
 

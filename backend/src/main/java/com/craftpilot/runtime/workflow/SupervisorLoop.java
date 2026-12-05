@@ -341,7 +341,8 @@ public class SupervisorLoop {
             Map<String, Object> parsed = parseWorkerFinal(infer.content());
             List<UUID> claimed = extractEvidenceIds(parsed, infer.content());
             if (!claimed.isEmpty()) {
-                var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(claimed));
+                var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
+                        new EvidenceVerifyRequest(claimed));
                 if ("EVIDENCE_WORKER".equals(role)
                         && (verified.validIds().isEmpty() || !verified.invalidIds().isEmpty())) {
                     return Map.of("ok", false, "error", "EVIDENCE_VALIDATION_FAILED", "role", role);
@@ -413,7 +414,10 @@ public class SupervisorLoop {
         List<UUID> claimed = extractEvidenceIds(Map.of(), joinBody);
         List<UUID> evidenceIds = List.of();
         if (!claimed.isEmpty()) {
-            var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(claimed));
+            UUID ticketId = jdbc.sql("SELECT ticket_id FROM agent_run WHERE merchant_id = :m AND id = :id")
+                    .param("m", merchant).param("id", runId).query(UUID.class).single();
+            var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
+                    new EvidenceVerifyRequest(claimed));
             evidenceIds = verified.validIds();
         }
         Map<String, Object> report = new LinkedHashMap<>();

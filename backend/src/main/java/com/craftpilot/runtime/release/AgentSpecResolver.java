@@ -44,4 +44,16 @@ public class AgentSpecResolver {
                 .optional().orElseThrow(() -> new IllegalStateException(
                         "agent spec " + specId + " has no version " + version.get()));
     }
+
+    /**
+     * Whether this prompt version outputs {@code pollReadings} and {@code concerns}, which the final consistency
+     * check reads. A version without an {@code agent_spec_revision} row counts as not supporting them.
+     */
+    public boolean supportsFinalFields(ResolvedSpec spec) {
+        return jdbc.sql("""
+                SELECT supports_final_fields FROM agent_spec_revision
+                WHERE agent_spec_id = :id AND version = :version
+                """).param("id", spec.id()).param("version", spec.version())
+                .query(Boolean.class).optional().orElse(false);
+    }
 }

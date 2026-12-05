@@ -274,7 +274,8 @@ public class AgentLoop {
             }
             List<UUID> claimed = extractEvidenceIds(finalOutput, infer.content());
             boolean malformedIds = Boolean.TRUE.equals(finalOutput.remove("malformedEvidenceIds"));
-            var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(claimed));
+            var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
+                    new EvidenceVerifyRequest(claimed));
             if (malformedIds || !verified.invalidIds().isEmpty() || claimed.isEmpty()) {
                 fail(merchant, surveyId, runId, ticketId, "EVIDENCE_VALIDATION_FAILED");
                 return;
