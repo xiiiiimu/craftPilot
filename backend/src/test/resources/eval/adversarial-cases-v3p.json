@@ -1,0 +1,7 @@
+{
+  "dataset": "adversarial-cases",
+  "version": "v3p",
+  "simulated": true,
+  "note": "empty on purpose: v3p holds research-case perturbations only",
+  "cases": []
+}
