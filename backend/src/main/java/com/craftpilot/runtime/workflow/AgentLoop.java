@@ -64,13 +64,20 @@ public class AgentLoop {
     private final boolean structuredFinalOutput;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
+    /**
+     * S4-6 ({@code craftpilot.runtime.turn-awareness}, off by default): every turn ends with a notice of the turns
+     * left, and the last allowed turn is sent with {@code tool_choice: none} so the model has to answer (a
+     * CONTROLLED_FINAL_TURN event marks it, so its answers can be counted separately).
+     */
+    private boolean turnAwareness;
 
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
                      AgentSpecResolver specs,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
-                     @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode) {
+                     @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
+                     @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -84,6 +91,17 @@ public class AgentLoop {
         this.specs = specs;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
+        this.turnAwareness = turnAwareness;
+    }
+
+    /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
+    static String turnNotice(int turn, int maxTurns) {
+        if (turn >= maxTurns) {
+            return "Turn budget: this is turn " + turn + " of " + maxTurns + ", the last one. Tools are disabled for "
+                    + "this turn: give your final answer now, in the required format, from what you have found so far.";
+        }
+        return "Turn budget: this is turn " + turn + " of " + maxTurns + "; " + (maxTurns - turn)
+                + " more turn(s) after this one.";
     }
 
     public void executeResearch(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId,
@@ -120,12 +138,24 @@ public class AgentLoop {
                     WHERE merchant_id = :m AND run_id = :run
                     """).param("m", merchant).param("run", runId).query(Integer.class).single();
 
+            // S4-6: the turn this call will use, counted like the MAX_TURNS check (turns_used + 1)
+            String notice = null;
+            boolean controlledFinal = false;
+            if (turnAwareness) {
+                var turns = jdbc.sql("SELECT max_turns, turns_used FROM agent_run WHERE merchant_id = :m AND id = :run")
+                        .param("m", merchant).param("run", runId)
+                        .query((rs, i) -> new int[] {rs.getInt("max_turns"), rs.getInt("turns_used")}).single();
+                int current = turns[1] + 1;
+                notice = turnNotice(current, turns[0]);
+                controlledFinal = current >= turns[0];
+            }
+
             long contextStart = System.nanoTime();
             ContextBuilder.BuiltContext context;
             try {
                 context = LayeredContext.MODE.equals(contextMode)
                         ? contexts.buildLayered(merchant, surveyId, runId, ticketId, taskId, instructions, objective,
-                                toolSchemas, MAX_OUTPUT_TOKENS, null)
+                                toolSchemas, MAX_OUTPUT_TOKENS, notice)
                         : contexts.build(merchant, surveyId, runId, ticketId, taskId, instructions, objective);
             } catch (LayeredContext.BudgetExceeded ex) {
                 // S4-5: not even the never-cut part of the context fits what is left of the token budget
@@ -139,6 +169,10 @@ public class AgentLoop {
                 return;
             }
             List<Map<String, Object>> messages = context.messages();
+            if (notice != null && !LayeredContext.MODE.equals(contextMode)) {
+                messages = new ArrayList<>(messages);
+                messages.add(Map.of("role", "user", "content", notice));
+            }
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
             UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
                     inputEstimate, context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS));
@@ -185,10 +219,14 @@ public class AgentLoop {
                     return; // the finally block releases the reservation
                 }
 
+                if (controlledFinal) {
+                    checkpoints.appendEvent(merchant, surveyId, runId, "CONTROLLED_FINAL_TURN",
+                            Map.of("turnId", turnId, "turnNo", turnNo));
+                }
                 long modelStart = System.nanoTime();
                 try {
                     infer = chat.infer(merchant, messages, toolSchemas, MAX_OUTPUT_TOKENS,
-                            structuredFinalOutput ? FINAL_FORMAT : null);
+                            structuredFinalOutput ? FINAL_FORMAT : null, controlledFinal ? "none" : "auto");
                     modelNanos = System.nanoTime() - modelStart;
                     metrics.modelCall("research", true, modelNanos);
                 } catch (RuntimeException ex) {

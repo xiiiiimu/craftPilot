@@ -108,6 +108,9 @@ craftpilot:
     # S4 research context: legacy (system, task, last 6 turns verbatim) or layered (task card, fact ledger, summary
     # card, last 2 turns verbatim, cut to the remaining token budget; CONTEXT_BUDGET_EXCEEDED if the core does not fit)
     context-mode: ${CRAFTPILOT_RUNTIME_CONTEXT_MODE:legacy}
+    # S4-6: tell the research model how many turns are left; the last allowed turn has tool_choice none
+    # (CONTROLLED_FINAL_TURN event). Changes behaviour, so off by default.
+    turn-awareness: ${CRAFTPILOT_RUNTIME_TURN_AWARENESS:false}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

@@ -93,8 +93,10 @@ class ContextAssemblyTest {
             respond(exchange, "{\"data\":[{\"embedding\":" + vectorJson() + "}],\"usage\":{\"total_tokens\":8}}");
         });
         stub.createContext("/v1/chat/completions", exchange -> {
-            REQUESTS.add(JSON.readTree(exchange.getRequestBody().readAllBytes()));
-            Map<String, Object> message = SCRIPT.poll();
+            JsonNode request = JSON.readTree(exchange.getRequestBody().readAllBytes());
+            REQUESTS.add(request);
+            // like the provider: with tool_choice none the model cannot call a tool
+            Map<String, Object> message = "none".equals(request.path("tool_choice").asText()) ? null : SCRIPT.poll();
             if (message == null) {
                 message = text("{\"recommendation\":\"HOLD\",\"summary\":\"done\",\"evidenceIds\":[]}");
             }
@@ -164,6 +166,7 @@ class ContextAssemblyTest {
     @BeforeEach
     void reset() {
         ReflectionTestUtils.setField(loop, "contextMode", "legacy");
+        ReflectionTestUtils.setField(loop, "turnAwareness", false);
         SCRIPT.clear();
         REQUESTS.clear();
         jdbc.sql("""
@@ -274,7 +277,60 @@ class ContextAssemblyTest {
         assertThat(REQUESTS).isEmpty();
     }
 
+    @Test
+    void withoutTurnAwarenessThereIsNoTurnNoticeAndToolsStayAvailable() {
+        UUID run = runWithToolTurns(2);
+        assertThat(REQUESTS).allSatisfy(r -> {
+            assertThat(r.path("tool_choice").asText()).isEqualTo("auto");
+            assertThat(r.path("messages").toString()).doesNotContain("Turn budget");
+        });
+        assertThat(events(run, "CONTROLLED_FINAL_TURN")).isZero();
+    }
+
+    @Test
+    void turnAwarenessTellsTheRemainingTurnsAndTheLastTurnHasNoToolsInBothModes() {
+        ReflectionTestUtils.setField(loop, "turnAwareness", true);
+        for (String mode : List.of("legacy", "layered")) {
+            ReflectionTestUtils.setField(loop, "contextMode", mode);
+            REQUESTS.clear();
+            SCRIPT.clear();
+            for (int i = 1; i <= 5; i++) {
+                SCRIPT.add(toolTurn(call(mode + i, "survey_get_stats", Map.of("revisionId", fixture.revision.toString()))));
+            }
+            UUID run = fixture.createRun("launch-research-r3");
+            jdbc.sql("UPDATE agent_run SET max_turns = 3 WHERE merchant_id = :m AND id = :run")
+                    .param("m", fixture.merchant).param("run", run).update();
+
+            assertThat(worker.claimAndRun(1)).isEqualTo(1);
+
+            assertThat(REQUESTS).as(mode).hasSize(3);
+            assertThat(lastMessage(REQUESTS.get(0))).as(mode)
+                    .isEqualTo("Turn budget: this is turn 1 of 3; 2 more turn(s) after this one.");
+            assertThat(lastMessage(REQUESTS.get(1))).as(mode)
+                    .isEqualTo("Turn budget: this is turn 2 of 3; 1 more turn(s) after this one.");
+            assertThat(lastMessage(REQUESTS.get(2))).as(mode).startsWith("Turn budget: this is turn 3 of 3, the last one.");
+            assertThat(REQUESTS.subList(0, 2)).allSatisfy(r -> assertThat(r.path("tool_choice").asText()).isEqualTo("auto"));
+            assertThat(REQUESTS.get(2).path("tool_choice").asText()).as(mode).isEqualTo("none");
+            assertThat(REQUESTS.get(2).path("tools")).as(mode).isNotEmpty();
+            assertThat(events(run, "CONTROLLED_FINAL_TURN")).as(mode).isEqualTo(1);
+            assertThat(jdbc.sql("SELECT terminal_reason IS DISTINCT FROM 'MAX_TURNS_EXCEEDED' FROM agent_run "
+                    + "WHERE merchant_id = :m AND id = :run").param("m", fixture.merchant).param("run", run)
+                    .query(Boolean.class).single()).as(mode).isTrue();
+        }
+    }
+
     // ---------------------------------------------------------------- helpers
+
+    static String lastMessage(JsonNode request) {
+        JsonNode messages = request.path("messages");
+        return messages.get(messages.size() - 1).path("content").asText();
+    }
+
+    long events(UUID run, String type) {
+        return jdbc.sql("""
+                SELECT COUNT(*) FROM runtime_event WHERE merchant_id = :m AND run_id = :run AND event_type = :type
+                """).param("m", fixture.merchant).param("run", run).param("type", type).query(Long.class).single();
+    }
 
     /** A research run whose model asks for {@code n} tool turns (one survey_get_stats call each), then answers. */
     UUID runWithToolTurns(int n) {
