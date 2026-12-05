@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCAL_DIRS = {
     "target", "build", "out", "pgdata", "redis-data", "minio-data",
     "appendonlydir", ".minio.sys", ".idea", ".vscode", ".settings",
-    ".cache", "__pycache__", ".pytest_cache", ".ci-output", ".testcontainers",
+    ".cache", "__pycache__", ".pytest_cache", ".venv", ".ci-output", ".testcontainers",
     "test-results", "surefire-reports", "failsafe-reports",
 }
 LOCAL_FILES = {

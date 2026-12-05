@@ -26,6 +26,8 @@ bin/
 .cache/
 __pycache__/
 .pytest_cache/
+.venv/
+venv/
 .testcontainers.properties
 .testcontainers/
 test-results/
