@@ -52,6 +52,27 @@ jobs:
           cache: maven
           cache-dependency-path: backend/**/pom.xml
 
+      # The Maven wrapper downloads the Maven distribution into ~/.m2/wrapper, which setup-java's cache
+      # (~/.m2/repository) does not cover; a failed download used to fail the build in its first seconds.
+      - name: Cache the Maven distribution used by the wrapper
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('backend/.mvn/wrapper/maven-wrapper.properties') }}
+
+      - name: Download the Maven distribution (retried on a cache miss)
+        working-directory: backend
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if bash ./mvnw -B -ntp --version; then
+              exit 0
+            fi
+            echo "Maven wrapper download failed (attempt $attempt), retrying"
+            sleep $((attempt * 10))
+          done
+          exit 1
+
       - name: Verify R5 PowerShell demo guards
         shell: pwsh
         run: ./scripts/test-r5-demo-guards.ps1
