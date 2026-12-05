@@ -2,6 +2,7 @@ package com.craftpilot.runtime.ticket;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.external.InternalProperties;
 import com.craftpilot.runtime.skill.SkillRegistry;
 import java.util.List;
 import java.util.Map;
@@ -16,15 +17,17 @@ public class AssignmentService {
     private final JdbcClient jdbc;
     private final OutboxWriter outbox;
     private final SkillRegistry skills;
+    private final InternalProperties internal;
     private final int researchTokenBudget;
     private final int superviseTokenBudget;
 
-    public AssignmentService(JdbcClient jdbc, OutboxWriter outbox, SkillRegistry skills,
+    public AssignmentService(JdbcClient jdbc, OutboxWriter outbox, SkillRegistry skills, InternalProperties internal,
                              @Value("${craftpilot.runtime.research-token-budget:8000}") int researchTokenBudget,
                              @Value("${craftpilot.runtime.supervise-token-budget:16000}") int superviseTokenBudget) {
         this.jdbc = jdbc;
         this.outbox = outbox;
         this.skills = skills;
+        this.internal = internal;
         this.researchTokenBudget = researchTokenBudget;
         this.superviseTokenBudget = superviseTokenBudget;
     }
@@ -44,7 +47,11 @@ public class AssignmentService {
             return active.get();
         }
         String workflow = workflowId == null || workflowId.isBlank() ? "launch-research-r3" : workflowId;
-        if (!List.of("launch-research-r3", "launch-supervise-r4").contains(workflow)) {
+        if (InternalProperties.LG_WORKFLOW.equals(workflow) && !internal.enabled()) {
+            throw ApiFailure.badRequest("WORKFLOW_DISABLED", "Workflow launch-research-lg is not enabled");
+        }
+        if (!List.of("launch-research-r3", "launch-supervise-r4", InternalProperties.LG_WORKFLOW)
+                .contains(workflow)) {
             throw ApiFailure.invalid("Unsupported workflow");
         }
         boolean supervise = "launch-supervise-r4".equals(workflow);
