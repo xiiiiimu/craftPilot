@@ -73,6 +73,12 @@ public class ChatModelGateway {
      */
     public InferResult infer(UUID merchant, List<Map<String, Object>> messages, List<Map<String, Object>> tools,
                              int maxTokens, Map<String, Object> responseFormat) {
+        return infer(merchant, messages, tools, maxTokens, responseFormat, "auto");
+    }
+
+    /** @param toolChoice OpenAI {@code tool_choice}: {@code auto}, or {@code none} for a turn without tools (S4-6) */
+    public InferResult infer(UUID merchant, List<Map<String, Object>> messages, List<Map<String, Object>> tools,
+                             int maxTokens, Map<String, Object> responseFormat, String toolChoice) {
         String requestHash = sha(model + "|" + safeJson(messages) + "|" + safeJson(tools));
         UUID callId = UUID.randomUUID();
         jdbc.sql("""
@@ -86,7 +92,7 @@ public class ChatModelGateway {
         body.put("model", model);
         body.put("messages", messages);
         body.put("tools", tools);
-        body.put("tool_choice", "auto");
+        body.put("tool_choice", toolChoice);
         body.put("temperature", 0.1);
         body.put("max_tokens", maxTokens);
         if (responseFormat != null) {

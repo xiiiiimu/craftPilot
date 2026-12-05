@@ -276,8 +276,12 @@ public class ExternalModelGateway {
 
         long contextStart = System.nanoTime();
         int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
-        UUID contextId = contexts.persist(m, claims.surveyId(), claims.runId(), claims.taskId(), instructions,
-                messages, toolSchemas, List.of(), inputEstimate, null);
+        AgentSpecResolver.ResolvedSpec spec = specs.research();
+        UUID contextId = contexts.persist(m, claims.surveyId(), claims.runId(), claims.taskId(), messages,
+                toolSchemas, inputEstimate, new ContextBuilder.SnapshotMeta(
+                        ContextBuilder.instructionVersion(spec.id(), spec.version()), chat.modelName(),
+                        AgentLoop.MAX_OUTPUT_TOKENS, "external", ContextBuilder.evidenceRefs(mapper, messages), "",
+                        null));
         long contextNanos = System.nanoTime() - contextStart;
         metrics.contextBuild(LOOP, contextNanos);
 
