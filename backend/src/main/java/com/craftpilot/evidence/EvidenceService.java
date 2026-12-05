@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -140,6 +141,36 @@ public class EvidenceService {
             } else {
                 invalid.add(evidenceId);
             }
+        }
+        return new EvidenceVerifyResult(List.copyOf(valid), List.copyOf(invalid));
+    }
+
+    /**
+     * Research-run scope: like {@link #verify}, and the evidence must also be about one of the revisions the ticket
+     * studies ({@code ticket_revision}). A survey can cover V1 and V2 while the ticket studies only V2; V1 feedback
+     * then must not support the ticket's conclusion. Ids keep their request order (duplicates included).
+     */
+    public EvidenceVerifyResult verifyForTicket(UUID actor, UUID merchant, UUID surveyId, UUID ticketId,
+                                                EvidenceVerifyRequest request) {
+        UUID groupId = jdbc.sql("SELECT group_id FROM survey_session WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", surveyId).query(UUID.class)
+                .optional().orElseThrow(ApiFailure::notFound);
+        tenant.requireGroupMember(actor, merchant, groupId);
+        if (request.evidenceIds().isEmpty()) {
+            return new EvidenceVerifyResult(List.of(), List.of());
+        }
+        Set<UUID> inScope = Set.copyOf(jdbc.sql("""
+                SELECT e.id FROM evidence_ref e
+                JOIN ticket_revision tr ON tr.merchant_id = e.merchant_id AND tr.survey_id = e.survey_id
+                    AND tr.revision_id = e.revision_id
+                WHERE e.merchant_id = :m AND e.survey_id = :survey AND e.visibility = 'ACTIVE'
+                  AND tr.ticket_id = :ticket AND e.id IN (:ids)
+                """).param("m", merchant).param("survey", surveyId).param("ticket", ticketId)
+                .param("ids", List.copyOf(Set.copyOf(request.evidenceIds()))).query(UUID.class).list());
+        List<UUID> valid = new ArrayList<>();
+        List<UUID> invalid = new ArrayList<>();
+        for (UUID evidenceId : request.evidenceIds()) {
+            (inScope.contains(evidenceId) ? valid : invalid).add(evidenceId);
         }
         return new EvidenceVerifyResult(List.copyOf(valid), List.copyOf(invalid));
     }
