@@ -303,7 +303,8 @@ public class ExternalModelGateway {
 
     /**
      * Writes the model's reply onto the REQUESTED turn. With {@code commit}, in one statement and only while this
-     * token's worker still holds the lease (RESPONSE_COMMITTED); otherwise unconditionally as ABANDONED.
+     * token's worker still holds the lease (RESPONSE_COMMITTED); otherwise unconditionally as ABANDONED (also onto
+     * a turn OrphanRecovery already abandoned when another worker recovered the run, so the reply is kept).
      */
     private boolean finish(RunTokenClaims claims, UUID turnId, InferResult infer, String toolBatch, int modelMs,
                            boolean commit) {
@@ -318,8 +319,10 @@ public class ExternalModelGateway {
                        response_content = :content, finish_reason = :finish, tool_batch_json = CAST(:tools AS jsonb),
                        input_tokens = :tin, output_tokens = :tout, model_latency_ms = :modelMs,
                        completed_at = clock_timestamp()
-                WHERE merchant_id = :m AND id = :id AND status = 'REQUESTED'
+                WHERE merchant_id = :m AND id = :id
+                  AND (status = 'REQUESTED' OR (:abandon AND status = 'ABANDONED' AND model_call_id IS NULL))
                 """ + fence)
+                .param("abandon", !commit)
                 .param("status", commit ? "RESPONSE_COMMITTED" : "ABANDONED")
                 .param("m", claims.merchantId()).param("id", turnId).param("run", claims.runId())
                 .param("epoch", claims.leaseEpoch()).param("owner", claims.workerId())

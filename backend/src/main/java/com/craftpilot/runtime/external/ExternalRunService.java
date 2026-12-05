@@ -2,6 +2,7 @@ package com.craftpilot.runtime.external;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
+import com.craftpilot.runtime.ledger.OrphanRecovery;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -36,16 +37,18 @@ public class ExternalRunService {
     private final RunTokenService tokens;
     private final AgentSpecResolver specs;
     private final CheckpointService checkpoints;
+    private final OrphanRecovery orphans;
     private final Duration leaseTtl;
 
     public ExternalRunService(JdbcClient jdbc, TransactionTemplate tx, RunTokenService tokens,
-                              AgentSpecResolver specs, CheckpointService checkpoints,
+                              AgentSpecResolver specs, CheckpointService checkpoints, OrphanRecovery orphans,
                               @Value("${craftpilot.runtime.lease-seconds:30}") long leaseSeconds) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.tokens = tokens;
         this.specs = specs;
         this.checkpoints = checkpoints;
+        this.orphans = orphans;
         this.leaseTtl = Duration.ofSeconds(leaseSeconds);
     }
 
@@ -60,6 +63,10 @@ public class ExternalRunService {
                 Claimed claimed = claimOne(workerId);
                 if (claimed == null) {
                     return Map.<String, Object>of();
+                }
+                if ("RECOVERING".equals(claimed.status())) {
+                    // the previous worker died or lost its lease: clean up the model call it may have left in flight
+                    orphans.recover(claimed.merchantId(), claimed.surveyId(), claimed.runId(), claimed.leaseEpoch());
                 }
                 if (claimed.pastDeadline()) {
                     failPastDeadline(claimed);

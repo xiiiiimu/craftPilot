@@ -73,25 +73,29 @@ public class BudgetService {
     public void settleModel(UUID merchant, UUID reservationId, UUID runId, UUID modelCallId,
                             Integer tokensIn, Integer tokensOut, BigDecimal actualCost, String accuracy,
                             String providerRequestId) {
+        // HELD: the normal case. UNKNOWN: the run was recovered while this call was in flight (OrphanRecovery gave
+        // the reservation back to the run), so the call settles late and is charged in full.
         var held = jdbc.sql("""
-                SELECT tokens_reserved, cost_reserved_usd, survey_id
+                SELECT tokens_reserved, cost_reserved_usd, survey_id, status
                 FROM budget_reservation
-                WHERE merchant_id = :m AND id = :id AND status = 'HELD' FOR UPDATE
+                WHERE merchant_id = :m AND id = :id AND status IN ('HELD', 'UNKNOWN') FOR UPDATE
                 """).param("m", merchant).param("id", reservationId)
                 .query((rs, i) -> new Object[]{
                         rs.getInt("tokens_reserved"),
                         rs.getBigDecimal("cost_reserved_usd"),
-                        rs.getObject("survey_id", UUID.class)
+                        rs.getObject("survey_id", UUID.class),
+                        rs.getString("status")
                 }).optional().orElse(null);
         if (held == null) {
             return;
         }
-        int reservedTokens = (Integer) held[0];
-        BigDecimal reservedCost = (BigDecimal) held[1];
+        boolean late = "UNKNOWN".equals(held[3]);
+        int reservedTokens = late ? 0 : (Integer) held[0];
+        BigDecimal reservedCost = late ? BigDecimal.ZERO : (BigDecimal) held[1];
         UUID surveyId = (UUID) held[2];
         int actualTokens = (tokensIn == null ? 0 : tokensIn) + (tokensOut == null ? 0 : tokensOut);
         int deltaTokens = actualTokens - reservedTokens;
-        BigDecimal actual = actualCost == null ? reservedCost : actualCost;
+        BigDecimal actual = actualCost == null ? (BigDecimal) held[1] : actualCost;
         BigDecimal deltaCost = actual.subtract(reservedCost);
         jdbc.sql("SELECT id FROM agent_run WHERE merchant_id = :m AND id = :id FOR UPDATE")
                 .param("m", merchant).param("id", runId).query(UUID.class).optional()
