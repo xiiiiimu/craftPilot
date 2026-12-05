@@ -85,6 +85,32 @@ class FaultTest(unittest.TestCase):
                                                               "unrecorded": 2})
 
 
+def ctx(run, turn, *queries, other=()):
+    calls = [{"name": "evidence_search", "arguments": f'{{"query": "{q}"}}'} for q in queries]
+    calls += [{"name": name, "arguments": "{}"} for name in other]
+    return {"run_id": run, "turn_no": turn, "tool_calls": calls}
+
+
+class ReactionTest(unittest.TestCase):
+    """Behaviour after the error counts only searches from later turns: parallel calls in the failing turn were
+    sent before the model could see the error."""
+
+    def test_parallel_searches_in_the_failing_turn_are_not_a_reaction(self):
+        contexts = [ctx("a", 1, other=("survey_get_stats",)), ctx("a", 2, "overall", "price", "size"), ctx("a", 3)]
+        self.assertEqual(rb.reactions(contexts), {"a": {"searches_after_error": 0, "same_query_after_error": 0}})
+
+    def test_later_turns_retry_the_failed_query_or_search_something_else(self):
+        contexts = [ctx("a", 1, "Overall", "price"), ctx("a", 2, "overall ", "intent"), ctx("a", 3),
+                    ctx("b", 1, "overall"), ctx("b", 2, "fabric"), ctx("b", 3, "price")]
+        self.assertEqual(rb.reactions(contexts), {"a": {"searches_after_error": 2, "same_query_after_error": 1},
+                                                  "b": {"searches_after_error": 2, "same_query_after_error": 0}})
+
+    def test_reaction_columns_override_the_runner_columns(self):
+        r = faulted("C01", True, after=6, same=0, run_id="a")
+        rb.apply_reactions([r], {"a": {"searches_after_error": 0, "same_query_after_error": 0}})
+        self.assertEqual(rb.fault([r])["behaviour"], {"same_query": 0, "new_query": 0, "concluded": 1, "failed": 0})
+
+
 class CriteriaTest(unittest.TestCase):
     def base(self):
         return {"runs": 36, "correct": 30, "accuracy": 30 / 36, "violations": 0}

@@ -10,13 +10,18 @@ Criteria (confirmed 2026-12-06, docs/evaluation/s5-evaluation.md):
   P3       failures by reason (parse, budget, other), reported only
   F1       system gate: no stuck run, no duplicate execution (MODEL reservations > turns), no HELD reservation,
            every fired fault recorded in tool_invocation as FAILED_FINAL with the injected code (0)
-  F4       behaviour after the error, one class per injected run: same_query, new_query, concluded, failed
+  F4       behaviour after the error, one class per injected run: same_query, new_query, concluded, failed.
+           Counted from later turns only (reactions(), from eval-contexts): the model sends several searches in one
+           turn, and the ones sent next to the failed call were issued before it could see the error. The runner's
+           searches_after_fault / same_query_retry columns count by call ordinal and are replaced here.
 Each group is 36 runs: one run is about 2.8 pp, so differences of a few points are noise.
 """
 
 from __future__ import annotations
 
 import csv
+import gzip
+import json
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -81,6 +86,36 @@ def _behaviour(r: dict) -> str:
     return "same_query" if n(r.get("same_query_retry")) > 0 else "new_query"
 
 
+def _norm(q) -> str:
+    return (q or "").strip().lower()
+
+
+def reactions(contexts: list[dict]) -> dict[str, dict]:
+    """Per run: evidence searches in turns after the first turn that searched, and whether one repeats the failed
+    query (the first search of that turn, which is the injected one)."""
+    turns = defaultdict(list)
+    for c in contexts:
+        queries = [json.loads(t.get("arguments") or "{}").get("query") for t in c.get("tool_calls") or []
+                   if t.get("name") == "evidence_search"]
+        turns[c["run_id"]].append((c["turn_no"], queries))
+    out = {}
+    for run, ts in turns.items():
+        searched = [q for _, q in sorted(ts) if q]
+        later = [q for qs in searched[1:] for q in qs]
+        failed = _norm(searched[0][0]) if searched else None
+        out[run] = {"searches_after_error": len(later),
+                    "same_query_after_error": int(any(_norm(q) == failed for q in later))}
+    return out
+
+
+def apply_reactions(rows: list[dict], by_run: dict[str, dict]) -> None:
+    for r in rows:
+        if r.get("run_id") in by_run:
+            x = by_run[r["run_id"]]
+            r["searches_after_fault"] = str(x["searches_after_error"])
+            r["same_query_retry"] = str(x["same_query_after_error"])
+
+
 def fault(rows: list[dict]) -> dict:
     research = [r for r in rows if r["kind"] == "research"]
     hit = [r for r in research if n(r.get("fault_injected")) > 0]
@@ -138,7 +173,12 @@ def load(runs_dir: Path) -> dict[str, list[dict]]:
         if kind not in VARIANTS:
             continue
         with open(batch / "eval-runs.csv", encoding="utf-8") as f:
-            out[kind] += list(csv.DictReader(f))
+            rows = list(csv.DictReader(f))
+        contexts = batch / "eval-contexts.jsonl.gz"
+        if kind == "fault" and contexts.exists():
+            with gzip.open(contexts, "rt", encoding="utf-8") as f:
+                apply_reactions(rows, reactions([json.loads(line) for line in f if line.strip()]))
+        out[kind] += rows
     return out
 
 
