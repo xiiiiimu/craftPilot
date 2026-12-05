@@ -39,12 +39,15 @@ final class ExternalWorkerFixture {
     final UUID merchant;
     final UUID revision;
     final UUID surveyId;
+    final UUID group;
+    private boolean authorReady;
 
-    private ExternalWorkerFixture(TestRestTemplate rest, UUID merchant, UUID revision, UUID surveyId) {
+    private ExternalWorkerFixture(TestRestTemplate rest, UUID merchant, UUID revision, UUID surveyId, UUID group) {
         this.rest = rest;
         this.merchant = merchant;
         this.revision = revision;
         this.surveyId = surveyId;
+        this.group = group;
     }
 
     static ExternalWorkerFixture create(JdbcClient jdbc, PasswordEncoder encoder, TestRestTemplate rest) {
@@ -71,7 +74,47 @@ final class ExternalWorkerFixture {
                 "notes", "v1")));
         UUID survey = id(post(rest, "/merchants/" + merchant + "/groups/" + group + "/surveys",
                 Map.of("revisionIds", List.of(revision))));
-        return new ExternalWorkerFixture(rest, merchant, revision, survey);
+        return new ExternalWorkerFixture(rest, merchant, revision, survey, group);
+    }
+
+    static final String AUTHOR = "ew-author";
+
+    /**
+     * Posts a group message about the fixture revision as a group admin and returns the opinion evidence it
+     * produced (needs an embeddings stub at craftpilot.openai.base-url).
+     */
+    UUID evidence(JdbcClient jdbc, PasswordEncoder encoder, String text) {
+        if (!authorReady) {
+            UUID author = UUID.randomUUID();
+            jdbc.sql("INSERT INTO principal(id,login,display_name) VALUES (:id,:login,:login)")
+                    .param("id", author).param("login", AUTHOR).update();
+            jdbc.sql("""
+                    INSERT INTO dev_credential(principal_id,password_hash,created_at,expires_at)
+                    VALUES (:p,:h,clock_timestamp()-interval '1 day', clock_timestamp()+interval '1 day')
+                    """).param("p", author).param("h", encoder.encode(PASSWORD)).update();
+            jdbc.sql("INSERT INTO merchant_member(merchant_id,principal_id,role_code) VALUES (:m,:p,'MEMBER')")
+                    .param("m", merchant).param("p", author).update();
+            var put = rest.exchange("/api/v1/merchants/" + merchant + "/groups/" + group + "/members/" + author,
+                    HttpMethod.PUT, new HttpEntity<>(Map.of("role", "ADMIN", "enabled", true), headers()),
+                    JsonNode.class);
+            assertThat(put.getStatusCode().is2xxSuccessful()).as("add author -> %s", put.getBody()).isTrue();
+            authorReady = true;
+        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth(AUTHOR, PASSWORD);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var posted = rest.exchange("/api/v1/merchants/" + merchant + "/groups/" + group + "/messages",
+                HttpMethod.POST, new HttpEntity<>(Map.of("clientMsgId", UUID.randomUUID(), "text", text,
+                        "card", Map.of("revisionId", revision)), headers), JsonNode.class);
+        assertThat(posted.getStatusCode().is2xxSuccessful()).as("message -> %s", posted.getBody()).isTrue();
+        UUID messageId = id(posted.getBody());
+        return jdbc.sql("""
+                SELECT e.id FROM evidence_ref e
+                JOIN feedback_opinion o ON o.merchant_id = e.merchant_id AND o.id = e.source_id
+                WHERE e.merchant_id = :m AND e.survey_id = :s AND e.source_type = 'FEEDBACK_OPINION'
+                  AND o.message_id = :msg
+                ORDER BY e.seq LIMIT 1
+                """).param("m", merchant).param("s", surveyId).param("msg", messageId).query(UUID.class).single();
     }
 
     /** Creates a ticket with {@code workflowId} through the public API; returns the raw response. */
