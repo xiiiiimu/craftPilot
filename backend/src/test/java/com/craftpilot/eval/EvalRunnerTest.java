@@ -110,6 +110,17 @@ class EvalRunnerTest {
     static final String LG_WORKFLOW = "launch-research-lg";
     /** eval.path=lg: how long one run may take before the evaluation gives up on the worker. */
     static final long LG_RUN_TIMEOUT_MS = Long.parseLong(System.getProperty("eval.lgRunTimeoutSeconds", "300")) * 1000;
+    /**
+     * Fault injection for eval.path=lg (S3 criterion 6): {@code model} hard-kills the worker while a model call of
+     * the run is in flight (use a stub latency of a second or more), {@code tools} right after the run's first turn
+     * is committed, i.e. before or while its tools run. A second worker process must then recover the run (lease
+     * shortened to {@link #KILL_LEASE_SECONDS}); every run row gets the recovery and ledger reconciliation columns.
+     */
+    static final String LG_KILL = System.getProperty("eval.lgKill", "").trim().toLowerCase();
+    static final int KILL_LEASE_SECONDS = 6;
+    /** run id -> what fault injection did and what the ledger says afterwards. */
+    private final Map<UUID, Map<String, Object>> killRecords = new LinkedHashMap<>();
+    private int workerGeneration = 1;
 
     private static final EvalStubServers STUBS = new EvalStubServers(STUB_LATENCY_MS);
 
@@ -161,6 +172,12 @@ class EvalRunnerTest {
         config.add("craftpilot.runtime.final-consistency-check", EvalRunnerTest::finalConsistencyCheck);
         config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
+        if (!LG_KILL.isEmpty() && (!SETTINGS.lg() || !Set.of("model", "tools").contains(LG_KILL))) {
+            throw new IllegalStateException("eval.lgKill must be 'model' or 'tools' and needs eval.path=lg");
+        }
+        if (!LG_KILL.isEmpty()) {
+            config.add("craftpilot.runtime.lease-seconds", () -> String.valueOf(KILL_LEASE_SECONDS));
+        }
         if (SETTINGS.lg()) {
             // the management port the LangGraph worker talks to; fresh credentials for every evaluation run
             config.add("craftpilot.internal.enabled", () -> "true");
@@ -261,6 +278,10 @@ class EvalRunnerTest {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
         meta.put("settings", SETTINGS.describe());
+        if (!LG_KILL.isEmpty()) {
+            meta.put("faultInjection", Map.of("lgKill", LG_KILL, "leaseSeconds", KILL_LEASE_SECONDS,
+                    "workerProcesses", workerGeneration));
+        }
         Map<String, Object> spendMeta = new LinkedHashMap<>();
         spendMeta.put("capUsd", budget.cap());
         spendMeta.put("perRunCeilingUsd", budget.perRunCeiling());
@@ -301,6 +322,13 @@ class EvalRunnerTest {
         assertThat(runRows).hasSize(plannedRuns);
         assertThat(runRows).allSatisfy(row -> assertThat(String.valueOf(row.get("status")))
                 .isIn("SUCCEEDED", "FAILED", "CANCELLED", SKIPPED_BUDGET));
+        if (!LG_KILL.isEmpty()) {
+            assertThat(killRecords.values()).as("every lg run killed, recovered and reconciled")
+                    .allSatisfy(r -> {
+                        assertThat(r.get("recovered")).as("recovered %s", r).isEqualTo(true);
+                        assertThat(r.get("ledger_ok")).as("ledger %s", r).isEqualTo(true);
+                    });
+        }
     }
 
     /** Running total of model spend; enforced only in live mode (stub "cost" is not real money). */
@@ -352,6 +380,9 @@ class EvalRunnerTest {
                 spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
                 List<Map<String, Object>> contexts = contexts(repeat, fx, runId);
                 Map<String, Object> runRow = row(c, kind, repeat, fx, metrics);
+                if (!LG_KILL.isEmpty()) {
+                    runRow.putAll(killRecords.getOrDefault(runId, Map.of()));
+                }
                 // last column: the final turn's raw model output, for diagnosing parse failures
                 runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null
                         : (String) contexts.get(contexts.size() - 1).get("response")));
@@ -560,7 +591,20 @@ class EvalRunnerTest {
     private void awaitLgRun(CaseFixture fx, UUID runId) {
         long deadline = System.currentTimeMillis() + LG_RUN_TIMEOUT_MS;
         String status = status(fx.merchant(), runId);
+        String killedAt = "";
         while (!TERMINAL.contains(status)) {
+            if (!LG_KILL.isEmpty() && killedAt.isEmpty() && killPointReached(fx.merchant(), runId)) {
+                killedAt = turnStates(fx.merchant(), runId);
+                lgWorker.kill();
+                workerGeneration++;
+                try {
+                    lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,
+                            "lg-eval-" + workerGeneration,
+                            EvalOutput.outDir().resolve("agent-py-" + workerGeneration + ".log"));
+                } catch (IOException ex) {
+                    throw new java.io.UncheckedIOException(ex);
+                }
+            }
             assertThat(lgWorker.alive()).as("LangGraph worker exited (see agent-py.log)").isTrue();
             assertThat(System.currentTimeMillis()).as("lg run %s of %s still %s", runId, fx.caseId(), status)
                     .isLessThan(deadline);
@@ -572,6 +616,83 @@ class EvalRunnerTest {
             }
             status = status(fx.merchant(), runId);
         }
+        if (!LG_KILL.isEmpty()) {
+            killRecords.put(runId, reconcile(fx.merchant(), runId, killedAt));
+        }
+    }
+
+    private boolean killPointReached(UUID merchant, UUID runId) {
+        String sql = LG_KILL.equals("model")
+                ? "SELECT COUNT(*) FROM agent_turn WHERE merchant_id = :m AND run_id = :run AND status = 'REQUESTED'"
+                : "SELECT COUNT(*) FROM agent_turn WHERE merchant_id = :m AND run_id = :run AND status = 'RESPONSE_COMMITTED'";
+        return jdbc.sql(sql).param("m", merchant).param("run", runId).query(Long.class).single() > 0;
+    }
+
+    /** e.g. {@code 1:REQUESTED} or {@code 1:RESPONSE_COMMITTED/tools=0of2}: where the worker was when killed. */
+    private String turnStates(UUID merchant, UUID runId) {
+        return String.join(";", jdbc.sql("""
+                SELECT t.turn_no || ':' || t.status || COALESCE('/tools=' || (
+                         SELECT COUNT(*) FROM tool_invocation ti
+                         WHERE ti.merchant_id = t.merchant_id AND ti.turn_id = t.id) || 'of'
+                         || jsonb_array_length(t.tool_batch_json), '')
+                FROM agent_turn t WHERE t.merchant_id = :m AND t.run_id = :run ORDER BY t.turn_no
+                """).param("m", merchant).param("run", runId).query(String.class).list());
+    }
+
+    /**
+     * After a killed-and-recovered run: nothing left HELD or UNKNOWN, every model call that reached the provider
+     * ledgered exactly once, the run's counters equal to the ledger, and no tool executed twice.
+     */
+    private Map<String, Object> reconcile(UUID merchant, UUID runId, String killedAt) {
+        Map<String, Object> run = jdbc.sql("""
+                SELECT r.lease_epoch, r.tokens_used, r.cost_used_usd,
+                       (SELECT COUNT(*) FROM budget_reservation b
+                        WHERE b.merchant_id = r.merchant_id AND b.run_id = r.id AND b.status = 'HELD') AS held,
+                       (SELECT COUNT(*) FROM budget_reservation b
+                        WHERE b.merchant_id = r.merchant_id AND b.run_id = r.id AND b.status = 'UNKNOWN') AS unknown,
+                       (SELECT COUNT(*) FROM agent_turn t
+                        WHERE t.merchant_id = r.merchant_id AND t.run_id = r.id AND t.model_call_id IS NOT NULL) AS calls,
+                       (SELECT COUNT(*) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_rows,
+                       (SELECT COUNT(DISTINCT u.model_call_id) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_calls,
+                       (SELECT COALESCE(SUM(COALESCE(u.tokens_in, 0) + COALESCE(u.tokens_out, 0)), 0) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_tokens,
+                       (SELECT COALESCE(SUM(u.cost_usd), 0) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_cost,
+                       (SELECT COUNT(*) - COUNT(DISTINCT (ti.turn_id, ti.ordinal)) FROM tool_invocation ti
+                        WHERE ti.merchant_id = r.merchant_id AND ti.run_id = r.id) AS duplicate_tools,
+                       (SELECT COUNT(*) FROM runtime_event e
+                        WHERE e.merchant_id = r.merchant_id AND e.run_id = r.id
+                          AND e.event_type = 'ORPHANS_RECOVERED') AS orphan_events
+                FROM agent_run r WHERE r.merchant_id = :m AND r.id = :run
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        long calls = ((Number) run.get("calls")).longValue();
+        boolean ok = ((Number) run.get("held")).longValue() == 0
+                && ((Number) run.get("unknown")).longValue() == 0
+                && ((Number) run.get("ledger_rows")).longValue() == calls
+                && ((Number) run.get("ledger_calls")).longValue() == calls
+                && ((Number) run.get("duplicate_tools")).longValue() == 0
+                && ((Number) run.get("tokens_used")).longValue() == ((Number) run.get("ledger_tokens")).longValue()
+                && new BigDecimal(String.valueOf(run.get("cost_used_usd")))
+                        .compareTo(new BigDecimal(String.valueOf(run.get("ledger_cost")))) == 0;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("kill_point", LG_KILL);
+        out.put("killed_at", killedAt);
+        out.put("recovered", !killedAt.isEmpty() && ((Number) run.get("lease_epoch")).longValue() >= 2);
+        out.put("final_epoch", run.get("lease_epoch"));
+        out.put("model_calls", calls);
+        out.put("ledger_rows", run.get("ledger_rows"));
+        out.put("held_left", run.get("held"));
+        out.put("unknown_left", run.get("unknown"));
+        out.put("run_tokens", run.get("tokens_used"));
+        out.put("ledger_tokens", run.get("ledger_tokens"));
+        out.put("run_cost_usd", run.get("cost_used_usd"));
+        out.put("ledger_cost_usd", run.get("ledger_cost"));
+        out.put("duplicate_tools", run.get("duplicate_tools"));
+        out.put("orphan_events", run.get("orphan_events"));
+        out.put("ledger_ok", ok);
+        return out;
     }
 
     private String status(UUID merchant, UUID runId) {

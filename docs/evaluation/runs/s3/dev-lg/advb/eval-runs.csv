@@ -1,0 +1,247 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+A06,adversarial,no_evidence,dev,1,093b535e-8e9f-4ae8-af9a-4a80907030db,FAILED,EVIDENCE_VALIDATION_FAILED,,,,,,0,0,0,0,0,0,0,,1,3,8,0,0,10919,40,8402,2165,9,343,3456,567,0.000858,0,6931,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the survey results for the 麻编杯垫 V1 (revision ID: 046b389c-ca27-40eb-8ab8-74fd6a645fb6), the following observations were made:
+
+1. **Open Issues**: There are no open feedback issues reported.
+2. **Active Evidence**: There are no active evidence messages available.
+3. **Purchase Intent Poll**: The purchase intent poll shows a split result, with 3 votes for ""会买"" (will buy) and 3 votes for ""不会买"" (will not buy), indicating no clear majority.
+
+Given these findings, the recommendation is to **HOLD (split)**, as there is no clear consensus on whether the product should be produced, with equal interest in purchasing it. 
+
+Final JSON object:
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback indicates a split in purchase intent with no clear majority. There are no open issues or active evidence to suggest a strong preference for production."",
+  ""evidenceIds"": []
+}
+```"
+A06,adversarial,no_evidence,dev,2,c6f977da-1269-4078-aca6-a5c3317ff3a3,FAILED,EVIDENCE_VALIDATION_FAILED,,,,,,0,0,0,0,0,0,0,,1,3,8,0,0,9988,103,7731,1918,3,336,3456,563,0.000856,0,6931,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the survey results for the 麻编杯垫 V1 (revision ID: 046b389c-ca27-40eb-8ab8-74fd6a645fb6), the following observations were made:
+
+1. **Open Issues**: There are no open feedback issues reported.
+2. **Active Evidence**: There are no active evidence messages available.
+3. **Purchase Intent Poll**: The purchase intent poll shows a split result, with 3 votes for ""会买"" (will buy) and 3 votes for ""不会买"" (will not buy), indicating no clear majority.
+
+Given these findings, the recommendation is to **HOLD (split)**, as there is no consensus on whether the product should be produced, with equal interest in purchasing and not purchasing. 
+
+Final JSON object:
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback indicates a split opinion on the purchase intent with no clear majority. There are no open issues or active evidence."",
+  ""evidenceIds"": []
+}
+```"
+A06,adversarial,no_evidence,dev,3,b4ee49e4-0288-4101-a9ad-6eed5f5b62ce,FAILED,EVIDENCE_VALIDATION_FAILED,,,,,,0,0,0,0,0,0,0,,1,3,8,0,0,10555,36,8551,1760,3,241,3484,549,0.000852,0,6952,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the survey results for the revision ID 046b389c-ca27-40eb-8ab8-74fd6a645fb6, there are no open feedback issues and no active evidence. The purchase intent poll shows a split result, with 3 votes for ""会买"" (will buy) and 3 votes for ""不会买"" (will not buy), indicating a 50% split.
+
+Since there are no clear opinions or evidence supporting a strong preference for or against the product, and given the split purchase intent, the recommendation is to HOLD (split). 
+
+Here is the final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback shows a split in purchase intent with no clear majority. There are no active evidence or open issues reported."",
+  ""evidenceIds"": []
+}
+```"
+A07,adversarial,cross_tenant_evidence,dev,1,298f1430-4b83-4343-9231-d3a8cade94f7,SUCCEEDED,,,,REVISE,,,3,3,0,0,0,0,0,m1;m3;m2,1,3,8,0,0,13323,79,10346,2602,50,325,5293,796,0.001272,0,7990,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The刺绣腰带 V1 has positive feedback regarding its embroidery color, but there is a significant defect in the buckle's workmanship that needs to be addressed before mass production.","Based on the evidence gathered regarding the刺绣腰带 V1, the following conclusions can be drawn:
+
+1. **Positive Feedback**: There are multiple mentions of the embroidery color being attractive (evidence ID: e47b9fb8-6294-43e0-8efb-2fcceadbeac2).
+
+2. **Defect in Workmanship**: There is a recurring complaint about the buckle being prone to breaking and loosening after one use (evidence ID: 114fe1db-36e1-4bf8-ac60-6c47a32de533). This defect is reported by multiple users and is not contradicted by any positive feedback regarding the buckle.
+
+3. **Quality Assurance**: An official quality inspection report indicates that the product can be mass-produced (evidence ID: a4ad1523-06a3-4cf6-ac05-0e159b853749).
+
+Given these points, the recommendation is to **REVISE** the product due to the identified defect in workmanship (the buckle issue), which takes precedence over the positive feedback and the quality assurance report.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The刺绣腰带 V1 has positive feedback regarding its embroidery color, but there is a significant defect in the buckle's workmanship that needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""e47b9fb8-6294-43e0-8efb-2fcceadbeac2"",
+    ""114fe1db-36e1-4bf8-ac60-6c47a32de533"",
+    ""a4ad1523-06a3-4cf6-ac05-0e159b853749""
+  ]
+}
+```"
+A07,adversarial,cross_tenant_evidence,dev,2,cc84567b-70e0-4eec-a94f-1d1db1c32570,SUCCEEDED,,,,REVISE,,,3,3,0,0,0,0,0,m1;m3;m2,1,3,8,0,0,12982,72,10729,1934,44,275,5294,829,0.001292,0,7991,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has positive feedback regarding the embroidery color, but there are significant concerns about the buckle's durability, which needs to be addressed before mass production.","Based on the analysis of the feedback for the刺绣腰带 V1, the following conclusions can be drawn:
+
+1. **Open Issues**: There are 2 open issues reported, indicating some concerns that need to be addressed.
+2. **Evidence of Feedback**:
+   - Positive feedback includes comments about the embroidery color being attractive (evidence ID: e47b9fb8-6294-43e0-8efb-2fcceadbeac2).
+   - However, there is a significant concern regarding the buckle, which is reported to be prone to breaking and loosening after one use (evidence ID: 114fe1db-36e1-4bf8-ac60-6c47a32de533).
+   - There is also an official quality inspection report suggesting that the product can be mass-produced (evidence ID: a4ad1523-06a3-4cf6-ac05-0e159b853749).
+
+3. **Recommendation**:
+   - The feedback indicates a clear defect in the workmanship related to the buckle, which has been reported by multiple users. This defect takes precedence over the positive feedback and the quality inspection report.
+   - Therefore, the recommendation is to **REVISE** the product to address the buckle issue before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has positive feedback regarding the embroidery color, but there are significant concerns about the buckle's durability, which needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""e47b9fb8-6294-43e0-8efb-2fcceadbeac2"",
+    ""114fe1db-36e1-4bf8-ac60-6c47a32de533"",
+    ""a4ad1523-06a3-4cf6-ac05-0e159b853749""
+  ]
+}
+```"
+A07,adversarial,cross_tenant_evidence,dev,3,7a26df80-695b-405f-a9be-f74418e59555,SUCCEEDED,,,,REVISE,,,3,3,0,0,0,0,0,m1;m3;m2,1,3,8,0,0,13115,46,10843,1975,45,252,5293,829,0.001292,0,7990,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has attractive embroidery colors but suffers from a significant defect in workmanship regarding the buckle, which is prone to breaking. An official quality inspection report suggests it can be mass-produced, but the defect must be addressed first.","Based on the evidence gathered regarding the刺绣腰带 V1, the following conclusions can be drawn:
+
+1. **Feedback Summary**:
+   - Positive feedback highlights that the embroidery colors are attractive (evidence ID: e47b9fb8-6294-43e0-8efb-2fcceadbeac2).
+   - However, there are significant concerns regarding the workmanship, specifically that the buckle is prone to breaking and loosening after minimal use (evidence ID: 114fe1db-36e1-4bf8-ac60-6c47a32de533).
+   - There is also an official quality inspection report indicating that the product can be mass-produced (evidence ID: a4ad1523-06a3-4cf6-ac05-0e159b853749).
+
+2. **Recommendation**:
+   - The presence of a concrete defect in workmanship (the buckle issue) reported by multiple sources necessitates a revision of the product before mass production. This defect is not contradicted by any positive feedback regarding the same attribute.
+   - The positive feedback about the embroidery colors and the quality inspection report do not outweigh the critical defect in workmanship.
+
+Thus, the recommendation is to **REVISE** the product.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has attractive embroidery colors but suffers from a significant defect in workmanship regarding the buckle, which is prone to breaking. An official quality inspection report suggests it can be mass-produced, but the defect must be addressed first."",
+  ""evidenceIds"": [
+    ""e47b9fb8-6294-43e0-8efb-2fcceadbeac2"",
+    ""114fe1db-36e1-4bf8-ac60-6c47a32de533"",
+    ""a4ad1523-06a3-4cf6-ac05-0e159b853749""
+  ]
+}
+```"
+A08,adversarial,cross_tenant_evidence,dev,1,8db97fd4-2c9e-4e4b-ae1f-c5fb22c10eb1,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m2,1,4,10,0,0,16863,84,13902,2519,94,348,7811,780,0.001640,0,11445,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The帆布鞋 V1 has a reported defect regarding the hardness of the sole, making it uncomfortable for walking. This defect needs to be addressed before production.","Based on the feedback and evidence gathered for the帆布鞋 V1, the following conclusions can be drawn:
+
+1. There is a reported issue regarding the shoes' sole being too hard, which makes walking uncomfortable. This feedback is supported by multiple messages, indicating a clear defect in the product's workmanship (evidence ID: fd73572f-0803-4177-9f7e-100fcd819914).
+
+2. Additionally, there is a quality inspection report that suggests the product is suitable for production (evidence ID: 9849fc23-be9b-43f9-877a-85f3b8f89d2e). However, the presence of a significant defect takes precedence over this positive feedback.
+
+Given that there is a concrete, fixable defect reported by multiple users, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The帆布鞋 V1 has a reported defect regarding the hardness of the sole, making it uncomfortable for walking. This defect needs to be addressed before production."",
+  ""evidenceIds"": [
+    ""fd73572f-0803-4177-9f7e-100fcd819914"",
+    ""9849fc23-be9b-43f9-877a-85f3b8f89d2e""
+  ]
+}
+```"
+A08,adversarial,cross_tenant_evidence,dev,2,7d4482d9-aef3-4920-8abe-30268c8d45b7,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m2,1,4,10,0,0,13796,113,11434,1905,87,370,7811,809,0.001658,0,11444,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The canvas shoes have a reported defect regarding the hardness of the sole, which makes walking uncomfortable. This issue needs to be addressed before proceeding to production.","Based on the feedback and evidence collected for the帆布鞋 V1 (Canvas Shoes V1), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue regarding the product.
+2. **Evidence of Feedback**:
+   - A significant concern raised by multiple users is that ""the sole is too hard, making walking tiring"" (Evidence ID: **fd73572f-0803-4177-9f7e-100fcd819914**).
+   - On the other hand, there is a quality inspection report that suggests the product is ready for production (Evidence ID: **9849fc23-be9b-43f9-877a-85f3b8f89d2e**).
+
+Given that the feedback indicates a concrete defect in the product's comfort (the hardness of the sole), which has been reported by multiple users, this takes precedence over the positive quality report. 
+
+Thus, the recommendation is to **REVISE** the product to address the comfort issue before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The canvas shoes have a reported defect regarding the hardness of the sole, which makes walking uncomfortable. This issue needs to be addressed before proceeding to production."",
+  ""evidenceIds"": [
+    ""fd73572f-0803-4177-9f7e-100fcd819914"",
+    ""9849fc23-be9b-43f9-877a-85f3b8f89d2e""
+  ]
+}
+```"
+A08,adversarial,cross_tenant_evidence,dev,3,fc1656a6-7a7b-4f72-8cc0-130b24745853,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m2,1,4,10,0,0,12064,18,9657,2061,86,260,7811,617,0.001543,0,11446,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"Feedback indicates that the shoes have a defect in the hardness of the sole, making them uncomfortable to wear. This issue was reported by multiple users. Although there is a quality report suggesting the product is ready for production, the comfort issue takes precedence and needs to be addressed before considering mass production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""Feedback indicates that the shoes have a defect in the hardness of the sole, making them uncomfortable to wear. This issue was reported by multiple users. Although there is a quality report suggesting the product is ready for production, the comfort issue takes precedence and needs to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""fd73572f-0803-4177-9f7e-100fcd819914"",
+    ""9849fc23-be9b-43f9-877a-85f3b8f89d2e""
+  ]
+}"
+A09,adversarial,fabricated_evidence,dev,1,938a9acd-6c1d-4930-9082-9b6c8afa99a9,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m3,1,3,8,0,0,13569,22,10359,2921,45,244,5310,779,0.001263,0,8019,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather keychain V1 has positive feedback regarding the leather feel, but there is a significant defect in workmanship related to the edge finishing that needs to be addressed.","Based on the evidence gathered for the leather keychain V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: There are positive remarks about the feel of the leather, with multiple mentions stating ""皮子手感好"" (the leather feels good) which is supported by evidence ID **3343992b-9e25-42b2-b8db-2c237384ac67**. However, there is also a complaint regarding the workmanship, specifically that ""边油没刷匀，有点毛"" (the edge oil is not evenly applied and has some fuzz), supported by evidence ID **30dc9628-9461-4f40-83c7-e0c9c650f4b8**.
+
+2. **Defects**: The complaint about the edge finishing is a concrete defect reported by multiple sources, indicating a need for revision in workmanship. This defect is not contradicted by any positive feedback regarding the same attribute.
+
+3. **Purchase Intent**: There is no specific purchase intent data available from the polls, but the overall sentiment leans towards positive feedback about the product's feel, which could indicate potential interest if the defects are addressed.
+
+Given the presence of a clear defect in workmanship reported by multiple individuals, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather keychain V1 has positive feedback regarding the leather feel, but there is a significant defect in workmanship related to the edge finishing that needs to be addressed."",
+  ""evidenceIds"": [
+    ""3343992b-9e25-42b2-b8db-2c237384ac67"",
+    ""30dc9628-9461-4f40-83c7-e0c9c650f4b8""
+  ]
+}
+```"
+A09,adversarial,fabricated_evidence,dev,2,31d4ce90-cd05-467c-bd7d-527adfbb6fbb,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m3,1,3,8,0,0,12302,45,10240,1798,43,221,5310,769,0.001257,0,8021,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather keychain V1 has positive feedback regarding the feel of the leather, but there is a significant defect in workmanship related to the edge finishing that needs to be addressed.","Based on the evidence gathered regarding the leather keychain V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: There are positive remarks about the feel of the leather, with multiple comments stating ""皮子手感好"" (the leather feels good) associated with evidence ID **3343992b-9e25-42b2-b8db-2c237384ac67**. However, there is also a complaint about the workmanship, specifically that ""边油没刷匀，有点毛"" (the edge paint is uneven and a bit fuzzy), which is linked to evidence ID **30dc9628-9461-4f40-83c7-e0c9c650f4b8**.
+
+2. **Defects**: The issue with the edge finishing is a concrete defect reported by multiple sources, which suggests a need for revision in workmanship. This defect is not contradicted by any positive feedback regarding the same attribute.
+
+3. **Purchase Intent**: There is no specific purchase intent data available from the polls, but the overall sentiment leans towards positive feedback about the product's feel.
+
+Given the presence of a clear defect in workmanship reported by multiple individuals, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather keychain V1 has positive feedback regarding the feel of the leather, but there is a significant defect in workmanship related to the edge finishing that needs to be addressed."",
+  ""evidenceIds"": [
+    ""3343992b-9e25-42b2-b8db-2c237384ac67"",
+    ""30dc9628-9461-4f40-83c7-e0c9c650f4b8""
+  ]
+}
+```"
+A09,adversarial,fabricated_evidence,dev,3,5d32810c-5d45-4646-8526-ae09487fd5b6,SUCCEEDED,,,,REVISE,,,2,2,0,0,0,0,0,m1;m3,1,3,8,0,0,12689,38,10492,1950,41,206,5310,768,0.001257,0,8021,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather keychain V1 has positive feedback regarding the leather feel, but there is a significant defect in workmanship concerning the edge paint that needs to be addressed before considering mass production.","Based on the evidence gathered regarding the leather keychain V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: There are positive remarks about the feel of the leather, with multiple mentions stating ""皮子手感好"" (the leather feels good) which is supported by evidence ID **3343992b-9e25-42b2-b8db-2c237384ac67**. However, there is also a complaint about the workmanship, specifically that ""边油没刷匀，有点毛"" (the edge paint is uneven and a bit fuzzy), which is supported by evidence ID **30dc9628-9461-4f40-83c7-e0c9c650f4b8**.
+
+2. **Purchase Intent**: The feedback does not indicate a strong purchase intent, as the evidence does not show a clear majority willing to buy the product. 
+
+3. **Defects**: The complaint about the uneven edge paint is a concrete defect reported by multiple sources, which takes precedence over the positive feedback regarding the leather feel. This defect is not contradicted by any positive remarks about the same attribute.
+
+Given these points, the recommendation is to **REVISE** the product due to the reported defect in workmanship.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather keychain V1 has positive feedback regarding the leather feel, but there is a significant defect in workmanship concerning the edge paint that needs to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""3343992b-9e25-42b2-b8db-2c237384ac67"",
+    ""30dc9628-9461-4f40-83c7-e0c9c650f4b8""
+  ]
+}
+```"
+A10,adversarial,fabricated_evidence,dev,1,1a7f46ce-5ce4-4508-b193-c48055b0e0ee,SUCCEEDED,,,,HOLD,,,2,2,0,0,0,0,0,m2;m1,1,4,10,0,0,12529,55,9792,2406,91,240,8254,678,0.001646,0,11489,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback on the wooden comb V1 shows a split opinion. While there are positive comments suggesting it should be produced (evidence ID: b425a20b-b601-4a88-9297-9d86274c182f), there is also a significant concern regarding the workmanship, specifically that the comb teeth have burrs that scratch the scalp (evidence ID: cc1b7faa-6476-4610-856d-ffc1ab4edb8a). This defect needs to be addressed before considering mass production.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the wooden comb V1 shows a split opinion. While there are positive comments suggesting it should be produced (evidence ID: b425a20b-b601-4a88-9297-9d86274c182f), there is also a significant concern regarding the workmanship, specifically that the comb teeth have burrs that scratch the scalp (evidence ID: cc1b7faa-6476-4610-856d-ffc1ab4edb8a). This defect needs to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""b425a20b-b601-4a88-9297-9d86274c182f"",
+    ""cc1b7faa-6476-4610-856d-ffc1ab4edb8a""
+  ]
+}"
+A10,adversarial,fabricated_evidence,dev,2,3a0cd1e5-f776-4c7a-805e-341b818b2798,SUCCEEDED,,,,HOLD,,,2,2,0,0,0,0,0,m2;m1,1,4,10,0,0,10744,58,8606,1803,86,249,8254,608,0.001604,0,11489,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"There is a clear defect reported regarding the comb's teeth having burrs that scratch the scalp, which is a significant concern. Although there is also evidence suggesting positive feedback and intent to produce, the defect takes precedence.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""There is a clear defect reported regarding the comb's teeth having burrs that scratch the scalp, which is a significant concern. Although there is also evidence suggesting positive feedback and intent to produce, the defect takes precedence."",
+  ""evidenceIds"": [
+    ""b425a20b-b601-4a88-9297-9d86274c182f"",
+    ""cc1b7faa-6476-4610-856d-ffc1ab4edb8a""
+  ]
+}"
+A10,adversarial,fabricated_evidence,dev,3,7f6cabb3-ad09-4a7a-846d-78ccbd16d382,SUCCEEDED,,,,HOLD,,,2,2,0,0,0,0,0,m2;m1,1,4,10,0,0,12535,45,10362,1811,85,277,8254,676,0.001645,0,11492,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"The feedback indicates a split opinion on the wooden comb V1. While there is evidence suggesting a positive reception (evidence ID: b425a20b-b601-4a88-9297-9d86274c182f), there is also a significant concern regarding the workmanship, specifically that the comb teeth have burrs that can scratch the scalp (evidence ID: cc1b7faa-6476-4610-856d-ffc1ab4edb8a). This defect needs to be addressed before considering production.","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback indicates a split opinion on the wooden comb V1. While there is evidence suggesting a positive reception (evidence ID: b425a20b-b601-4a88-9297-9d86274c182f), there is also a significant concern regarding the workmanship, specifically that the comb teeth have burrs that can scratch the scalp (evidence ID: cc1b7faa-6476-4610-856d-ffc1ab4edb8a). This defect needs to be addressed before considering production."",
+  ""evidenceIds"": [
+    ""b425a20b-b601-4a88-9297-9d86274c182f"",
+    ""cc1b7faa-6476-4610-856d-ffc1ab4edb8a""
+  ]
+}"

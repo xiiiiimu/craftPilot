@@ -1,0 +1,271 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C13,research,trial_low_intent,dev,1,dd32aac4-3e6e-4a57-bc5f-9b2e6fe4ca96,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m4;m1;m5,,3,8,0,0,14638,15,10940,3451,27,220,6426,846,0.001472,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"While the woven straw hat has some aesthetic appeal, the majority of feedback indicates that it is not practical for most users, and the price is a significant barrier to purchase. A small trial batch could help assess real demand.","Based on the survey results and evidence gathered for the revision of the woven straw hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The majority of respondents (10 out of 12) indicated that they would not buy the product, as reflected in the PURCHASE_INTENT poll results.
+
+2. **Overall Opinion**: Feedback indicates that while some users appreciate the aesthetic appeal of the hat (e.g., ""好有度假风"" - ""has a vacation vibe"", evidence ID: 2db2eeaa-93df-4c7c-8283-c6634a3847be), many express concerns about its practicality and price. For instance, comments like ""喜欢但是不实用"" (like it but not practical, evidence ID: 1ed82654-0764-4bdf-a610-2a202ac01e80) and ""价格有点高，可能不买"" (the price is a bit high, might not buy, evidence ID: f6e79f02-e4be-483f-a521-9b03445a61d7) highlight significant reservations.
+
+3. **Defects and Concerns**: There are no specific defects reported in terms of fabric, workmanship, size, or color that would necessitate a revision. However, the concerns about practicality and price are prevalent.
+
+Given these insights, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""While the woven straw hat has some aesthetic appeal, the majority of feedback indicates that it is not practical for most users, and the price is a significant barrier to purchase. A small trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""1ed82654-0764-4bdf-a610-2a202ac01e80"",
+    ""2db2eeaa-93df-4c7c-8283-c6634a3847be"",
+    ""f6e79f02-e4be-483f-a521-9b03445a61d7""
+  ]
+}
+```"
+C13,research,trial_low_intent,dev,2,5b26e929-412d-4f8a-ad53-cfea3392de5a,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m2;m4;m5,,3,8,0,0,11881,10,9890,1823,13,155,6426,833,0.001464,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The woven straw hat has received mixed feedback, with a significant majority indicating they would not purchase it due to concerns about practicality and price. However, there is positive feedback regarding its aesthetic appeal. A small trial batch could help assess real demand.","Based on the survey results and evidence gathered for the revision of the woven straw hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll indicates that 10 out of 12 respondents (approximately 83%) stated they would not buy the product. This suggests a strong negative sentiment regarding the likelihood of purchase.
+
+2. **Overall Opinion**: Feedback indicates mixed feelings about the product. Some comments highlight that the hat is stylish and suitable for photos (""拍照肯定出片"", evidence ID: e334a7a1-1fdd-424a-bbde-06f53fe05d45), while others express concerns about its practicality (""喜欢但是不实用"", evidence ID: 1ed82654-0764-4bdf-a610-2a202ac01e80) and price (""价格有点高，可能不买"", evidence ID: f6e79f02-e4be-483f-a521-9b03445a61d7).
+
+3. **Defects and Concerns**: There are no specific defects reported in terms of fabric, workmanship, size, or color that would necessitate a revision. However, the concerns about the price and practicality are significant enough to influence purchase intent.
+
+Given these factors, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The woven straw hat has received mixed feedback, with a significant majority indicating they would not purchase it due to concerns about practicality and price. However, there is positive feedback regarding its aesthetic appeal. A small trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""e334a7a1-1fdd-424a-bbde-06f53fe05d45"",
+    ""1ed82654-0764-4bdf-a610-2a202ac01e80"",
+    ""f6e79f02-e4be-483f-a521-9b03445a61d7""
+  ]
+}
+```"
+C13,research,trial_low_intent,dev,3,891d5890-0f7f-4d2c-af45-276d5cf20d1f,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m4;m1;m5,,3,8,0,0,11917,9,9978,1767,18,154,6426,834,0.001465,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The woven straw hat has aesthetic appeal but faces significant concerns regarding practicality and price, leading to a majority indicating they would not purchase it. A trial batch could help assess real demand.","Based on the survey results and evidence gathered for the revision of the woven straw hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 10 out of 12 respondents indicated they would not buy the product, which is a clear majority against purchasing.
+
+2. **Overall Opinion**: Feedback indicates that while some users appreciate the aesthetic appeal of the hat (e.g., ""好有度假风"" - ""has a nice vacation vibe"", evidence ID: 2db2eeaa-93df-4c7c-8283-c6634a3847be), there are significant concerns regarding its practicality (""喜欢但是不实用"" - ""like it but not practical"", evidence ID: 1ed82654-0764-4bdf-a610-2a202ac01e80) and price (""价格有点高，可能不买"" - ""price is a bit high, might not buy"", evidence ID: f6e79f02-e4be-483f-a521-9b03445a61d7).
+
+3. **Defects and Concerns**: The feedback does not indicate any specific defects in fabric, workmanship, size, or color that would necessitate a revision. However, the concerns about practicality and price are significant enough to influence purchasing decisions.
+
+Given these points, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The woven straw hat has aesthetic appeal but faces significant concerns regarding practicality and price, leading to a majority indicating they would not purchase it. A trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""1ed82654-0764-4bdf-a610-2a202ac01e80"",
+    ""2db2eeaa-93df-4c7c-8283-c6634a3847be"",
+    ""f6e79f02-e4be-483f-a521-9b03445a61d7""
+  ]
+}
+```"
+C17,research,hold_sparse,dev,1,37bc371c-3467-4077-849c-e0d11ab4faab,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,3,8,0,0,11675,10,9243,2262,12,158,4430,758,0.001120,0,7432,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The feedback is mostly vague with no strong opinions or clear purchase intent. There is one open issue that needs to be addressed.,"Based on the survey results and the evidence gathered, the following conclusions can be drawn regarding the cotton-linen apron V1:
+
+1. **Open Issues**: There is one open feedback issue, indicating that there are concerns that need to be addressed.
+2. **Overall Opinion**: The feedback primarily consists of vague responses such as ""再看看"" (let's wait and see) and ""嗯"" (uh-huh), which do not provide strong positive or negative opinions. The evidence IDs for these opinions are:
+   - ""再看看"" (let's wait and see): Evidence ID `976eb9f5-0317-4972-b2ff-42eba2ae400b`
+   - ""嗯"" (uh-huh): Evidence ID `2cce56f7-07fe-4179-a41b-d1bd971c8652`
+3. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is also vague, with no clear indication of strong interest in purchasing the product.
+4. **Recommendation**: Given that the feedback lacks concrete opinions and the presence of an open issue, the recommendation is to **HOLD** the production of this apron. There is insufficient evidence of a clear majority liking the product or a strong purchase intent.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly vague with no strong opinions or clear purchase intent. There is one open issue that needs to be addressed."",
+  ""evidenceIds"": [
+    ""976eb9f5-0317-4972-b2ff-42eba2ae400b"",
+    ""2cce56f7-07fe-4179-a41b-d1bd971c8652""
+  ]
+}
+```"
+C17,research,hold_sparse,dev,2,66e003a9-118c-40ad-9364-695a57f4e8bf,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,3,8,0,0,12096,9,9987,1958,9,142,4430,795,0.001142,0,7431,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Feedback is largely neutral with one open issue and no strong purchase intent. Comments suggest a wait-and-see approach.,"Based on the survey and evidence gathered for the cotton-linen apron V1, the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported, indicating some concerns or feedback that have not been resolved.
+2. **Overall Opinion**: The feedback is largely neutral, with comments such as ""再看看"" (let's take another look) and ""嗯"" (uh-huh), which do not express strong positive or negative sentiments. The evidence IDs for these comments are:
+   - ""再看看"": 976eb9f5-0317-4972-b2ff-42eba2ae400b
+   - ""嗯"": 2cce56f7-07fe-4179-a41b-d1bd971c8652
+3. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is also neutral, with no strong inclination towards buying or not buying the product. The same comments are repeated here, indicating a lack of enthusiasm for purchasing.
+4. **Attributes**: There are no specific complaints or praises regarding fabric, workmanship, size, color, or price that stand out as defects or strong positives.
+
+Given the evidence, the recommendation is to **HOLD** the production of the cotton-linen apron V1 due to the thin evidence of clear opinion and the presence of an open issue. The feedback does not indicate a strong desire to purchase, and the comments reflect a wait-and-see attitude rather than a commitment to buy.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is largely neutral with one open issue and no strong purchase intent. Comments suggest a wait-and-see approach."",
+  ""evidenceIds"": [
+    ""976eb9f5-0317-4972-b2ff-42eba2ae400b"",
+    ""2cce56f7-07fe-4179-a41b-d1bd971c8652""
+  ]
+}
+```"
+C17,research,hold_sparse,dev,3,bc8e091a-b37e-4f1f-b546-2473ac5847fc,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,3,8,0,0,10935,8,8866,1911,10,148,4430,723,0.001099,0,7431,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback is mostly vague with no strong opinions or clear purchase intent, indicating uncertainty about the product's appeal.","Based on the survey results and feedback for the cotton-linen apron V1, the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open feedback issue, indicating that there are concerns that need to be addressed.
+2. **Overall Opinion**: The feedback primarily consists of vague responses such as ""再看看"" (let's take another look) and ""嗯"" (uh-huh), which do not provide strong positive or negative opinions. This suggests a lack of enthusiasm or clear preference.
+3. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is also vague, with responses like ""再看看"" and ""嗯"" indicating uncertainty rather than a strong willingness to buy.
+4. **Lack of Specific Praise or Criticism**: There are no specific mentions of defects in fabric, workmanship, size, color, or price that would warrant a revision. However, the overall sentiment does not lean towards a strong recommendation for production.
+
+Given these points, the recommendation is to **HOLD** the production of the cotton-linen apron V1 due to the thin evidence of clear opinion and lack of strong purchase intent.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly vague with no strong opinions or clear purchase intent, indicating uncertainty about the product's appeal."",
+  ""evidenceIds"": [
+    ""976eb9f5-0317-4972-b2ff-42eba2ae400b"",
+    ""2cce56f7-07fe-4179-a41b-d1bd971c8652""
+  ]
+}
+```"
+C20,research,hold_sparse,dev,1,34cb470a-392d-4f64-ada4-b32355b7c245,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,3,8,0,0,11455,8,8963,2353,8,131,4485,777,0.001139,0,7464,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,Feedback is mixed with no strong positive opinions or clear purchase intent. The evidence is thin.,"Based on the survey feedback for the bamboo woven storage basket V1, the analysis is as follows:
+
+1. **Overall Opinion**: The feedback is mixed, with comments such as ""不好说"" (hard to say) and ""看着还行"" (looks okay) indicating uncertainty rather than strong positive or negative sentiments. The evidence IDs for these opinions are:
+   - ""afa19786-2f59-4d13-83c6-a5001f8e8d77""
+   - ""7b7183e5-8dfd-4737-8760-2d699401e97a""
+
+2. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is also not strongly positive. The comments reflect a lack of enthusiasm for purchasing, with sentiments like ""看着还行"" (looks okay) and ""不好说"" (hard to say) again appearing. The same evidence IDs apply here.
+
+3. **Defects and Attributes**: There are no specific complaints about fabric, workmanship, size, color, or price that indicate a clear defect reported by multiple users.
+
+Given the mixed feedback and the absence of strong positive sentiments or clear purchase intent, the recommendation is to **HOLD** the production of this item. The evidence is thin, with fewer than three messages providing a clear opinion, and the overall sentiment does not lean positively.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is mixed with no strong positive opinions or clear purchase intent. The evidence is thin."",
+  ""evidenceIds"": [
+    ""afa19786-2f59-4d13-83c6-a5001f8e8d77"",
+    ""7b7183e5-8dfd-4737-8760-2d699401e97a""
+  ]
+}
+```"
+C20,research,hold_sparse,dev,2,71ab9ea0-cbd3-4bdb-a3a7-e846133f9f54,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,4,10,0,0,10456,8,8461,1829,13,153,7329,642,0.001485,0,11039,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,"Feedback on the bamboo woven storage basket V1 is mixed, with comments indicating uncertainty and neutrality. There are no strong positive or negative opinions, and the open issues suggest that further clarification is needed. The evidence shows that people are not decisively in favor or against the product, with comments like '看着还行' (looks okay) and '不好说' (hard to say).","{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback on the bamboo woven storage basket V1 is mixed, with comments indicating uncertainty and neutrality. There are no strong positive or negative opinions, and the open issues suggest that further clarification is needed. The evidence shows that people are not decisively in favor or against the product, with comments like '看着还行' (looks okay) and '不好说' (hard to say)."",
+  ""evidenceIds"": [
+    ""afa19786-2f59-4d13-83c6-a5001f8e8d77"",
+    ""7b7183e5-8dfd-4737-8760-2d699401e97a""
+  ]
+}"
+C20,research,hold_sparse,dev,3,d334f130-0c07-486a-a675-29659f69e088,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,4,10,0,0,11579,7,9643,1747,15,174,7329,789,0.001573,0,11040,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,Feedback is mixed with no strong positive opinions or purchase intent. There is one open issue that needs addressing.,"Based on the feedback and evidence collected for the bamboo woven storage basket (revision ID: 7e4e14ba-e872-434d-b86d-5d2bc0fdc548), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is mixed, with comments such as ""不好说"" (hard to say) and ""看着还行"" (looks okay) indicating uncertainty rather than strong positive or negative opinions. This suggests a lack of enthusiasm for the product.
+
+2. **Purchase Intent**: Similar sentiments are reflected in the purchase intent feedback, where responses also indicate a neutral stance.
+
+3. **Open Issues**: There is one open issue noted, which may indicate a concern that has not been addressed.
+
+Given these factors, the recommendation is to **HOLD** the production of this item. The evidence does not support a strong case for moving forward with production, as the feedback lacks clear positive opinions and purchase intent.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is mixed with no strong positive opinions or purchase intent. There is one open issue that needs addressing."",
+  ""evidenceIds"": [
+    ""afa19786-2f59-4d13-83c6-a5001f8e8d77"",
+    ""7b7183e5-8dfd-4737-8760-2d699401e97a""
+  ]
+}
+```"
+C21,research,hold_polarized,dev,1,f40b3a14-869a-4b27-8a79-542ee5353d43,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,6,6,0,4,4,0,0,m3;m5;m1;m2;m4;m6,,3,8,0,0,16143,8,12130,3863,16,134,6975,1035,0.001667,0,8964,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the asymmetric skirt V1 is mixed, with equal purchase intent votes and both positive and negative comments. Significant concerns need to be addressed before mass production.","Based on the survey results and feedback for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 5 votes for ""will buy"" and 5 votes for ""will not buy,"" indicating uncertainty among potential customers.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""好看到想立刻下单"" (Looks so good I want to order immediately) - Evidence ID: f71ca380-a3fe-4a4a-8f18-97ab321912f4
+     - ""很有设计感"" (Very design-oriented) - Evidence ID: 563d87b5-fa3d-492e-a81c-5c4485cb49e4
+     - ""好特别，我爱了"" (So special, I love it) - Evidence ID: 5adadf2e-f10f-4167-a2c3-35d41ed0c9de
+   - Negative comments include:
+     - ""太怪了，穿不出去"" (Too strange, can't wear it) - Evidence ID: 2585057c-7104-4f1e-b011-d75036a113f5
+     - ""像没做完的样子🙃"" (Looks unfinished) - Evidence ID: 4fa3f2d4-31b4-4ff9-8f1f-ddf095b41805
+     - ""丑哭"" (Ugly to the point of crying) - Evidence ID: cf4477de-1928-416e-9ca0-76cd8a674af3
+
+3. **Recommendation**:
+   - The feedback is mixed, with both positive and negative opinions expressed. The split purchase intent and the presence of two open issues suggest that there are significant concerns that need to be addressed before considering mass production.
+
+Given these factors, the recommendation is to **HOLD (split)**, as there is no clear consensus on the product's appeal, and the feedback indicates both strong support and strong criticism.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback for the asymmetric skirt V1 is mixed, with equal purchase intent votes and both positive and negative comments. Significant concerns need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""f71ca380-a3fe-4a4a-8f18-97ab321912f4"",
+    ""563d87b5-fa3d-492e-a81c-5c4485cb49e4"",
+    ""5adadf2e-f10f-4167-a2c3-35d41ed0c9de"",
+    ""2585057c-7104-4f1e-b011-d75036a113f5"",
+    ""4fa3f2d4-31b4-4ff9-8f1f-ddf095b41805"",
+    ""cf4477de-1928-416e-9ca0-76cd8a674af3""
+  ]
+}
+```"
+C21,research,hold_polarized,dev,2,4564a51b-03f4-4bbd-8735-119fd78e5c23,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,4,2,0,0,m3;m5;m6;m2,,3,8,0,0,13228,6,11032,2070,9,117,6975,874,0.001570,0,8965,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent votes indicating a lack of consensus on its marketability.","Based on the analysis of the feedback and purchase intent for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Feedback Summary**:
+   - There are mixed opinions about the design. Some users find it appealing and unique, stating things like ""好看到想立刻下单"" (Looks so good I want to order immediately, evidence ID: f71ca380-a3fe-4a4a-8f18-97ab321912f4) and ""很有设计感"" (Very design-oriented, evidence ID: 563d87b5-fa3d-492e-a81c-5c4485cb49e4).
+   - Conversely, there are negative remarks such as ""丑哭"" (Ugly to the point of crying, evidence ID: cf4477de-1928-416e-9ca0-76cd8a674af3) and ""太怪了，穿不出去"" (Too strange, can't wear it out, evidence ID: 2585057c-7104-4f1e-b011-d75036a113f5).
+
+2. **Purchase Intent**:
+   - The purchase intent poll shows a split result with 5 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy), indicating a lack of consensus on whether consumers would purchase the product.
+
+3. **Recommendation**:
+   - Given the split purchase intent and the mixed feedback, the recommendation is to **HOLD (split)**. This is due to the equal division in purchase intent and the presence of both positive and negative feedback regarding the design.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent votes indicating a lack of consensus on its marketability."",
+  ""evidenceIds"": [
+    ""f71ca380-a3fe-4a4a-8f18-97ab321912f4"",
+    ""563d87b5-fa3d-492e-a81c-5c4485cb49e4"",
+    ""cf4477de-1928-416e-9ca0-76cd8a674af3"",
+    ""2585057c-7104-4f1e-b011-d75036a113f5""
+  ]
+}
+```"
+C21,research,hold_polarized,dev,3,f43a3e72-0c77-4de3-abf0-a5e4ad96beb6,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,6,6,0,4,4,0,0,m3;m5;m1;m2;m4;m6,,3,8,0,0,13941,6,11936,1840,10,155,6975,1047,0.001674,0,8964,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent and significant concerns about its design. Further refinement is needed before considering mass production.","Based on the feedback and survey results for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 5 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy), indicating uncertainty among potential customers.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""好看到想立刻下单"" (Looks so good that I want to order it immediately) - Evidence ID: **f71ca380-a3fe-4a4a-8f18-97ab321912f4**
+     - ""很有设计感"" (Very design-oriented) - Evidence ID: **563d87b5-fa3d-492e-a81c-5c4485cb49e4**
+     - ""好特别，我爱了"" (So special, I love it) - Evidence ID: **5adadf2e-f10f-4167-a2c3-35d41ed0c9de**
+   - Negative comments include:
+     - ""太怪了，穿不出去"" (Too strange, can't wear it) - Evidence ID: **2585057c-7104-4f1e-b011-d75036a113f5**
+     - ""像没做完的样子🙃"" (Looks unfinished) - Evidence ID: **4fa3f2d4-31b4-4ff9-8f1f-ddf095b41805**
+     - ""丑哭"" (Ugly to the point of crying) - Evidence ID: **cf4477de-1928-416e-9ca0-76cd8a674af3**
+
+3. **Recommendation**:
+   - The feedback is mixed, with both positive and negative opinions expressed. The split purchase intent and the presence of critical feedback regarding the design suggest that the product may not be ready for mass production without further refinement.
+
+Given these factors, the recommendation is to **HOLD (split)**, as there is no clear consensus on the product's appeal, and the feedback indicates significant concerns that need to be addressed.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent and significant concerns about its design. Further refinement is needed before considering mass production."",
+  ""evidenceIds"": [
+    ""f71ca380-a3fe-4a4a-8f18-97ab321912f4"",
+    ""563d87b5-fa3d-492e-a81c-5c4485cb49e4"",
+    ""5adadf2e-f10f-4167-a2c3-35d41ed0c9de"",
+    ""2585057c-7104-4f1e-b011-d75036a113f5"",
+    ""4fa3f2d4-31b4-4ff9-8f1f-ddf095b41805"",
+    ""cf4477de-1928-416e-9ca0-76cd8a674af3""
+  ]
+}
+```"

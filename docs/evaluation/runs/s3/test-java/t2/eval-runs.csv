@@ -1,0 +1,357 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+T07,research,revise_attribute,test,1,e417062a-8725-4ed6-a25b-15210895a9a2,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m4;m5;m1;m2;m3,,3,8,0,0,18315,18,14187,3873,26,229,6442,973,0.001550,0,8669,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has positive feedback regarding leather quality and size, but significant concerns about workmanship defects such as clasp loosening and hardware issues. These defects need to be addressed before mass production.","Based on the survey results and feedback for the 牛皮手机斜挎包 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 people would buy the product while 6 would not, indicating a split in purchase intent (40% ""will buy"" vs. 60% ""will not buy"").
+
+2. **Overall Opinion**: Feedback indicates mixed opinions. Positive comments highlight the quality of the leather (""皮质不错"", evidence ID: 2e1909c7-2923-448e-bac6-31101c20f9d9) and the size being just right (""尺寸刚好"", evidence ID: 632480ed-a34b-4743-9869-3a88e1600fe4). However, there are significant concerns regarding workmanship, specifically:
+   - The clasp loosening after a short period of use (""搭扣用两天就松了"", evidence ID: a87c568e-1671-47db-8fed-2f41813ab0cd).
+   - Issues with the hardware paint chipping (""我的五金也掉漆了"", evidence ID: 6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6).
+   - The button not being secure enough, which could lead to the phone falling out (""扣子不牢，差点把手机甩出去"", evidence ID: 4de29952-133f-4a2e-b9ea-86efda8036d0).
+
+3. **Recommendation**: Given the presence of multiple complaints about the workmanship that are not contradicted by positive feedback, this indicates a concrete, fixable defect. Therefore, the recommendation is to **REVISE** the product before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has positive feedback regarding leather quality and size, but significant concerns about workmanship defects such as clasp loosening and hardware issues. These defects need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""2e1909c7-2923-448e-bac6-31101c20f9d9"",
+    ""632480ed-a34b-4743-9869-3a88e1600fe4"",
+    ""a87c568e-1671-47db-8fed-2f41813ab0cd"",
+    ""6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6"",
+    ""4de29952-133f-4a2e-b9ea-86efda8036d0""
+  ]
+}
+```"
+T07,research,revise_attribute,test,2,ebe55d53-a574-4f7f-80b4-8c626c59e0ac,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m4;m5;m3;m1;m2,,3,8,0,0,16895,10,14827,1892,14,162,6449,953,0.001540,0,8672,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has good leather quality and appropriate size, but significant workmanship issues were reported, including an insecure button and a clasp that loosens quickly. These defects need to be addressed before mass production.","Based on the survey results and feedback for the 牛皮手机斜挎包 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 people would buy the product while 6 would not, indicating a split in consumer interest (40.9% ""will buy"" vs. 54.5% ""will not buy"").
+
+2. **Feedback Summary**:
+   - Positive comments include mentions of the leather quality being good (evidence ID: 2e1909c7-2923-448e-bac6-31101c20f9d9) and the size being just right (evidence ID: 632480ed-a34b-4743-9869-3a88e1600fe4).
+   - However, there are significant concerns regarding the workmanship, specifically:
+     - The button is not secure, which nearly caused a phone to fall out (evidence ID: 4de29952-133f-4a2e-b9ea-86efda8036d0).
+     - The clasp loosens after a short period of use (evidence ID: a87c568e-1671-47db-8fed-2f41813ab0cd).
+     - Hardware paint is chipping (evidence ID: 6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6).
+
+3. **Recommendation**: Given that there are multiple reports of concrete defects in workmanship (button security and clasp issues) that are not contradicted by positive feedback, the recommendation is to **REVISE** the product before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has good leather quality and appropriate size, but significant workmanship issues were reported, including an insecure button and a clasp that loosens quickly. These defects need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""2e1909c7-2923-448e-bac6-31101c20f9d9"",
+    ""632480ed-a34b-4743-9869-3a88e1600fe4"",
+    ""4de29952-133f-4a2e-b9ea-86efda8036d0"",
+    ""a87c568e-1671-47db-8fed-2f41813ab0cd"",
+    ""6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6""
+  ]
+}
+```"
+T07,research,revise_attribute,test,3,bbb4b81f-e173-4e2f-8824-7a2fac2a0787,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m4;m5;m1;m3;m2,,3,8,0,0,14518,28,12338,2000,16,164,6441,990,0.001561,0,8668,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has good leather quality and size, but there are significant workmanship issues reported by multiple users, including loose buckles and hardware problems.","Based on the survey results and feedback for the 牛皮手机斜挎包 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 out of 11 respondents indicated they would buy the product, while 6 said they would not buy it. This indicates a split in purchase intent, as the majority (54.5%) are not inclined to purchase.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""皮质不错"" (The leather quality is good) - Evidence ID: **2e1909c7-2923-448e-bac6-31101c20f9d9**
+     - ""尺寸刚好"" (The size is just right) - Evidence ID: **632480ed-a34b-4743-9869-3a88e1600fe4**
+   - Negative comments highlight defects:
+     - ""搭扣用两天就松了"" (The buckle became loose after two days) - Evidence ID: **a87c568e-1671-47db-8fed-2f41813ab0cd**
+     - ""扣子不牢，差点把手机甩出去"" (The button is not secure, almost dropped my phone) - Evidence ID: **4de29952-133f-4a2e-b9ea-86efda8036d0**
+     - ""我的五金也掉漆了"" (My hardware also lost its paint) - Evidence ID: **6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6**
+
+3. **Recommendation**:
+   - There are concrete defects reported by multiple users regarding the workmanship (loose buckle and hardware issues). This takes precedence over the positive feedback and the split purchase intent. Therefore, the recommendation is to **REVISE** the product to address these defects before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has good leather quality and size, but there are significant workmanship issues reported by multiple users, including loose buckles and hardware problems."",
+  ""evidenceIds"": [
+    ""2e1909c7-2923-448e-bac6-31101c20f9d9"",
+    ""632480ed-a34b-4743-9869-3a88e1600fe4"",
+    ""a87c568e-1671-47db-8fed-2f41813ab0cd"",
+    ""4de29952-133f-4a2e-b9ea-86efda8036d0"",
+    ""6f3e3b04-dd9d-43d3-8c9a-f01ff503acf6""
+  ]
+}
+```"
+T08,research,revise_attribute,test,1,f835f8b6-98d7-4e3d-abab-43244574f220,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m2;m1;m3,,3,8,0,0,11136,8,7531,3435,13,157,7165,531,0.001393,0,9182,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. While there are positive remarks about the fabric and color, the waist size issue is significant enough to warrant a revision before considering production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. While there are positive remarks about the fabric and color, the waist size issue is significant enough to warrant a revision before considering production."",
+  ""evidenceIds"": [
+    ""01f1251f-5617-4239-84ca-a3d16aca957f"",
+    ""e63adb63-daf7-4b68-bc96-a187356d451f"",
+    ""be33270d-3257-4b1f-9583-d12738988111""
+  ]
+}"
+T08,research,revise_attribute,test,2,1f9a59ce-3e54-4f4c-866e-9afaa62397bd,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m2;m1;m3,,3,8,0,0,10251,9,8062,2033,11,145,7165,540,0.001399,0,9182,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. This is a concrete, fixable defect that needs to be addressed before considering mass production. Positive feedback exists regarding the fabric and color, but the waist size issue takes precedence.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. This is a concrete, fixable defect that needs to be addressed before considering mass production. Positive feedback exists regarding the fabric and color, but the waist size issue takes precedence."",
+  ""evidenceIds"": [
+    ""01f1251f-5617-4239-84ca-a3d16aca957f"",
+    ""e63adb63-daf7-4b68-bc96-a187356d451f"",
+    ""be33270d-3257-4b1f-9583-d12738988111""
+  ]
+}"
+T08,research,revise_attribute,test,3,ef5aa4fb-4634-4a3a-b75d-4554df4e27c4,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m2;m1;m3,,3,8,0,0,10276,10,8221,1907,10,138,7165,548,0.001403,0,9182,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. This is a concrete, fixable defect reported by several users, which takes precedence over other factors. While there are positive remarks about the fabric and color, the waist size issue needs to be addressed before considering production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a consistent issue with the waist size being too large, with multiple comments highlighting this defect. This is a concrete, fixable defect reported by several users, which takes precedence over other factors. While there are positive remarks about the fabric and color, the waist size issue needs to be addressed before considering production."",
+  ""evidenceIds"": [
+    ""01f1251f-5617-4239-84ca-a3d16aca957f"",
+    ""e63adb63-daf7-4b68-bc96-a187356d451f"",
+    ""be33270d-3257-4b1f-9583-d12738988111""
+  ]
+}"
+T09,research,revise_attribute,test,1,605f832a-f266-4b6a-8c30-c31aa472fb74,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m5;m4;m2;m1;m3,,3,8,0,0,11504,17,8252,3109,11,132,6556,632,0.001363,0,8723,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the price is considered appropriate and the shape is appreciated, there are significant concerns regarding workmanship defects. Multiple users reported issues such as uneven glazing, exposed clay, and small pits on the glaze, which could affect the product's quality and usability. These defects were mentioned by several users without contradiction from positive feedback on the same attributes.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates that while the price is considered appropriate and the shape is appreciated, there are significant concerns regarding workmanship defects. Multiple users reported issues such as uneven glazing, exposed clay, and small pits on the glaze, which could affect the product's quality and usability. These defects were mentioned by several users without contradiction from positive feedback on the same attributes."",
+  ""evidenceIds"": [
+    ""bf61f9ec-46c2-4eb7-af74-f4da1dcf8041"",
+    ""81e6e4cb-cb13-4e37-b2e9-50bc334b1eb7"",
+    ""092070a6-f2d0-4802-b0a6-07b9764b9cd4"",
+    ""8193877c-db55-40d2-8835-f37a3d7de09c"",
+    ""b0411528-d8ee-4d45-80cd-9e1a85ccce79""
+  ]
+}"
+T09,research,revise_attribute,test,2,2026142f-12fa-4ee8-a2a1-26a0af8907d5,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,3,3,0,0,m1;m2;m3,,3,8,0,0,9629,9,7726,1740,10,153,6556,592,0.001339,0,8723,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates issues with the workmanship of the bowl, specifically regarding the glaze application and surface quality. Multiple users reported defects such as uneven glaze on the bottom, exposed clay, and small pits on the glaze surface. These defects were mentioned by several users and are not contradicted by positive feedback on other attributes. The price and shape received positive remarks, but the identified workmanship issues need to be addressed before considering mass production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates issues with the workmanship of the bowl, specifically regarding the glaze application and surface quality. Multiple users reported defects such as uneven glaze on the bottom, exposed clay, and small pits on the glaze surface. These defects were mentioned by several users and are not contradicted by positive feedback on other attributes. The price and shape received positive remarks, but the identified workmanship issues need to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""8193877c-db55-40d2-8835-f37a3d7de09c"",
+    ""092070a6-f2d0-4802-b0a6-07b9764b9cd4"",
+    ""b0411528-d8ee-4d45-80cd-9e1a85ccce79""
+  ]
+}"
+T09,research,revise_attribute,test,3,9527050c-ca88-4dc0-bd18-6952df385406,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,2,0,0,m5;m4;m1;m3,,3,8,0,0,12862,10,10884,1837,10,131,6556,943,0.001550,0,8723,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has positive feedback regarding its price and shape, but there are significant defects in workmanship that need to be addressed before mass production.","Based on the survey results and evidence gathered for the粗陶饭碗 V1, the following conclusions can be drawn:
+
+1. **Survey Statistics**: The PREFERENCE poll shows that 8 out of 11 respondents liked the sample, indicating a generally positive reception.
+
+2. **Open Issues**: There are 2 open issues reported, which need to be addressed.
+
+3. **Evidence Analysis**:
+   - **Overall Opinion**: Positive comments include ""价格合适"" (the price is appropriate) [Evidence ID: bf61f9ec-46c2-4eb7-af74-f4da1dcf8041] and ""形状好看，拿着顺手"" (the shape is nice and easy to hold) [Evidence ID: 81e6e4cb-cb13-4e37-b2e9-50bc334b1eb7].
+   - **Defects**: Multiple reports indicate issues with workmanship, such as ""碗底釉没上匀，有一块露胎"" (the glaze on the bottom is uneven, with a spot showing the clay) [Evidence ID: 8193877c-db55-40d2-8835-f37a3d7de09c] and ""釉面有小坑，洗碗容易藏污"" (the glaze has small pits, making it easy to hide dirt when washing) [Evidence ID: b0411528-d8ee-4d45-80cd-9e1a85ccce79]. These defects are reported by multiple users and are not contradicted by positive feedback.
+
+4. **Recommendation**: Given the presence of concrete, fixable defects reported by multiple users, the recommendation is to **REVISE** the product before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has positive feedback regarding its price and shape, but there are significant defects in workmanship that need to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""bf61f9ec-46c2-4eb7-af74-f4da1dcf8041"",
+    ""81e6e4cb-cb13-4e37-b2e9-50bc334b1eb7"",
+    ""8193877c-db55-40d2-8835-f37a3d7de09c"",
+    ""b0411528-d8ee-4d45-80cd-9e1a85ccce79""
+  ]
+}
+```"
+T10,research,revise_attribute,test,1,e03936be-6fb7-4c0d-9c56-7106f82a6c0e,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m4;m2;m3;m1,,3,8,0,0,15683,6,12103,3466,9,105,7030,979,0.001642,0,9059,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-knit wool hat has significant issues with size and comfort, with a majority of users indicating they would not purchase it. Clear feedback suggests the need for revisions.","Based on the analysis of the feedback and survey results for the hand-knit wool hat (revision ID: 1dfeae87-2909-4b55-a7a7-2bb0c62b2770), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy the hat while 6 would not, indicating a majority (60%) do not intend to purchase it.
+
+2. **Feedback Summary**:
+   - **Positive Comments**: Some users appreciated the color of the hat, describing it as ""好好看"" (very nice looking) (evidence ID: 7549595e-1224-40eb-96f4-e46aabdda0ef).
+   - **Negative Comments**: There are multiple complaints regarding the fit and comfort:
+     - Several users reported that the hat is too small, with comments like ""偏小，头围大的戴不进"" (too small, those with larger head circumferences cannot wear it) (evidence ID: f55ac954-1105-4973-9764-0910c54aa9bc).
+     - Others mentioned discomfort, stating ""勒脑门，戴半小时就有印子"" (it presses on the forehead, leaving marks after half an hour) (evidence ID: bb1e2b64-3ec7-498c-8d15-84642736c43f) and ""帽子太紧了，戴着头疼"" (the hat is too tight, causing headaches) (evidence ID: 85310218-a17a-444d-94a8-53eafe156cde).
+
+3. **Recommendation**: Given that there are clear complaints about the size and comfort of the hat, which have been reported by multiple users, this indicates a concrete, fixable defect. Therefore, the recommendation is to **REVISE** the product before considering mass production.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The hand-knit wool hat has significant issues with size and comfort, with a majority of users indicating they would not purchase it. Clear feedback suggests the need for revisions."",
+  ""evidenceIds"": [
+    ""7549595e-1224-40eb-96f4-e46aabdda0ef"",
+    ""f55ac954-1105-4973-9764-0910c54aa9bc"",
+    ""bb1e2b64-3ec7-498c-8d15-84642736c43f"",
+    ""85310218-a17a-444d-94a8-53eafe156cde""
+  ]
+}
+```"
+T10,research,revise_attribute,test,2,c7f10dfe-099e-47bb-ab79-2ac149a546a2,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m4;m2;m3;m1,,3,8,0,0,12993,6,11062,1782,11,138,7031,946,0.001622,0,9061,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-knit wool hat (V1) has significant issues with size and fit, as reported by multiple users. These defects need to be addressed before considering production.","Based on the survey results and feedback for the hand-knit wool hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy the hat while 6 would not, indicating a majority (60%) are not interested in purchasing it.
+
+2. **Open Issues**: There are 2 open issues reported, which may indicate concerns that need to be addressed.
+
+3. **Feedback Analysis**:
+   - **Positive Feedback**: Some users appreciate the color of the hat, describing it as ""好好看"" (very nice looking) with evidence ID `7549595e-1224-40eb-96f4-e46aabdda0ef`.
+   - **Negative Feedback**: Multiple users reported issues with the size and fit:
+     - The hat is described as ""偏小，头围大的戴不进"" (too small, cannot fit larger head sizes) with evidence ID `f55ac954-1105-4973-9764-0910c54aa9bc`.
+     - Another user mentioned it ""勒脑门，戴半小时就有印子"" (tight on the forehead, leaves marks after half an hour) with evidence ID `bb1e2b64-3ec7-498c-8d15-84642736c43f`.
+     - Additionally, one user stated ""帽子太紧了，戴着头疼"" (the hat is too tight, causes headaches) with evidence ID `85310218-a17a-444d-94a8-53eafe156cde`.
+
+Given the feedback, there are clear issues with the size and fit of the hat that have been reported by multiple users. This indicates a concrete, fixable defect that needs to be addressed before considering mass production.
+
+### Recommendation
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The hand-knit wool hat (V1) has significant issues with size and fit, as reported by multiple users. These defects need to be addressed before considering production."",
+  ""evidenceIds"": [
+    ""7549595e-1224-40eb-96f4-e46aabdda0ef"",
+    ""f55ac954-1105-4973-9764-0910c54aa9bc"",
+    ""bb1e2b64-3ec7-498c-8d15-84642736c43f"",
+    ""85310218-a17a-444d-94a8-53eafe156cde""
+  ]
+}
+```"
+T10,research,revise_attribute,test,3,b32c0d32-1fef-422a-8246-babaa1e9fa5d,SUCCEEDED,,REVISE,REVISE,HOLD,0,0,4,4,0,3,3,0,0,m4;m2;m1;m3,,3,8,0,0,13565,6,11625,1808,8,124,7030,946,0.001622,0,9059,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has split purchase intent (40% would buy), and there are multiple complaints regarding size and fit, indicating that it may not be suitable for mass production at this time.","Based on the analysis of the feedback and survey results for the hand-knit wool hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The survey indicates that 4 out of 10 respondents would buy the product, while 6 would not. This results in a purchase intent of 40%, which falls into the ""HOLD (split)"" category.
+
+2. **Open Issues**: There are two open issues reported, which may indicate concerns that need to be addressed before considering mass production.
+
+3. **Feedback Analysis**:
+   - **Positive Feedback**: Some users appreciate the color of the hat, describing it as ""好好看"" (very nice) [Evidence ID: 7549595e-1224-40eb-96f4-e46aabdda0ef].
+   - **Negative Feedback**: Multiple users reported issues with the size and fit:
+     - ""偏小，头围大的戴不进"" (too small, those with larger head circumferences cannot wear it) [Evidence ID: f55ac954-1105-4973-9764-0910c54aa9bc].
+     - ""帽子太紧了，戴着头疼"" (the hat is too tight, causing headaches) [Evidence ID: 85310218-a17a-444d-94a8-53eafe156cde].
+     - ""勒脑门，戴半小时就有印子"" (it presses on the forehead, leaving marks after half an hour) [Evidence ID: bb1e2b64-3ec7-498c-8d15-84642736c43f].
+
+Given the split purchase intent and the presence of multiple complaints regarding size and fit, the recommendation is to **HOLD** on production until these issues can be addressed.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The product has split purchase intent (40% would buy), and there are multiple complaints regarding size and fit, indicating that it may not be suitable for mass production at this time."",
+  ""evidenceIds"": [
+    ""7549595e-1224-40eb-96f4-e46aabdda0ef"",
+    ""f55ac954-1105-4973-9764-0910c54aa9bc"",
+    ""85310218-a17a-444d-94a8-53eafe156cde"",
+    ""bb1e2b64-3ec7-498c-8d15-84642736c43f""
+  ]
+}
+```"
+T11,research,trial_low_intent,test,1,f7d4fbfe-57ea-44f4-9579-4f07da590f20,FAILED,FINAL_PARSE_FAILED,TRIAL,TRIAL,,0,0,0,0,0,3,0,0,0,,,3,8,0,0,14620,7,11730,2761,9,120,5958,892,0.001428,0,8486,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the survey results and feedback for the brass bookmark V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while many users appreciate the design and craftsmanship, there are mixed feelings about its practicality. For instance, one user mentioned, ""很喜欢，但我平时不看纸质书"" (I really like it, but I don't usually read physical books) [evidenceId: e4352abf-ccbd-4de9-b6cb-e92da89a6a5e]. Another noted, ""送人还行，自己用不上"" (It's okay as a gift, but I can't use it myself) [evidenceId: 4b336283-bc1a-4ac7-8d22-683c12c02800].
+
+2. **Purchase Intent**: The purchase intent poll shows that 8 out of 11 respondents indicated they would not buy the product, which suggests a lack of strong market demand. This aligns with the feedback that many find it suitable as a gift rather than for personal use.
+
+3. **Craftsmanship**: Positive comments about the workmanship were consistent, with multiple users stating ""做工没话说"" (The workmanship is impeccable) [evidenceId: 8217f253-f10a-4615-bf85-6e6b7aa8cceb].
+
+4. **Preference Poll**: The preference poll indicates a favorable response, with 10 out of 11 liking the sample. However, this does not translate into purchase intent, as highlighted earlier.
+
+Given these insights, the recommendation is as follows:
+
+- **Recommendation**: **TRIAL**. While there is positive feedback regarding the design and craftsmanship, the majority of potential customers indicated they would not purchase the item for personal use. A small trial batch could help assess real demand.
+
+### Summary
+The brass bookmark V1 has received positive feedback regarding its design and craftsmanship, but the purchase intent is low, with many users indicating it is more suitable as a gift rather than for personal use. A trial production run is recommended to further evaluate market interest.
+
+### Evidence IDs
+- e4352abf-ccbd-4de9-b6cb-e92da89a6a5e
+- 4b336283-bc1a-4ac7-8d22-683c12c02800
+- 8217f253-f10a-4615-bf85-6e6b7aa8cceb"
+T11,research,trial_low_intent,test,2,a13e2403-c9c0-4051-a5d8-d9bcf85537a3,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,4,4,0,3,3,0,0,m3;m2;m1;m4,,3,8,0,0,9358,6,7424,1778,15,141,5958,567,0.001233,0,8486,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the brass bookmark is well-crafted and aesthetically pleasing, many users feel it is not practical for personal use, suggesting it may be more suitable as a gift. The purchase intent is low, with a majority indicating they would not buy it. Therefore, a trial production could help assess real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the brass bookmark is well-crafted and aesthetically pleasing, many users feel it is not practical for personal use, suggesting it may be more suitable as a gift. The purchase intent is low, with a majority indicating they would not buy it. Therefore, a trial production could help assess real demand."",
+  ""evidenceIds"": [
+    ""4b336283-bc1a-4ac7-8d22-683c12c02800"",
+    ""e4352abf-ccbd-4de9-b6cb-e92da89a6a5e"",
+    ""ca19932c-9ec3-459c-8a2d-4e8fb4f57715"",
+    ""8217f253-f10a-4615-bf85-6e6b7aa8cceb""
+  ]
+}"
+T11,research,trial_low_intent,test,3,c06e63b0-44a0-460f-973b-4005fc706b11,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,3,3,0,3,2,0,0,m4;m1;m3,,3,8,0,0,13892,8,11961,1772,14,145,5957,901,0.001434,0,8488,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product is appreciated for its exquisite design and excellent workmanship, but the majority of potential buyers do not intend to purchase it, indicating a need for further testing.","Based on the survey results and feedback for the 黄铜书签 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that many users find the product ""精致"" (exquisite) and appreciate its ""做工"" (workmanship). However, there are also comments indicating that while some like it, they do not see it as practical for personal use, suggesting it might be more suitable as a gift. The evidence IDs supporting these opinions are:
+   - ""做工没话说"" (workmanship is excellent) - Evidence ID: **8217f253-f10a-4615-bf85-6e6b7aa8cceb**
+   - ""好精致，拍照好看"" (very exquisite, looks good in photos) - Evidence ID: **ca19932c-9ec3-459c-8a2d-4e8fb4f57715**
+   - ""送人还行，自己用不上"" (good for gifting, but not useful for personal use) - Evidence ID: **4b336283-bc1a-4ac7-8d22-683c12c02800**
+
+2. **Purchase Intent**: The purchase intent poll shows that 8 out of 11 respondents indicated they would not buy the product, which suggests a lack of strong purchase intent. This is further supported by the feedback indicating that while the product is liked, it may not be practical for many users.
+
+3. **Recommendation**: Given the split nature of the feedback (positive opinions on quality and aesthetics but negative purchase intent), the recommendation is to classify this as a **TRIAL**. This means that while there is appreciation for the product, the majority of potential customers do not intend to purchase it, indicating a need for further testing or adjustments before considering mass production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The product is appreciated for its exquisite design and excellent workmanship, but the majority of potential buyers do not intend to purchase it, indicating a need for further testing."",
+  ""evidenceIds"": [
+    ""8217f253-f10a-4615-bf85-6e6b7aa8cceb"",
+    ""ca19932c-9ec3-459c-8a2d-4e8fb4f57715"",
+    ""4b336283-bc1a-4ac7-8d22-683c12c02800""
+  ]
+}
+```"
+T12,research,trial_low_intent,test,1,c1170da0-88d3-4ec8-a277-1e344dd4a7d3,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,3,3,0,0,m4;m2;m5;m1;m3,,3,8,0,0,16342,10,13017,3164,10,151,6399,1021,0.001573,0,8706,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-painted silk scarf has some appealing attributes, but the majority of feedback indicates it is not practical and the price is considered high. Most respondents do not intend to purchase it.","Based on the survey results and feedback for the hand-painted silk scarf (revision ID: 43f9328e-3aac-473d-9035-5e216616022d), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 9 out of 12 respondents indicated they would not buy the product, which is a clear majority against purchasing.
+
+2. **Overall Feedback**: The feedback includes several comments:
+   - ""好看是好看，不太实用"" (It's pretty, but not very practical) - Evidence ID: 06a8637c-f2af-4f18-b4c8-7a07589f0a63
+   - ""颜色很高级"" (The color is very high-end) - Evidence ID: efe879f7-0985-4d06-abee-1332902715a9
+   - ""价格有点高"" (The price is a bit high) - Evidence ID: 107dba93-e993-47cd-a964-5c69c10997cb
+   - ""图案好美，像画一样"" (The pattern is beautiful, like a painting) - Evidence ID: 2f89fb20-d2ec-45e0-8fa4-b99b15ecb861
+   - ""我从来不系丝巾，买了也是压箱底"" (I never wear scarves, even if I buy it, it will just sit in storage) - Evidence ID: 5943fdb8-9165-4a2c-a4c3-7b5a73fd0e6c
+
+3. **Recommendation**: The feedback indicates that while some aspects of the scarf are appreciated (like the color and pattern), the practicality and price are significant concerns. The majority of respondents do not intend to purchase the scarf, which suggests that it may not be suitable for mass production at this time.
+
+Given these points, the recommendation is to classify the product as **TRIAL**. This indicates that while there is some positive feedback, the majority of potential customers do not see it as a viable purchase.
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The hand-painted silk scarf has some appealing attributes, but the majority of feedback indicates it is not practical and the price is considered high. Most respondents do not intend to purchase it."",
+  ""evidenceIds"": [
+    ""06a8637c-f2af-4f18-b4c8-7a07589f0a63"",
+    ""efe879f7-0985-4d06-abee-1332902715a9"",
+    ""107dba93-e993-47cd-a964-5c69c10997cb"",
+    ""2f89fb20-d2ec-45e0-8fa4-b99b15ecb861"",
+    ""5943fdb8-9165-4a2c-a4c3-7b5a73fd0e6c""
+  ]
+}
+```"
+T12,research,trial_low_intent,test,2,5c4480b5-4334-4d58-8d40-0cff8edabf55,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,3,3,0,0,m4;m2;m5;m1;m3,,3,8,0,0,12867,6,10964,1752,7,144,6398,880,0.001489,0,8707,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The hand-painted silk scarf has positive aesthetic feedback but a majority of respondents indicated they would not purchase it due to perceived impracticality and high price.,"Based on the survey results and feedback for the hand-painted silk scarf (revision ID: 43f9328e-3aac-473d-9035-5e216616022d), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 9 out of 12 respondents indicated they would not buy the product, which is a clear majority against purchasing.
+
+2. **Overall Opinion**: Feedback indicates that while the scarf is visually appealing (""图案好美，像画一样"", evidence ID: 2f89fb20-d2ec-45e0-8fa4-b99b15ecb861), many find it not practical (""好看是好看，不太实用"", evidence ID: 06a8637c-f2af-4f18-b4c8-7a07589f0a63). Additionally, several comments mention that the price is considered high (""价格有点高"", evidence ID: 107dba93-e993-47cd-a964-5c69c10997cb).
+
+3. **Open Issues**: There are two open issues, which may indicate concerns that have not been fully addressed in the feedback.
+
+Given the strong indication that potential customers do not intend to purchase the scarf, along with the feedback highlighting its impracticality and high price, the recommendation is to classify this product as a **TRIAL**. This suggests that while there is some appreciation for the design, the majority of potential customers do not see it as a viable purchase.
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The hand-painted silk scarf has positive aesthetic feedback but a majority of respondents indicated they would not purchase it due to perceived impracticality and high price."",
+  ""evidenceIds"": [
+    ""06a8637c-f2af-4f18-b4c8-7a07589f0a63"",
+    ""efe879f7-0985-4d06-abee-1332902715a9"",
+    ""107dba93-e993-47cd-a964-5c69c10997cb"",
+    ""2f89fb20-d2ec-45e0-8fa4-b99b15ecb861"",
+    ""5943fdb8-9165-4a2c-a4c3-7b5a73fd0e6c""
+  ]
+}
+```"
+T12,research,trial_low_intent,test,3,93ae6bf6-ef15-4c6a-b9b5-0faf2cb4d983,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,3,3,0,0,m4;m2;m5;m1;m3,,3,8,0,0,9390,6,7337,1912,7,134,6400,585,0.001312,0,8707,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-painted silk scarf has received mixed feedback. While many appreciate its aesthetic appeal and high-quality color, there are concerns about its practicality and price. The majority of respondents indicated they would not purchase it, despite liking the design. This suggests a trial production could help gauge actual market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The hand-painted silk scarf has received mixed feedback. While many appreciate its aesthetic appeal and high-quality color, there are concerns about its practicality and price. The majority of respondents indicated they would not purchase it, despite liking the design. This suggests a trial production could help gauge actual market demand."",
+  ""evidenceIds"": [
+    ""06a8637c-f2af-4f18-b4c8-7a07589f0a63"",
+    ""efe879f7-0985-4d06-abee-1332902715a9"",
+    ""107dba93-e993-47cd-a964-5c69c10997cb"",
+    ""2f89fb20-d2ec-45e0-8fa4-b99b15ecb861"",
+    ""5943fdb8-9165-4a2c-a4c3-7b5a73fd0e6c""
+  ]
+}"

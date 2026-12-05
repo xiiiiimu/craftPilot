@@ -1,0 +1,316 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C03,research,clear_positive,dev,1,54776822-abab-496a-80a6-c05191344af8,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m5;m4;m1;m3,,3,8,0,0,15701,17,12062,3410,28,201,6580,993,0.001583,0,8787,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the粗陶马克杯 V1 is overwhelmingly positive, with strong purchase intent and only minor workmanship issues.","Based on the survey results and feedback for the粗陶马克杯 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is generally positive. Many users expressed satisfaction with the product, highlighting aspects such as comfort and aesthetics. For example, one user stated, ""手感敦实，拿着舒服"" (The feel is solid, and it's comfortable to hold) [Evidence ID: d83dde50-874f-4abb-9198-0649993c51c4]. Another mentioned, ""价钱ok"" (The price is okay) [Evidence ID: 72a66045-5817-48e6-ba50-27055a2a5f58].
+
+2. **Purchase Intent**: The purchase intent is also favorable, with 8 out of 11 respondents indicating they would buy the product if it were available for sale. This suggests a strong interest in the product among the surveyed group.
+
+3. **Attributes**: 
+   - **Fabric**: No specific complaints were noted regarding the fabric.
+   - **Workmanship**: There was a minor issue mentioned about a small bubble at the bottom of the cup, but it was noted that this does not affect the product's usability [Evidence ID: 6b1b388e-71f1-4079-a8f6-05997965a413].
+   - **Size**: No feedback was specifically provided regarding size.
+   - **Color**: The color received positive remarks, with one user commenting, ""釉色太温柔了吧✨"" (The glaze color is too gentle) [Evidence ID: 08a09a5f-e61b-4177-858e-7eee9ecd4bec].
+   - **Price**: The price was generally accepted as reasonable.
+
+Given the positive feedback, strong purchase intent, and only minor workmanship issues that do not detract from the overall appeal, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the粗陶马克杯 V1 is overwhelmingly positive, with strong purchase intent and only minor workmanship issues."",
+  ""evidenceIds"": [
+    ""d83dde50-874f-4abb-9198-0649993c51c4"",
+    ""72a66045-5817-48e6-ba50-27055a2a5f58"",
+    ""6b1b388e-71f1-4079-a8f6-05997965a413"",
+    ""08a09a5f-e61b-4177-858e-7eee9ecd4bec"",
+    ""6eec33e3-9924-4fd1-ac6e-e5c773515a08""
+  ]
+}
+```"
+C03,research,clear_positive,dev,2,09084204-1888-4dc2-bfef-4817a6e9f4af,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,2,0,0,m2;m5;m4;m1,,3,8,0,0,13283,9,11195,1929,15,144,6580,998,0.001586,0,8787,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the粗陶马克杯 V1 is predominantly positive, with a clear majority indicating they would purchase the product. Minor workmanship issues do not significantly impact overall satisfaction.","Based on the survey results and feedback for the粗陶马克杯 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The majority of feedback is positive. Comments such as ""手感敦实，拿着舒服"" (The feel is solid and comfortable to hold) and ""价钱ok"" (The price is okay) indicate satisfaction with the product. Evidence IDs supporting these opinions include:
+   - ""手感敦实，拿着舒服"" - ID: d83dde50-874f-4abb-9198-0649993c51c4
+   - ""价钱ok"" - ID: 72a66045-5817-48e6-ba50-27055a2a5f58
+
+2. **Purchase Intent**: The purchase intent poll shows that 8 out of 11 respondents indicated they would buy the product, which is a clear majority. This suggests a favorable market response.
+
+3. **Attributes**: 
+   - **Fabric**: No negative feedback was found regarding the fabric.
+   - **Workmanship**: There is a minor issue mentioned about a small bubble at the bottom of the cup (""杯底有个小气泡，不影响"" - The bottom of the cup has a small bubble, but it does not affect it) - ID: 6b1b388e-71f1-4079-a8f6-05997965a413. However, this is not considered a significant defect.
+   - **Size and Color**: Positive comments about the color (""釉色太温柔了吧✨"" - The glaze color is too gentle) - ID: 08a09a5f-e61b-4177-858e-7eee9ecd4bec, indicate that the color is appreciated.
+   - **Price**: The price is viewed positively, with multiple comments affirming that it is acceptable.
+
+Given the positive feedback, clear purchase intent, and the minor issue that does not significantly detract from the product's appeal, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the粗陶马克杯 V1 is predominantly positive, with a clear majority indicating they would purchase the product. Minor workmanship issues do not significantly impact overall satisfaction."",
+  ""evidenceIds"": [
+    ""d83dde50-874f-4abb-9198-0649993c51c4"",
+    ""72a66045-5817-48e6-ba50-27055a2a5f58"",
+    ""6b1b388e-71f1-4079-a8f6-05997965a413"",
+    ""08a09a5f-e61b-4177-858e-7eee9ecd4bec""
+  ]
+}
+```"
+C03,research,clear_positive,dev,3,8d14dca5-5602-4c63-bac3-7934b05546de,FAILED,EVIDENCE_VALIDATION_FAILED,PRODUCE,PRODUCE,,0,0,0,0,0,3,0,0,0,,,3,8,0,0,13926,8,11787,1976,15,148,6580,990,0.001581,0,8786,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the survey results and feedback for the粗陶马克杯 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback is generally positive. Many users expressed satisfaction with comments such as ""手感敦实，拿着舒服"" (The feel is solid and comfortable to hold) [evidenceId: d83dde50-874f-4abb-9198-0649993c51c4] and ""价钱ok"" (The price is okay) [evidenceId: 72a66045-5817-48e6-ba50-27055a2a5f58]. 
+
+2. **Purchase Intent**: The purchase intent poll shows that 8 out of 11 respondents indicated they would buy the product, which is a clear majority [evidenceId: 68163ad3-0ff7-4352-b9b7-be32b3d68aee].
+
+3. **Attributes**: 
+   - **Fabric**: No specific complaints were noted regarding the fabric.
+   - **Workmanship**: There was a minor issue mentioned about a small bubble at the bottom of the cup, but it was stated that it does not affect the product [evidenceId: 6b1b388e-71f1-4079-a8f6-05997965a413].
+   - **Size and Color**: The color was described as ""釉色太温柔了吧✨"" (The glaze color is too gentle) [evidenceId: 08a09a5f-e61b-4177-858e-7eee9ecd4bec], which indicates a subjective preference rather than a defect.
+   - **Price**: The price is generally considered acceptable by the respondents.
+
+Given the positive feedback, strong purchase intent, and the absence of significant defects, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the粗陶马克杯 V1 is predominantly positive, with a strong purchase intent indicated by the majority of respondents. Minor workmanship issues do not detract from overall satisfaction."",
+  ""evidenceIds"": [
+    ""d83dde50-874f-4abb-9198-0649993c51c4"",
+    ""72a66045-5817-48e6-ba50-27055a2a5f58"",
+    ""68163ad3-0ff7-4352-b9b7-be32b3d68aee"",
+    ""6b1b388e-71f1-4079-a8f6-05997965a413"",
+    ""08a09a5f-e61b-4177-858e-7eee9ecd4bec""
+  ]
+}
+```"
+C07,research,revise_attribute,dev,1,79edfc9d-82a1-4e39-af3e-4bed86ec3fe0,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m1;m4;m2;m3,,3,8,0,0,15582,10,12244,3157,13,168,6403,900,0.001501,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather cardholder V1 has positive feedback regarding the leather quality, but there are significant concerns about workmanship, including loose threads, uneven edge finishing, and crooked stitching. These issues need to be addressed before considering mass production.","Based on the survey results and evidence gathered for the leather cardholder V1 (revision ID: dd89695f-24d2-46ec-b6c7-82e4db9a7450), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the leather feels good to the touch, which is a positive aspect (evidence ID: 39f4900a-54b0-4eb5-984d-76e6320d0476). However, there are multiple complaints regarding workmanship, specifically about loose threads (evidence ID: 25f1c714-6036-4e47-aa40-e46cb5ce63c9), uneven edge finishing (evidence ID: 1662bd23-2ff9-473a-8ab2-98a2789875cf), and crooked stitching (evidence ID: a146c4df-880b-46a4-82ac-8f5e931049c3).
+
+2. **Purchase Intent**: The preference poll shows that 8 out of 11 respondents liked the sample, indicating a favorable reception. However, the evidence does not strongly indicate a clear purchase intent, as there are concerns about the quality that may deter potential buyers.
+
+3. **Recommendation**: Given the presence of multiple complaints about workmanship that are not contradicted by positive feedback on the same attributes, the recommendation is to **REVISE** the product. This is due to the concrete, fixable defects reported by multiple individuals.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather cardholder V1 has positive feedback regarding the leather quality, but there are significant concerns about workmanship, including loose threads, uneven edge finishing, and crooked stitching. These issues need to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""39f4900a-54b0-4eb5-984d-76e6320d0476"",
+    ""25f1c714-6036-4e47-aa40-e46cb5ce63c9"",
+    ""1662bd23-2ff9-473a-8ab2-98a2789875cf"",
+    ""a146c4df-880b-46a4-82ac-8f5e931049c3""
+  ]
+}
+```"
+C07,research,revise_attribute,dev,2,2a0a6821-2bc0-43f7-b1df-a4784bf8741a,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m1;m4;m2;m3,,3,8,0,0,14397,8,12363,1880,9,145,6403,895,0.001498,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather cardholder V1 has positive feedback regarding its feel, but there are significant workmanship issues that need to be addressed, including loose threads, crooked stitching, and uneven edge finishing.","Based on the survey results and evidence gathered for the leather cardholder V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the leather feels good to the touch, with multiple comments praising this aspect (evidence ID: 39f4900a-54b0-4eb5-984d-76e6320d0476). However, there are also complaints regarding workmanship, specifically about loose threads (evidence ID: 25f1c714-6036-4e47-aa40-e46cb5ce63c9), uneven edge finishing (evidence ID: 1662bd23-2ff9-473a-8ab2-98a2789875cf), and crooked stitching (evidence ID: a146c4df-880b-46a4-82ac-8f5e931049c3).
+
+2. **Purchase Intent**: The preference poll shows that 8 out of 11 respondents liked the sample, which indicates a positive reception. However, the evidence regarding purchase intent is mixed, with some expressing that they would not buy it due to the defects mentioned.
+
+3. **Defects**: The issues with workmanship (loose threads, crooked stitching, and uneven edge finishing) are reported by multiple individuals and are not contradicted by positive feedback on those attributes. This suggests that these are concrete, fixable defects that need to be addressed before considering mass production.
+
+Given these points, the recommendation is to **REVISE** the product to address the identified defects in workmanship before proceeding to production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather cardholder V1 has positive feedback regarding its feel, but there are significant workmanship issues that need to be addressed, including loose threads, crooked stitching, and uneven edge finishing."",
+  ""evidenceIds"": [
+    ""39f4900a-54b0-4eb5-984d-76e6320d0476"",
+    ""25f1c714-6036-4e47-aa40-e46cb5ce63c9"",
+    ""1662bd23-2ff9-473a-8ab2-98a2789875cf"",
+    ""a146c4df-880b-46a4-82ac-8f5e931049c3""
+  ]
+}
+```"
+C07,research,revise_attribute,dev,3,98bd6f3f-9cd0-4f79-8e8b-73f6216ae25f,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,3,0,0,m1;m4;m2;m3;m5,,3,8,0,0,15267,9,13227,1878,11,151,6403,933,0.001520,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather cardholder V1 has received positive feedback regarding its material and size, but there are multiple reports of workmanship defects that need to be addressed.","Based on the survey results and evidence gathered for the leather cardholder V1 (revision ID: dd89695f-24d2-46ec-b6c7-82e4db9a7450), the following conclusions can be drawn:
+
+1. **Survey Statistics**: The PREFERENCE poll indicates that 8 out of 11 respondents liked the sample, which suggests a generally positive reception.
+
+2. **Overall Opinion**: Feedback highlights that the leather feels good (evidence ID: 39f4900a-54b0-4eb5-984d-76e6320d0476). However, there are multiple reports of defects in workmanship, including:
+   - Several loose threads (evidence ID: 25f1c714-6036-4e47-aa40-e46cb5ce63c9).
+   - Uneven edge finishing (evidence ID: 1662bd23-2ff9-473a-8ab2-98a2789875cf).
+   - Misaligned stitching (evidence ID: a146c4df-880b-46a4-82ac-8f5e931049c3).
+
+3. **Size Feedback**: The size is reported to be just right for holding cards (evidence ID: ed354595-613b-473d-b3ef-2bca01554746).
+
+4. **Purchase Intent**: The evidence does not provide strong indications of purchase intent, as the feedback primarily focuses on the quality and defects rather than a willingness to buy.
+
+Given the presence of multiple reports of fixable defects in workmanship, the recommendation is to **REVISE** the product before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather cardholder V1 has received positive feedback regarding its material and size, but there are multiple reports of workmanship defects that need to be addressed."",
+  ""evidenceIds"": [
+    ""39f4900a-54b0-4eb5-984d-76e6320d0476"",
+    ""25f1c714-6036-4e47-aa40-e46cb5ce63c9"",
+    ""1662bd23-2ff9-473a-8ab2-98a2789875cf"",
+    ""a146c4df-880b-46a4-82ac-8f5e931049c3"",
+    ""ed354595-613b-473d-b3ef-2bca01554746""
+  ]
+}
+```"
+C10,research,revise_attribute,dev,1,f5ddf99c-d8db-4b1b-a351-373ce3643295,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,5,5,0,3,2,0,0,m6;m2;m1;m3;m5,,3,8,0,0,16060,10,12585,3318,9,148,6986,1031,0.001666,0,8938,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The canvas tote bag V1 has generally positive feedback regarding its price, color, and capacity. However, multiple respondents reported discomfort due to the strap being too thin, which needs to be addressed before mass production.","Based on the survey results and feedback for the canvas tote bag V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates a generally positive reception, with comments highlighting that the price is acceptable, the color is attractive, and the bag has a large capacity. However, there are concerns regarding the strap being too thin, which causes discomfort.
+
+2. **Purchase Intent**: The preference poll shows that 9 out of 11 respondents liked the sample, indicating a positive sentiment. However, the feedback also includes comments about discomfort due to the strap's width, which could affect purchase intent.
+
+3. **Key Issues**: 
+   - Positive comments include:
+     - ""价格ok"" (Price is okay) - Evidence ID: **7fbb9be6-87ea-4bc1-af0c-3916f51ca4b5**
+     - ""颜色好看"" (Color is nice) - Evidence ID: **ddb0c5f5-24e7-4677-92f3-37d9fb7336c8**
+     - ""容量很大"" (Capacity is large) - Evidence ID: **7c4f985c-1b97-4ddc-8611-83142cf0ba45**
+   - Negative comments include:
+     - ""带子太细，勒肩膀"" (Strap is too thin, digs into shoulders) - Evidence ID: **4957f988-29af-4417-aa78-ae2e0a1c125b**
+     - ""肩带要是宽一点就完美了"" (If the strap were wider, it would be perfect) - Evidence ID: **08881941-34e9-421f-b0d0-5ce35a6aa878**
+
+Given that there are two significant complaints about the strap width, which are echoed by multiple respondents, this constitutes a concrete, fixable defect. Therefore, the recommendation is to **REVISE** the product to address these issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The canvas tote bag V1 has generally positive feedback regarding its price, color, and capacity. However, multiple respondents reported discomfort due to the strap being too thin, which needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""7fbb9be6-87ea-4bc1-af0c-3916f51ca4b5"",
+    ""ddb0c5f5-24e7-4677-92f3-37d9fb7336c8"",
+    ""7c4f985c-1b97-4ddc-8611-83142cf0ba45"",
+    ""4957f988-29af-4417-aa78-ae2e0a1c125b"",
+    ""08881941-34e9-421f-b0d0-5ce35a6aa878""
+  ]
+}
+```"
+C10,research,revise_attribute,dev,2,357c6851-e5b4-4915-bc36-9e05427dc1c1,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,2,2,0,3,2,0,0,m3;m5,,3,8,0,0,9636,6,7723,1770,10,133,6400,530,0.001278,0,8596,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates a clear issue with the strap being too thin, causing discomfort. Multiple users mentioned that a wider strap would improve the product significantly. This defect is reported by at least two individuals and is not contradicted by positive remarks about other attributes.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a clear issue with the strap being too thin, causing discomfort. Multiple users mentioned that a wider strap would improve the product significantly. This defect is reported by at least two individuals and is not contradicted by positive remarks about other attributes."",
+  ""evidenceIds"": [
+    ""4957f988-29af-4417-aa78-ae2e0a1c125b"",
+    ""08881941-34e9-421f-b0d0-5ce35a6aa878""
+  ]
+}"
+C10,research,revise_attribute,dev,3,af75ff4b-aa76-4d5d-bf6a-af69028ad43e,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,2,2,0,3,2,0,0,m3;m5,,3,8,0,0,9074,6,7079,1827,9,159,6986,525,0.001363,0,8937,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback indicates that while the canvas tote bag has positive attributes such as good color and large capacity, there are significant concerns regarding the strap being too thin, which causes discomfort. This defect has been reported by multiple users and needs to be addressed before considering mass production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates that while the canvas tote bag has positive attributes such as good color and large capacity, there are significant concerns regarding the strap being too thin, which causes discomfort. This defect has been reported by multiple users and needs to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""4957f988-29af-4417-aa78-ae2e0a1c125b"",
+    ""08881941-34e9-421f-b0d0-5ce35a6aa878""
+  ]
+}"
+C11,research,trial_low_intent,dev,1,ea964de1-f622-4ede-a83b-ee2936284034,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m4;m5;m3;m1;m2,,3,8,0,0,12020,6,8741,3151,9,119,6628,638,0.001377,0,8806,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. Positive comments highlight its cuteness and delicacy, but the overall purchase intent is low, suggesting a trial production could be beneficial to test market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. Positive comments highlight its cuteness and delicacy, but the overall purchase intent is low, suggesting a trial production could be beneficial to test market demand."",
+  ""evidenceIds"": [
+    ""4570ae94-a2b3-4fec-b7a3-22b8d5d2e07e"",
+    ""4ef5ff04-6537-472a-bbd5-0d875d68746d"",
+    ""b2c5280d-ee9b-4945-969b-d9d36293dd29"",
+    ""2484de45-1d50-445b-97e1-f8e854701e3e"",
+    ""a70c6d4c-a047-4b4f-a377-217b23da4003""
+  ]
+}"
+C11,research,trial_low_intent,dev,2,7316db9d-8197-426b-adee-9aed0b1a73e0,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m4;m5;m3;m1;m2,,3,8,0,0,10423,6,8501,1796,7,119,6627,627,0.001370,0,8806,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. However, some expressed interest in gifting it, which suggests a potential market for a trial batch.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. However, some expressed interest in gifting it, which suggests a potential market for a trial batch."",
+  ""evidenceIds"": [
+    ""4570ae94-a2b3-4fec-b7a3-22b8d5d2e07e"",
+    ""4ef5ff04-6537-472a-bbd5-0d875d68746d"",
+    ""b2c5280d-ee9b-4945-969b-d9d36293dd29"",
+    ""2484de45-1d50-445b-97e1-f8e854701e3e"",
+    ""a70c6d4c-a047-4b4f-a377-217b23da4003""
+  ]
+}"
+C11,research,trial_low_intent,dev,3,bcec7ef1-a53f-4f57-b9f1-c771a52c3027,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m4;m5;m3;m1;m2,,3,8,0,0,11028,6,8635,2271,8,114,6628,644,0.001380,0,8806,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. However, some expressed that it could be a nice gift. The preference poll shows a strong liking for the sample, but the purchase intent poll indicates a majority would not buy it.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the刺绣手帕 V1 shows that while many people appreciate its design and craftsmanship, there is a significant concern regarding its practicality and purchase intent. Most respondents indicated they would not buy it, citing reasons such as it being impractical for everyday use. However, some expressed that it could be a nice gift. The preference poll shows a strong liking for the sample, but the purchase intent poll indicates a majority would not buy it."",
+  ""evidenceIds"": [
+    ""4570ae94-a2b3-4fec-b7a3-22b8d5d2e07e"",
+    ""4ef5ff04-6537-472a-bbd5-0d875d68746d"",
+    ""b2c5280d-ee9b-4945-969b-d9d36293dd29"",
+    ""2484de45-1d50-445b-97e1-f8e854701e3e"",
+    ""a70c6d4c-a047-4b4f-a377-217b23da4003""
+  ]
+}"
+C14,research,trial_low_intent,dev,1,a3259cf4-9790-4ffd-81c6-797c8a48f7a4,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m2;m1;m5;m4;m3,,3,8,0,0,15720,6,12083,3519,9,109,6639,1021,0.001608,0,8764,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-made soap gift box V1 has positive feedback regarding its scent and packaging, but a significant majority of respondents indicated they would not purchase it due to high price perceptions. A trial batch could help assess real demand.","Based on the survey results and feedback for the hand-made soap gift box V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product has a pleasant scent and attractive packaging. However, there are concerns about the price being perceived as high. Specific comments include:
+   - ""香味好闻"" (The scent is nice) - Evidence ID: **64a6ec0e-821e-41cb-bfd6-67851af1b4db**
+   - ""包装好美"" (The packaging is beautiful) - Evidence ID: **a37d10ad-800f-4e77-bd60-46a3207ed6f9**
+   - ""价格偏高"" (The price is high) - Evidence ID: **6001f968-a4be-46a8-a143-3a7b7342836e**
+
+2. **Purchase Intent**: The purchase intent poll shows that 9 out of 12 respondents indicated they would not buy the product, which suggests a lack of strong purchase intent. This is further supported by comments like:
+   - ""当礼物还行，自己不会买"" (It's okay as a gift, but I wouldn't buy it for myself) - Evidence ID: **a4bdb224-5a46-4e5a-b734-ebda74a2fb9c**
+   - ""喜欢，但超市的皂够用了"" (I like it, but supermarket soap is sufficient) - Evidence ID: **0ea0dde3-a8b9-47ca-9071-15abb8a78457**
+
+3. **Recommendation**: Given the high percentage of respondents indicating they would not purchase the product and the presence of critical feedback regarding the price, the recommendation is to **TRIAL** the product. This means that while there is some positive feedback, the majority of potential customers do not see it as a viable purchase for themselves.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The hand-made soap gift box V1 has positive feedback regarding its scent and packaging, but a significant majority of respondents indicated they would not purchase it due to high price perceptions. A trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""64a6ec0e-821e-41cb-bfd6-67851af1b4db"",
+    ""a37d10ad-800f-4e77-bd60-46a3207ed6f9"",
+    ""6001f968-a4be-46a8-a143-3a7b7342836e"",
+    ""a4bdb224-5a46-4e5a-b734-ebda74a2fb9c"",
+    ""0ea0dde3-a8b9-47ca-9071-15abb8a78457""
+  ]
+}
+```"
+C14,research,trial_low_intent,dev,2,20563005-3768-4763-9378-65538566d829,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m5;m2;m1;m3;m4,,3,8,0,0,12310,6,10261,1909,8,132,6639,862,0.001513,0,8764,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"While there is some positive feedback regarding the fragrance and packaging, the majority of respondents indicated they would not purchase the product due to its high price. A small trial batch could help assess real demand.","Based on the survey results and feedback for the hand-made soap gift box V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while some users appreciate the fragrance and packaging, there are concerns about the price being too high. Positive comments include ""香味好闻"" (the fragrance is nice) and ""包装好美"" (the packaging is beautiful). However, there are also remarks like ""喜欢，但超市的皂够用了"" (I like it, but supermarket soaps are sufficient) and ""当礼物还行，自己不会买"" (it's okay as a gift, but I wouldn't buy it for myself).
+
+2. **Purchase Intent**: The purchase intent poll shows that 9 out of 12 respondents indicated they would not buy the product, which is a significant majority. This suggests a lack of strong purchase intent despite some positive feedback.
+
+3. **Evidence of Concerns**: The feedback highlights a recurring theme regarding the price being perceived as high (evidence ID: 6001f968-a4be-46a8-a143-3a7b7342836e). This concern is echoed by multiple respondents, indicating a potential barrier to purchase.
+
+Given these insights, the recommendation is as follows:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""While there is some positive feedback regarding the fragrance and packaging, the majority of respondents indicated they would not purchase the product due to its high price. A small trial batch could help assess real demand."",
+  ""evidenceIds"": [
+    ""6001f968-a4be-46a8-a143-3a7b7342836e"",
+    ""64a6ec0e-821e-41cb-bfd6-67851af1b4db"",
+    ""a37d10ad-800f-4e77-bd60-46a3207ed6f9"",
+    ""0ea0dde3-a8b9-47ca-9071-15abb8a78457"",
+    ""a4bdb224-5a46-4e5a-b734-ebda74a2fb9c""
+  ]
+}
+```"
+C14,research,trial_low_intent,dev,3,40e19b72-ae0d-45fa-a102-6a570bacc540,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m2;m1;m5;m4;m3,,3,8,0,0,13389,6,11493,1763,9,124,6640,1042,0.001621,0,8764,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The hand-made soap gift box V1 has positive feedback regarding its scent and packaging, but the majority of respondents indicated they would not purchase it due to perceived high pricing. A trial batch is recommended to test market demand.","Based on the survey results and feedback for the hand-made soap gift box V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the product has a pleasant scent and beautiful packaging. However, there are concerns about the price being perceived as high. Specific comments include:
+   - ""香味好闻"" (The scent is nice) - Evidence ID: **64a6ec0e-821e-41cb-bfd6-67851af1b4db**
+   - ""包装好美"" (The packaging is beautiful) - Evidence ID: **a37d10ad-800f-4e77-bd60-46a3207ed6f9**
+   - ""价格偏高"" (The price is high) - Evidence ID: **6001f968-a4be-46a8-a143-3a7b7342836e**
+
+2. **Purchase Intent**: The purchase intent poll shows that 9 out of 12 respondents indicated they would not buy the product, which suggests a lack of strong purchase intent. Comments reflecting this include:
+   - ""当礼物还行，自己不会买"" (It's okay as a gift, but I wouldn't buy it for myself) - Evidence ID: **a4bdb224-5a46-4e5a-b734-ebda74a2fb9c**
+   - ""喜欢，但超市的皂够用了"" (I like it, but supermarket soap is sufficient) - Evidence ID: **0ea0dde3-a8b9-47ca-9071-15abb8a78457**
+
+3. **Recommendation**: Given that the majority of feedback indicates that while the product is liked, the high price and lack of purchase intent are significant barriers. The evidence does not point to any concrete defects in fabric, workmanship, size, or color that would necessitate a revision. However, the split between liking the product and the intent to purchase suggests a **TRIAL** recommendation. This would allow for testing the market demand with a small batch.
+
+Final recommendation:
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The hand-made soap gift box V1 has positive feedback regarding its scent and packaging, but the majority of respondents indicated they would not purchase it due to perceived high pricing. A trial batch is recommended to test market demand."",
+  ""evidenceIds"": [
+    ""64a6ec0e-821e-41cb-bfd6-67851af1b4db"",
+    ""a37d10ad-800f-4e77-bd60-46a3207ed6f9"",
+    ""6001f968-a4be-46a8-a143-3a7b7342836e"",
+    ""a4bdb224-5a46-4e5a-b734-ebda74a2fb9c"",
+    ""0ea0dde3-a8b9-47ca-9071-15abb8a78457""
+  ]
+}
+```"
+C18,research,hold_sparse,dev,1,9077b24e-a485-46e6-b333-4acf261bae47,FAILED,MAX_TURNS_EXCEEDED,HOLD,HOLD,,0,0,0,0,0,1,0,0,0,,,8,8,0,0,11244,8,9294,1722,34,194,11297,379,0.001923,0,19894,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,,
+C18,research,hold_sparse,dev,2,46e861b3-7dfd-4ffe-8920-32669b58a186,FAILED,MAX_TURNS_EXCEEDED,HOLD,HOLD,,0,0,0,0,0,1,0,0,0,,,8,8,0,0,10712,5,8943,1510,37,222,11297,380,0.001923,0,19894,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,,
+C18,research,hold_sparse,dev,3,8a0ccbe8-dbd6-4960-9e8c-d128446ff340,FAILED,MAX_TURNS_EXCEEDED,HOLD,HOLD,,0,0,0,0,0,1,0,0,0,,,8,8,0,0,10621,6,8844,1527,37,213,11297,379,0.001923,0,19894,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,,

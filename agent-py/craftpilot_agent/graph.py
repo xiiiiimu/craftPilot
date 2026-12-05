@@ -11,7 +11,8 @@
   operation key makes a repeated call idempotent); last turn without tool calls and no correction -> ``final``
   (final answers are idempotent per turn id); otherwise -> ``model``.
 * ``model``: builds the messages like ``ContextBuilder`` and calls the Java gateway; the reply is the next turn.
-* ``tools``: runs the turn's tool calls one by one, in ordinal order, through MCP (``ToolBroker.dispatch``).
+* ``tools``: runs the turn's tool calls one by one, in ordinal order, through MCP (``ToolBroker.dispatch``). A tool
+  that ran and failed (``{"ok": false}``) is a result for the model; only a refusal (``{"code"}``) stops the run.
 * ``final``: submits the turn id; ``RETRY`` stores the correction on the turn and goes back to ``model``.
 
 State lives in memory only (no LangGraph checkpointer): the Java database is the only durable copy, and an
@@ -106,12 +107,17 @@ class ResearchAgent:
         results = list(turn.get("toolResults") or [])
         for call in pending_calls(turn):
             result = await self.mcp.call_tool(call["id"], call["name"], _arguments(call["arguments"]))
-            if result.get("isError"):
-                # a broker refusal: Java has failed the run with this code, as the Java loop does
+            structured = _structured(result)
+            failed = isinstance(structured, dict) and structured.get("ok") is False
+            if result.get("isError") and not failed:
+                # a broker refusal ({"code": ...}): Java has failed the run with this code, as the Java loop does
                 code = _error_payload(result).get("code", "TOOL_REFUSED")
                 self.lease.stop(code)
                 raise RunStopped(code)
-            results.append({"callId": call["id"], "status": "SUCCEEDED", "result": _structured(result)})
+            # a tool that ran and failed ({"ok": false, ...}, also isError in MCP) is a result for the model, as
+            # in the Java loop; the run goes on
+            results.append({"callId": call["id"], "status": "FAILED_FINAL" if failed else "SUCCEEDED",
+                            "result": structured})
         turn["toolResults"] = results
         turns[-1] = turn
         return {"turns": turns}

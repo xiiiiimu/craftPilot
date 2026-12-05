@@ -140,6 +140,22 @@ def test_tool_refusal_stops_the_run():
     assert len(tool_calls(java)) == 1 and len(gateway_bodies(java)) == 1
 
 
+def test_a_tool_that_ran_and_failed_goes_back_to_the_model_like_in_the_java_loop():
+    # ToolBroker's {"ok": false, ...} is a tool result, not a refusal: MCP flags it isError, the run goes on
+    failed = {"ok": False, "error": "INVALID_ARGUMENT", "tool": "evidence_search"}
+    java = FakeJava(replies=[reply(calls=[("a", "evidence_search", '{"revisionId": "bad"}'),
+                                          ("b", "survey_get_stats", "{}")]), reply(FINAL)],
+                    tool_results={"evidence_search": failed, "survey_get_stats": {"ok": True}},
+                    finals=[{"outcome": "SUCCEEDED", "finalOutput": {}}])
+
+    assert run_once(java, claim_body()) == "SUCCEEDED"
+
+    assert [c["params"]["_meta"]["craftpilot/callId"] for c in tool_calls(java)] == ["a", "b"]
+    tool_messages = [m for m in gateway_bodies(java)[1]["messages"] if m["role"] == "tool"]
+    assert tool_messages[0] == {"role": "tool", "tool_call_id": "a",
+                                "content": '{"ok": false, "tool": "evidence_search", "error": "INVALID_ARGUMENT"}'}
+
+
 def test_mcp_fence_stops_the_run():
     java = FakeJava(replies=[reply(calls=[("a", "survey_get_stats", "{}")])])
     original = java.mcp

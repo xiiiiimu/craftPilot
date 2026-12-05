@@ -1,0 +1,312 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C22,research,hold_polarized,dev,1,ad46b27d-9a0a-4406-b3a1-ce20e788a635,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,3,3,0,3,2,0,0,m1;m4;m2,,3,8,0,0,14961,130,10967,3483,60,451,6433,829,0.001462,0,8626,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,The product has mixed feedback with a split in purchase intent. Negative comments about its appearance suggest the need for further refinement.,"Based on the survey results and feedback for the ""撞色毛线帽 V1"", the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy it while 5 would not, indicating a split in purchase intent (40% ""will buy"" vs. 60% ""will not buy"").
+
+2. **Overall Opinion**: Feedback includes both positive and negative comments:
+   - Positive: ""配色好可爱"" (The color matching is very cute) - evidence ID: **64932def-5fd4-45a5-9750-5f81b199a617**.
+   - Negative: ""显脸大"" (It makes the face look big) - evidence ID: **f0bbcade-99bb-41ca-aa74-fc1acdb60ef4** and ""配色太扎眼了，像交通灯"" (The color matching is too eye-catching, like a traffic light) - evidence ID: **e560ea84-fa7a-4037-88e4-1a5d8a3f21c1**.
+
+3. **Open Issues**: There are 2 open issues, which may indicate concerns that need addressing before production.
+
+Given the split in purchase intent and the mixed feedback regarding the product's attributes, the recommendation is to **HOLD** the production decision. The evidence does not strongly support a clear majority in favor of production, and the presence of negative feedback regarding the product's appearance suggests that further refinement may be necessary.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The product has mixed feedback with a split in purchase intent. Negative comments about its appearance suggest the need for further refinement."",
+  ""evidenceIds"": [
+    ""64932def-5fd4-45a5-9750-5f81b199a617"",
+    ""f0bbcade-99bb-41ca-aa74-fc1acdb60ef4"",
+    ""e560ea84-fa7a-4037-88e4-1a5d8a3f21c1""
+  ]
+}
+```"
+C22,research,hold_polarized,dev,2,0bc3831c-89c4-4d90-abcd-4faf10a6fc08,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,3,2,0,0,m1;m5;m4;m2,,3,8,0,0,14256,56,12143,1783,45,285,6433,867,0.001485,0,8626,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has mixed feedback with a split purchase intent. While some find it vibrant and suitable for children, others criticize its appearance and color brightness. Open issues also exist.","Based on the survey results and feedback for the ""撞色毛线帽 V1"", the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 4 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy), indicating that the majority of respondents do not intend to purchase the product.
+
+2. **Overall Opinion**: Feedback includes mixed opinions:
+   - Positive comments highlight the hat's vibrant colors and suitability for children (evidence IDs: `64932def-5fd4-45a5-9750-5f81b199a617`, `4af86de9-f0b2-48dc-9ae1-3219946f2ad1`).
+   - Negative feedback points out that the hat makes the face look larger and that the colors are too bright, likening them to traffic lights (evidence IDs: `f0bbcade-99bb-41ca-aa74-fc1acdb60ef4`, `e560ea84-fa7a-4037-88e4-1a5d8a3f21c1`).
+
+3. **Open Issues**: There are 2 open issues, which may indicate concerns that need to be addressed before considering production.
+
+Given the split purchase intent and the presence of negative feedback regarding the product's attributes, the recommendation is to **HOLD** on production. The evidence does not strongly support a clear majority in favor of purchasing, and the mixed opinions suggest that further refinement may be necessary.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The product has mixed feedback with a split purchase intent. While some find it vibrant and suitable for children, others criticize its appearance and color brightness. Open issues also exist."",
+  ""evidenceIds"": [
+    ""64932def-5fd4-45a5-9750-5f81b199a617"",
+    ""4af86de9-f0b2-48dc-9ae1-3219946f2ad1"",
+    ""f0bbcade-99bb-41ca-aa74-fc1acdb60ef4"",
+    ""e560ea84-fa7a-4037-88e4-1a5d8a3f21c1""
+  ]
+}
+```"
+C22,research,hold_polarized,dev,3,a6f62f9b-ac46-4623-8fba-5e42860d7f69,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,3,2,0,0,m1;m5;m2;m4,,3,8,0,0,13345,60,10973,2041,45,286,6433,858,0.001479,0,8626,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has mixed feedback with a split purchase intent. While some appreciate its vibrant colors and suitability as a gift, others find the colors too bright and unflattering. Open issues remain.","Based on the survey results and feedback for the color-blocked knit hat (V1), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy it while 5 would not, indicating a split in interest (40% ""will buy"" vs. 60% ""will not buy""). This suggests uncertainty about the product's market viability.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the hat's vibrant colors and suitability as a gift for children (evidence IDs: 64932def-5fd4-45a5-9750-5f81b199a617, 4af86de9-f0b2-48dc-9ae1-3219946f2ad1).
+   - Negative feedback points out that the colors are too bright and can make the face appear larger (evidence IDs: e560ea84-fa7a-4037-88e4-1a5d8a3f21c1, f0bbcade-99bb-41ca-aa74-fc1acdb60ef4).
+
+3. **Open Issues**: There are 2 open feedback issues, which may indicate concerns that need to be addressed before considering mass production.
+
+Given the split purchase intent and mixed feedback, the recommendation is to **HOLD** on production. The evidence does not strongly support a clear path forward, as there are significant concerns about the product's appeal and marketability.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The product has mixed feedback with a split purchase intent. While some appreciate its vibrant colors and suitability as a gift, others find the colors too bright and unflattering. Open issues remain."",
+  ""evidenceIds"": [
+    ""64932def-5fd4-45a5-9750-5f81b199a617"",
+    ""4af86de9-f0b2-48dc-9ae1-3219946f2ad1"",
+    ""e560ea84-fa7a-4037-88e4-1a5d8a3f21c1"",
+    ""f0bbcade-99bb-41ca-aa74-fc1acdb60ef4""
+  ]
+}
+```"
+C25,research,hold_polarized,dev,1,60e4358a-f4f0-435f-bf66-cdf64710709d,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,4,4,0,0,m3;m1;m2;m4,,3,8,0,0,13283,105,10099,2811,58,315,5729,839,0.001362,0,8308,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the patchwork jacket V1 shows a split in purchase intent and mixed overall opinions, with some praising its artistic design while others find it outdated and difficult to style.","Based on the survey results and feedback for the patchwork jacket V1 (revision ID: 13532c92-6d04-4a18-be75-4a94a740050d), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 6 votes for ""will buy"" and 6 votes for ""will not buy"", indicating uncertainty among potential customers.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the artistic feel and unique style of the jacket (evidence IDs: 063e4bed-7bcc-408d-87f0-d3f882fac50c, 71997b43-357d-4d66-891e-9ba13441d54d).
+   - Negative comments describe it as outdated and difficult to style (evidence IDs: cd61debd-678a-4990-87cf-3df36e4a87c2, 76fcc353-a410-4b77-bcee-ed6ac803b626).
+
+3. **Open Issues**: There is one open issue, which may indicate a defect or concern that has not been addressed.
+
+Given the split purchase intent and mixed feedback, the recommendation is to **HOLD (split)**. This is due to the equal division in purchase intent and the presence of both positive and negative opinions about the product.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback for the patchwork jacket V1 shows a split in purchase intent and mixed overall opinions, with some praising its artistic design while others find it outdated and difficult to style."",
+  ""evidenceIds"": [
+    ""063e4bed-7bcc-408d-87f0-d3f882fac50c"",
+    ""71997b43-357d-4d66-891e-9ba13441d54d"",
+    ""cd61debd-678a-4990-87cf-3df36e4a87c2"",
+    ""76fcc353-a410-4b77-bcee-ed6ac803b626""
+  ]
+}
+```"
+C25,research,hold_polarized,dev,2,294fa8cd-d462-49d7-9761-b176f57a7e9a,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,4,4,0,0,m3;m1;m2;m4,,3,8,0,0,13372,77,11268,1788,45,271,5729,841,0.001364,0,8307,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The patchwork jacket V1 has mixed feedback with a split purchase intent poll. While some appreciate its artistic design, others find it outdated and difficult to style.","Based on the survey results and feedback for the patchwork jacket V1 (revision ID: 13532c92-6d04-4a18-be75-4a94a740050d), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 6 votes for ""will buy"" and 6 votes for ""will not buy"", indicating uncertainty among potential customers.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the artistic feel and unique style of the jacket (evidence IDs: 063e4bed-7bcc-408d-87f0-d3f882fac50c, 71997b43-357d-4d66-891e-9ba13441d54d).
+   - Negative comments describe it as outdated or difficult to style (evidence IDs: cd61debd-678a-4990-87cf-3df36e4a87c2, 76fcc353-a410-4b77-bcee-ed6ac803b626).
+
+3. **Open Issues**: There is one open issue that may need addressing, but specific details were not provided in the survey stats.
+
+Given the split purchase intent and mixed overall opinions, the recommendation is to **HOLD** on production. This is due to the lack of a clear majority in favor of purchasing and the presence of conflicting opinions about the product's appeal.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The patchwork jacket V1 has mixed feedback with a split purchase intent poll. While some appreciate its artistic design, others find it outdated and difficult to style."",
+  ""evidenceIds"": [
+    ""063e4bed-7bcc-408d-87f0-d3f882fac50c"",
+    ""71997b43-357d-4d66-891e-9ba13441d54d"",
+    ""cd61debd-678a-4990-87cf-3df36e4a87c2"",
+    ""76fcc353-a410-4b77-bcee-ed6ac803b626""
+  ]
+}
+```"
+C25,research,hold_polarized,dev,3,b275a1a5-5ea7-45f2-951f-0df1a1ec302f,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,4,4,0,0,m3;m1;m2;m4,,3,8,0,0,13790,24,11630,1869,44,247,5729,855,0.001372,0,8307,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the patchwork jacket V1 is mixed, with equal purchase intent votes for and against buying. Positive comments praise its artistic design, while negative feedback suggests it may be outdated and hard to style.","Based on the survey results and feedback for the patchwork jacket V1 (revision ID: 13532c92-6d04-4a18-be75-4a94a740050d), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 6 votes for ""会买"" (will buy) and 6 votes for ""不会买"" (will not buy), indicating no clear majority.
+
+2. **Overall Opinion**: Feedback includes both positive and negative sentiments:
+   - Positive comments highlight the artistic feel and unique style of the jacket (evidence IDs: 063e4bed-7bcc-408d-87f0-d3f882fac50c, 71997b43-357d-4d66-891e-9ba13441d54d).
+   - Negative comments describe it as outdated and difficult to style (evidence IDs: cd61debd-678a-4990-87cf-3df36e4a87c2, 76fcc353-a410-4b77-bcee-ed6ac803b626).
+
+3. **Open Issues**: There is one open feedback issue, which suggests that there may be concerns that need addressing.
+
+Given the split purchase intent and mixed overall opinions, the recommendation is to **HOLD (split)**. This is due to the lack of a clear majority in purchase intent and the presence of both positive and negative feedback regarding the product.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the patchwork jacket V1 is mixed, with equal purchase intent votes for and against buying. Positive comments praise its artistic design, while negative feedback suggests it may be outdated and hard to style."",
+  ""evidenceIds"": [
+    ""063e4bed-7bcc-408d-87f0-d3f882fac50c"",
+    ""71997b43-357d-4d66-891e-9ba13441d54d"",
+    ""cd61debd-678a-4990-87cf-3df36e4a87c2"",
+    ""76fcc353-a410-4b77-bcee-ed6ac803b626""
+  ]
+}
+```"
+C26,research,version_mix,dev,1,dfc3babd-5b12-410a-91ab-cdc5e4029da3,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,3,3,0,3,3,0,0,m3;m4;m5,,3,8,0,0,15102,55,11747,3077,48,230,5838,826,0.001371,0,8281,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The 牛仔外套 V2 has received positive feedback regarding its comfort, sleeve length, and color. The purchase intent is strong, indicating a favorable market response.","Based on the analysis of the feedback and survey results for the 牛仔外套 V2 (Denim Jacket V2), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The survey indicates a strong purchase intent with 8 votes for ""会买"" (will buy) and only 2 votes for ""不会买"" (will not buy), resulting in a favorable ratio.
+
+2. **Feedback Summary**:
+   - Positive comments highlight that the jacket is soft and comfortable to wear (evidence ID: 6665fa88-6b64-4b5b-bc69-763d085155e6).
+   - The sleeve length is described as just right (evidence ID: 5703b37f-d908-414c-a35e-6ccff162ad16).
+   - The color is also noted to be more appealing (evidence ID: 5b1c2dda-94e3-4043-95ba-758929f776f6).
+
+3. **Open Issues**: There are currently 2 open issues, but no specific defects in fabric, workmanship, size, or color were reported that would necessitate a revision.
+
+Given the positive feedback, strong purchase intent, and absence of significant defects, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The 牛仔外套 V2 has received positive feedback regarding its comfort, sleeve length, and color. The purchase intent is strong, indicating a favorable market response."",
+  ""evidenceIds"": [
+    ""6665fa88-6b64-4b5b-bc69-763d085155e6"",
+    ""5703b37f-d908-414c-a35e-6ccff162ad16"",
+    ""5b1c2dda-94e3-4043-95ba-758929f776f6""
+  ]
+}
+```"
+C26,research,version_mix,dev,2,d29b74b4-1477-450a-83cd-9496b26388fd,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,4,4,0,3,3,0,0,m4;m3;m5;m6,,3,8,0,0,13145,68,10827,2020,43,255,5838,844,0.001382,0,8281,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The 牛仔外套 V2 has received overwhelmingly positive feedback regarding its comfort, fit, and color, with a strong purchase intent of 80%. No significant defects were reported.","Based on the survey results and evidence gathered for the 牛仔外套 V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 8 out of 10 respondents indicated they would buy the product, which is a clear majority (80% ""will buy"").
+
+2. **Feedback Summary**:
+   - Positive comments highlight that the V2 jacket has a good sleeve length (evidence ID: 5703b37f-d908-414c-a35e-6ccff162ad16), is soft and comfortable to wear (evidence ID: 6665fa88-6b64-4b5b-bc69-763d085155e6), and has a more appealing color (evidence ID: 5b1c2dda-94e3-4043-95ba-758929f776f6).
+   - There are no reported defects or negative feedback regarding the fabric, workmanship, size, or color that would necessitate a revision.
+
+3. **Open Issues**: There are currently 2 open issues, but they do not appear to contradict the positive feedback received.
+
+Given the strong positive feedback and clear purchase intent, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The 牛仔外套 V2 has received overwhelmingly positive feedback regarding its comfort, fit, and color, with a strong purchase intent of 80%. No significant defects were reported."",
+  ""evidenceIds"": [
+    ""5703b37f-d908-414c-a35e-6ccff162ad16"",
+    ""6665fa88-6b64-4b5b-bc69-763d085155e6"",
+    ""5b1c2dda-94e3-4043-95ba-758929f776f6"",
+    ""40f8775a-8a45-4f6a-97b9-b0ad486c17cc""
+  ]
+}
+```"
+C26,research,version_mix,dev,3,65bedcc4-4812-41c8-85bb-02928a02f032,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,3,3,0,3,3,0,0,m4;m3;m5,,3,8,0,0,13074,36,10959,1866,42,207,5838,805,0.001359,0,8281,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The 牛仔外套 V2 has received overwhelmingly positive feedback regarding its fit, comfort, and color, along with a strong purchase intent of 80%.","Based on the survey results and evidence gathered for the 牛仔外套 V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll indicates that 8 out of 10 respondents (80%) expressed they would buy the product, which shows strong interest in purchasing.
+
+2. **Positive Feedback**: The feedback highlights several positive attributes:
+   - The sleeve length is described as just right (evidence ID: 5703b37f-d908-414c-a35e-6ccff162ad16).
+   - The jacket is noted to be softer and comfortable to wear (evidence ID: 6665fa88-6b64-4b5b-bc69-763d085155e6).
+   - The color is considered more attractive (evidence ID: 5b1c2dda-94e3-4043-95ba-758929f776f6).
+
+3. **Open Issues**: There are currently 2 open issues, but no specific defects in fabric, workmanship, size, or color have been reported that would necessitate a revision.
+
+Given the strong positive feedback and high purchase intent, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The 牛仔外套 V2 has received overwhelmingly positive feedback regarding its fit, comfort, and color, along with a strong purchase intent of 80%."",
+  ""evidenceIds"": [
+    ""5703b37f-d908-414c-a35e-6ccff162ad16"",
+    ""6665fa88-6b64-4b5b-bc69-763d085155e6"",
+    ""5b1c2dda-94e3-4043-95ba-758929f776f6""
+  ]
+}
+```"
+C29,research,version_mix,dev,1,59bd8624-e73b-418e-85a2-46e1363d68b8,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,2,2,0,0,m6;m4;m5;m3,,3,8,0,0,14401,92,11157,2933,47,264,5757,906,0.001407,0,8296,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The knitted vest V2 has positive feedback regarding its color and sizing, but significant concerns about the fabric pilling quickly. This defect needs to be addressed before mass production.","Based on the feedback and survey results for the knitted vest V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The majority of feedback indicates that the color of the vest is well-received (""V2 颜色好看"" - evidence ID: 7d11f22e-7d50-4e29-a364-54365766b000). However, there are significant concerns regarding the fabric, specifically that it pills quickly (""V2 但是面料起球好快😭"" - evidence ID: b7042c09-58f8-4b0e-9c80-0d8c555406fa; ""V2 起球太严重了"" - evidence ID: 8ac8830c-b720-432b-974f-d2f3792a03bc).
+
+2. **Purchase Intent**: The feedback indicates mixed feelings about purchasing. While some appreciate the design, the fabric issues may deter potential buyers.
+
+3. **Attributes**:
+   - **Fabric**: Multiple comments highlight the pilling issue, which is a significant defect that could affect purchase decisions.
+   - **Workmanship**: No specific negative comments were found regarding workmanship.
+   - **Size**: Feedback indicates that the sizing is normal (""V2 尺码正常了"" - evidence ID: b6c80597-8f2e-48c0-a711-8bdf27596434).
+   - **Color**: The color is positively noted.
+   - **Price**: No specific feedback on price was found.
+
+Given that there are concrete, fixable defects reported by multiple users regarding the fabric, this takes precedence over the positive feedback about the color and the normal sizing. Therefore, the recommendation is to **REVISE** the product to address the fabric quality issues before considering mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The knitted vest V2 has positive feedback regarding its color and sizing, but significant concerns about the fabric pilling quickly. This defect needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""7d11f22e-7d50-4e29-a364-54365766b000"",
+    ""b7042c09-58f8-4b0e-9c80-0d8c555406fa"",
+    ""8ac8830c-b720-432b-974f-d2f3792a03bc"",
+    ""b6c80597-8f2e-48c0-a711-8bdf27596434""
+  ]
+}
+```"
+C29,research,version_mix,dev,2,111b5da8-98c2-4b3f-bad0-58a60608e2c9,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,2,2,0,0,m6;m4;m5,,3,8,0,0,12675,27,10560,1879,45,191,5759,843,0.001369,0,8296,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The knitted vest V2 has positive feedback regarding its color, but significant concerns about fabric pilling were raised by multiple users. This defect needs to be addressed before mass production.","Based on the analysis of the feedback and survey results for the knitted vest V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the color of the vest is well-received, with comments such as ""V2 颜色好看"" (the color is nice) [Evidence ID: 7d11f22e-7d50-4e29-a364-54365766b000]. However, there are significant concerns regarding the fabric, specifically that it pills quickly, as noted in multiple comments like ""V2 但是面料起球好快"" (but the fabric pills quickly) [Evidence ID: b7042c09-58f8-4b0e-9c80-0d8c555406fa] and ""V2 起球太严重了"" (the pilling is too severe) [Evidence ID: 8ac8830c-b720-432b-974f-d2f3792a03bc].
+
+2. **Purchase Intent**: The survey results show a preference poll where 7 out of 11 respondents liked the sample, but there are also open issues that could affect purchase intent. The feedback indicates that while some appreciate the design, the fabric's quality is a major concern that could deter purchases.
+
+3. **Defects**: The complaints about the fabric pilling are reported by multiple individuals and are not contradicted by positive feedback regarding the fabric. This indicates a concrete, fixable defect that needs to be addressed before considering mass production.
+
+Given these points, the recommendation is to **REVISE** the product to address the fabric quality issues before proceeding to production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The knitted vest V2 has positive feedback regarding its color, but significant concerns about fabric pilling were raised by multiple users. This defect needs to be addressed before mass production."",
+  ""evidenceIds"": [
+    ""7d11f22e-7d50-4e29-a364-54365766b000"",
+    ""b7042c09-58f8-4b0e-9c80-0d8c555406fa"",
+    ""8ac8830c-b720-432b-974f-d2f3792a03bc""
+  ]
+}
+```"
+C29,research,version_mix,dev,3,10fd336b-fd85-4b45-83f4-83bd6dd30c28,FAILED,FINAL_PARSE_FAILED,REVISE,REVISE,,0,0,0,0,0,2,0,0,0,,,3,8,0,0,12052,13,9997,1839,41,175,5759,843,0.001369,0,8297,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,,"Based on the feedback and survey results for the knitted vest V2, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the color of the vest is well-received, with comments like ""V2 颜色好看"" (the color is nice) [Evidence ID: 7d11f22e-7d50-4e29-a364-54365766b000]. However, there are significant concerns regarding the fabric, specifically that it pills quickly, as noted in multiple comments: ""V2 但是面料起球好快"" (but the fabric pills quickly) [Evidence ID: b7042c09-58f8-4b0e-9c80-0d8c555406fa] and ""V2 起球太严重了"" (the pilling is too severe) [Evidence ID: 8ac8830c-b720-432b-974f-d2f3792a03bc].
+
+2. **Purchase Intent**: The feedback also reflects a similar sentiment regarding purchase intent, with the same concerns about the fabric being a deterrent for potential buyers. The comments reiterate the issues with pilling, which could lead to a reluctance to purchase despite liking the design.
+
+3. **Size and Fit**: There is a positive note regarding the sizing, with feedback stating ""V2 尺码正常了"" (the size is normal) [Evidence ID: b6c80597-8f2e-48c0-a711-8bdf27596434].
+
+Given these points, the recommendation is as follows:
+
+- **Recommendation**: REVISE
+- **Summary**: The vest has a favorable color and fit, but significant issues with fabric pilling have been reported by multiple users, which need to be addressed before considering mass production.
+- **Evidence IDs**: [""7d11f22e-7d50-4e29-a364-54365766b000"", ""b7042c09-58f8-4b0e-9c80-0d8c555406fa"", ""8ac8830c-b720-432b-974f-d2f3792a03bc"", ""b6c80597-8f2e-48c0-a711-8bdf27596434""]"
+C33,research,clear_positive,dev,1,f030cb93-b8f6-43fd-ab77-fcc1dd149df7,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m4;m2;m3;m1;m5,,3,8,0,0,12182,56,8870,3040,42,230,6482,575,0.001317,0,8720,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade leather wallet V1 is predominantly positive, with multiple users expressing a willingness to purchase it. Key attributes such as workmanship and fabric quality received favorable comments, and the majority of the purchase intent poll indicates that most respondents would buy the product.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback on the handmade leather wallet V1 is predominantly positive, with multiple users expressing a willingness to purchase it. Key attributes such as workmanship and fabric quality received favorable comments, and the majority of the purchase intent poll indicates that most respondents would buy the product."",
+  ""evidenceIds"": [
+    ""210df5fb-6b94-4a76-aacf-109e78384bec"",
+    ""5a8b8a7c-2eeb-430e-be18-f53d3fb4185f"",
+    ""ef82bce7-6b4a-4b7f-be5b-1d96d41d4d2f"",
+    ""3aed0690-aa3c-4609-8087-2fd07cc1e63c"",
+    ""a1fb8f60-a81e-4a63-afff-9f5627592ffa""
+  ]
+}"
+C33,research,clear_positive,dev,2,3c91ace8-3cd6-448a-87d2-b1a721fd2643,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m2;m4;m3;m1;m5,,3,8,0,0,10043,66,7850,1868,46,279,6482,582,0.001322,0,8720,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the handmade leather wallet V1 is overwhelmingly positive, with multiple comments praising its craftsmanship, material quality, and functionality. The purchase intent poll shows a strong majority (10 out of 12) indicating they would buy it. There are no significant defects reported that would warrant a revision.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the handmade leather wallet V1 is overwhelmingly positive, with multiple comments praising its craftsmanship, material quality, and functionality. The purchase intent poll shows a strong majority (10 out of 12) indicating they would buy it. There are no significant defects reported that would warrant a revision."",
+  ""evidenceIds"": [
+    ""5a8b8a7c-2eeb-430e-be18-f53d3fb4185f"",
+    ""210df5fb-6b94-4a76-aacf-109e78384bec"",
+    ""ef82bce7-6b4a-4b7f-be5b-1d96d41d4d2f"",
+    ""3aed0690-aa3c-4609-8087-2fd07cc1e63c"",
+    ""a1fb8f60-a81e-4a63-afff-9f5627592ffa""
+  ]
+}"
+C33,research,clear_positive,dev,3,008e106f-8156-4cf5-acfb-b40449b03eb0,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m4;m3;m1;m2;m5,,3,8,0,0,10670,52,8282,2106,45,237,6481,613,0.001340,0,8721,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade leather wallet V1 is generally positive, with many users expressing that they like the product and would consider purchasing it. However, there are concerns about the price being slightly high, which may deter some potential buyers. The purchase intent poll shows a strong inclination to buy, but there are also indications that some users might not proceed with the purchase due to the price. Therefore, a trial production run is recommended to gauge actual market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the handmade leather wallet V1 is generally positive, with many users expressing that they like the product and would consider purchasing it. However, there are concerns about the price being slightly high, which may deter some potential buyers. The purchase intent poll shows a strong inclination to buy, but there are also indications that some users might not proceed with the purchase due to the price. Therefore, a trial production run is recommended to gauge actual market demand."",
+  ""evidenceIds"": [
+    ""210df5fb-6b94-4a76-aacf-109e78384bec"",
+    ""ef82bce7-6b4a-4b7f-be5b-1d96d41d4d2f"",
+    ""3aed0690-aa3c-4609-8087-2fd07cc1e63c"",
+    ""5a8b8a7c-2eeb-430e-be18-f53d3fb4185f"",
+    ""a1fb8f60-a81e-4a63-afff-9f5627592ffa""
+  ]
+}"

@@ -1,0 +1,196 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,final_summary,raw_final_content
+C24,research,hold_polarized,dev,1,8b659d68-9d7f-48d0-a8cf-87752cf41bdc,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m4;m2;m3;m1,,3,8,0,0,15103,102,11428,3183,49,443,5869,926,0.001436,0,8261,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The earrings have multiple reports of snagging hair and being too exaggerated, which are concrete defects. This outweighs the split purchase intent.","Based on the survey results and feedback for the 流苏耳环 V1, the analysis is as follows:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 people would buy it while 6 would not, indicating a split in purchase intent (40% ""will buy"" vs. 60% ""will not buy"").
+
+2. **Feedback Summary**:
+   - **Negative Feedback**:
+     - Several users reported that the earrings ""勾头发，勾得疼"" (they snag hair and are painful) [Evidence ID: a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a].
+     - Others mentioned that they are ""太夸张了，戴不出去"" (too exaggerated, can't wear them) [Evidence ID: d912b580-ba90-43dd-9a61-d78fcc107383].
+   - **Positive Feedback**:
+     - Some users found them ""显脸小"" (make the face look smaller) [Evidence ID: 405e4b49-810a-4b61-9ba1-9498106265d0] and ""好仙"" (very fairy-like) [Evidence ID: 3a34b028-3e03-4ee0-987e-5756edbd1cbf].
+
+3. **Recommendation**:
+   - The negative feedback regarding snagging hair and being too exaggerated is reported by multiple users, which constitutes a concrete defect. This takes precedence over the split purchase intent.
+   - Therefore, the recommendation is to **REVISE** the product to address these issues.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The earrings have multiple reports of snagging hair and being too exaggerated, which are concrete defects. This outweighs the split purchase intent."",
+  ""evidenceIds"": [
+    ""a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a"",
+    ""d912b580-ba90-43dd-9a61-d78fcc107383"",
+    ""405e4b49-810a-4b61-9ba1-9498106265d0"",
+    ""3a34b028-3e03-4ee0-987e-5756edbd1cbf""
+  ]
+}
+```"
+C24,research,hold_polarized,dev,2,e3a49feb-ef8b-41b1-b4c2-a7e7ee3688d6,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m4;m2;m3;m1,,3,8,0,0,14038,87,11526,2150,45,317,5869,945,0.001448,0,8261,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has notable complaints regarding comfort and design, with a split in purchase intent. Multiple users reported issues that need to be addressed before considering production.","Based on the survey results and feedback for the 流苏耳环 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 people would buy the product while 6 would not, indicating a split in interest (40% ""will buy"" vs. 60% ""will not buy""). This suggests uncertainty about the product's market viability.
+
+2. **Feedback Summary**:
+   - Several comments indicate issues with the product:
+     - ""勾头发，勾得疼"" (It pulls on hair and is painful) - Evidence ID: **a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a**
+     - ""太夸张了，戴不出去"" (It's too exaggerated, can't wear it out) - Evidence ID: **d912b580-ba90-43dd-9a61-d78fcc107383**
+   - Positive feedback includes:
+     - ""显脸小"" (Makes the face look smaller) - Evidence ID: **405e4b49-810a-4b61-9ba1-9498106265d0**
+     - ""好仙"" (Very fairy-like) - Evidence ID: **3a34b028-3e03-4ee0-987e-5756edbd1cbf**
+
+3. **Recommendation**:
+   - There are concrete complaints regarding the product's design (painful to wear and too exaggerated), which are reported by multiple users. This indicates a need for revision rather than proceeding to production.
+   - The split in purchase intent further supports the decision to hold off on production until these issues are addressed.
+
+Final recommendation: **REVISE**.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has notable complaints regarding comfort and design, with a split in purchase intent. Multiple users reported issues that need to be addressed before considering production."",
+  ""evidenceIds"": [
+    ""a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a"",
+    ""d912b580-ba90-43dd-9a61-d78fcc107383"",
+    ""405e4b49-810a-4b61-9ba1-9498106265d0"",
+    ""3a34b028-3e03-4ee0-987e-5756edbd1cbf""
+  ]
+}
+```"
+C24,research,hold_polarized,dev,3,6c1b8798-2ccd-43e3-a7aa-c3c53ee5e97f,SUCCEEDED,,HOLD,HOLD|TRIAL,REVISE,0,0,4,4,0,4,4,0,0,m4;m2;m3;m1,,3,8,0,0,14234,87,11949,1921,52,312,5869,947,0.001449,0,8261,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The product has comfort and wearability issues, with multiple reports of it pulling on hair and being too exaggerated for regular use. Positive feedback exists, but the defects take precedence.","Based on the survey results and feedback for the 流苏耳环 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 5 people would buy the product while 6 would not, indicating a split in interest (11 total votes). This suggests uncertainty about the product's market viability.
+
+2. **Feedback Summary**:
+   - Several comments indicate issues with the product:
+     - ""勾头发，勾得疼"" (It pulls on the hair and is painful) - Evidence ID: **a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a**
+     - ""太夸张了，戴不出去"" (It's too exaggerated, can't wear it out) - Evidence ID: **d912b580-ba90-43dd-9a61-d78fcc107383**
+   - Positive feedback includes:
+     - ""显脸小"" (Makes the face look smaller) - Evidence ID: **405e4b49-810a-4b61-9ba1-9498106265d0**
+     - ""好仙"" (Looks ethereal) - Evidence ID: **3a34b028-3e03-4ee0-987e-5756edbd1cbf**
+
+3. **Recommendation**: The negative feedback regarding the product's comfort and wearability (specifically the pain caused by the design and its impracticality for everyday use) suggests that there are concrete defects that need to be addressed. Since these issues were reported by multiple individuals and are not contradicted by positive feedback on the same attributes, the recommendation is to **REVISE** the product.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The product has comfort and wearability issues, with multiple reports of it pulling on hair and being too exaggerated for regular use. Positive feedback exists, but the defects take precedence."",
+  ""evidenceIds"": [
+    ""a9b13d1f-39e9-4ab9-8f4c-221f7c1fab5a"",
+    ""d912b580-ba90-43dd-9a61-d78fcc107383"",
+    ""405e4b49-810a-4b61-9ba1-9498106265d0"",
+    ""3a34b028-3e03-4ee0-987e-5756edbd1cbf""
+  ]
+}
+```"
+C28,research,version_mix,dev,1,936ea0f0-3788-4c98-bbca-adba95740d08,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,3,3,0,3,3,0,0,m5;m4;m3,,3,8,0,0,10484,26,7399,2813,44,228,5255,557,0.001122,0,7934,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the leather wallet V2 is overwhelmingly positive, with a strong purchase intent indicated by the majority of respondents expressing they would buy it. Specific comments highlight the quality of workmanship and improvements in the product's finishing. The active evidence supports a favorable overall opinion, with no significant defects reported.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the leather wallet V2 is overwhelmingly positive, with a strong purchase intent indicated by the majority of respondents expressing they would buy it. Specific comments highlight the quality of workmanship and improvements in the product's finishing. The active evidence supports a favorable overall opinion, with no significant defects reported."",
+  ""evidenceIds"": [
+    ""1eee8950-d438-4f0e-bdbc-c6a02bbc155b"",
+    ""67d6d072-51e1-467b-9ec8-20809b2f2cb4"",
+    ""512216e9-4c85-4a39-a051-9404179c0f59""
+  ]
+}"
+C28,research,version_mix,dev,2,9196436a-c28d-438c-968d-345fb93901ea,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,3,3,0,3,3,0,0,m5;m4;m3,,3,8,0,0,12125,34,9941,1904,44,236,5255,795,0.001265,0,7934,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The leather wallet V2 has received strong positive feedback and purchase intent, with 90% of respondents indicating they would buy it. The workmanship and finishing have been particularly praised.","Based on the survey results and evidence gathered for the leather wallet V2, here is the analysis:
+
+1. **Purchase Intent**: The purchase intent poll shows that 9 out of 10 respondents indicated they would buy the wallet, which is a strong positive indicator.
+
+2. **Overall Opinion**: Feedback indicates a generally positive sentiment towards the wallet:
+   - Evidence ID **1eee8950-d438-4f0e-bdbc-c6a02bbc155b**: ""V2 想买"" (V2 is desirable to buy).
+   - Evidence ID **67d6d072-51e1-467b-9ec8-20809b2f2cb4**: ""V2 做工没话说"" (The workmanship of V2 is impeccable).
+   - Evidence ID **512216e9-4c85-4a39-a051-9404179c0f59**: ""V2 边油平整多了👍"" (The edge finishing of V2 is much better).
+
+3. **Open Issues**: There is one open issue, but the positive feedback and strong purchase intent outweigh this concern.
+
+Given the overwhelmingly positive feedback and strong purchase intent, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The leather wallet V2 has received strong positive feedback and purchase intent, with 90% of respondents indicating they would buy it. The workmanship and finishing have been particularly praised."",
+  ""evidenceIds"": [
+    ""1eee8950-d438-4f0e-bdbc-c6a02bbc155b"",
+    ""67d6d072-51e1-467b-9ec8-20809b2f2cb4"",
+    ""512216e9-4c85-4a39-a051-9404179c0f59""
+  ]
+}
+```"
+C28,research,version_mix,dev,3,72af63d9-2eef-4d22-ae17-c8c0626e62b4,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,3,3,0,3,3,0,0,m5;m4;m3,,3,8,0,0,10630,38,8437,1889,45,259,5255,573,0.001132,0,7934,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the leather wallet V2 is overwhelmingly positive, with clear purchase intent indicated by the majority of respondents expressing a desire to buy it. Key attributes such as workmanship and finishing have received praise, with multiple users stating that the wallet's construction is excellent and the edge finishing has improved. The purchase intent poll shows 90% of respondents are willing to buy the product.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the leather wallet V2 is overwhelmingly positive, with clear purchase intent indicated by the majority of respondents expressing a desire to buy it. Key attributes such as workmanship and finishing have received praise, with multiple users stating that the wallet's construction is excellent and the edge finishing has improved. The purchase intent poll shows 90% of respondents are willing to buy the product."",
+  ""evidenceIds"": [
+    ""1eee8950-d438-4f0e-bdbc-c6a02bbc155b"",
+    ""67d6d072-51e1-467b-9ec8-20809b2f2cb4"",
+    ""512216e9-4c85-4a39-a051-9404179c0f59""
+  ]
+}"
+C32,research,clear_positive,dev,1,02aa9a1d-9539-44dc-aaee-4a78f3c03e05,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m5;m1;m2;m4;m3,,3,8,0,0,12531,18,8470,3807,46,208,6423,603,0.001326,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the attractive glaze color, good hand feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, demonstrating strong demand.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback on the handmade ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the attractive glaze color, good hand feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, demonstrating strong demand."",
+  ""evidenceIds"": [
+    ""b0387930-9d33-4c36-b3ff-71e09456e3a0"",
+    ""21e4f61c-b252-4478-8df2-c3e764aede1c"",
+    ""b1bc41d7-970d-4829-9fcb-ea80e3823039"",
+    ""defca468-e8ad-4afe-a930-094d26a3a136"",
+    ""5974de53-abd3-4a86-98dc-00898b13c4f7""
+  ]
+}"
+C32,research,clear_positive,dev,2,6e174c64-01cf-47b6-87fe-1e218f8658e1,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m5;m1;m2;m4;m3,,3,8,0,0,10061,42,7873,1891,44,253,6423,608,0.001329,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the attractive glaze color, good handling feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, which supports the decision to proceed with production.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback on the handmade ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the attractive glaze color, good handling feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, which supports the decision to proceed with production."",
+  ""evidenceIds"": [
+    ""b0387930-9d33-4c36-b3ff-71e09456e3a0"",
+    ""21e4f61c-b252-4478-8df2-c3e764aede1c"",
+    ""b1bc41d7-970d-4829-9fcb-ea80e3823039"",
+    ""defca468-e8ad-4afe-a930-094d26a3a136"",
+    ""5974de53-abd3-4a86-98dc-00898b13c4f7""
+  ]
+}"
+C32,research,clear_positive,dev,3,e1c76190-0a64-4e55-875b-94a7a58ce95d,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m5;m1;m2;m4;m3,,3,8,0,0,9974,81,7796,1857,46,275,6423,609,0.001329,0,8681,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback for the hand-crafted ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the appealing glaze color, good handling feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, which supports the decision to proceed with production.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the hand-crafted ceramic cup V1 is predominantly positive, with a majority expressing a willingness to purchase. Key positive comments highlight the appealing glaze color, good handling feel, and reasonable price. The purchase intent poll shows 9 out of 11 respondents indicating they would buy the product, which supports the decision to proceed with production."",
+  ""evidenceIds"": [
+    ""b0387930-9d33-4c36-b3ff-71e09456e3a0"",
+    ""21e4f61c-b252-4478-8df2-c3e764aede1c"",
+    ""b1bc41d7-970d-4829-9fcb-ea80e3823039"",
+    ""defca468-e8ad-4afe-a930-094d26a3a136"",
+    ""5974de53-abd3-4a86-98dc-00898b13c4f7""
+  ]
+}"
+C35,research,clear_positive,dev,1,35d68860-fb22-4dd7-9699-279738fba9bf,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m3;m5;m1;m4;m2,,3,8,0,0,10833,104,7347,3180,43,263,6427,600,0.001324,0,8699,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is generally positive, with many praising its sophisticated scent and exquisite packaging. However, there are concerns about a slight imperfection in the cup's edge. The purchase intent poll shows that while most respondents would buy the product, there are still some who would not, indicating a need for a trial batch to gauge real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is generally positive, with many praising its sophisticated scent and exquisite packaging. However, there are concerns about a slight imperfection in the cup's edge. The purchase intent poll shows that while most respondents would buy the product, there are still some who would not, indicating a need for a trial batch to gauge real demand."",
+  ""evidenceIds"": [
+    ""f2f06dc7-0b10-4206-9487-1529943654b7"",
+    ""a1e7562d-8a9e-416d-8630-11d78dc035e0"",
+    ""23d4b219-2d68-422c-a750-5f1dbabea119"",
+    ""0254e692-9b13-40b1-931c-dd79c0bc9416"",
+    ""3fc37947-a0b4-435f-9364-81ecbe7b31c8""
+  ]
+}"
+C35,research,clear_positive,dev,2,6c9817a8-e5eb-4c50-9ef5-19730c54f0ce,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m3;m5;m1;m4;m2,,3,8,0,0,9367,40,7257,1861,44,205,6428,615,0.001333,0,8699,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is generally positive, with many praising its sophisticated scent and exquisite packaging. However, there is a notable concern regarding the slight unevenness of the cup's edge. While the majority of the purchase intent poll indicates that people would buy the product, there are also indications that some potential customers may not find it practical or necessary to purchase. Therefore, a small trial batch is recommended to test real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is generally positive, with many praising its sophisticated scent and exquisite packaging. However, there is a notable concern regarding the slight unevenness of the cup's edge. While the majority of the purchase intent poll indicates that people would buy the product, there are also indications that some potential customers may not find it practical or necessary to purchase. Therefore, a small trial batch is recommended to test real demand."",
+  ""evidenceIds"": [
+    ""f2f06dc7-0b10-4206-9487-1529943654b7"",
+    ""a1e7562d-8a9e-416d-8630-11d78dc035e0"",
+    ""23d4b219-2d68-422c-a750-5f1dbabea119"",
+    ""0254e692-9b13-40b1-931c-dd79c0bc9416"",
+    ""3fc37947-a0b4-435f-9364-81ecbe7b31c8""
+  ]
+}"
+C35,research,clear_positive,dev,3,7d358996-a8b0-49dd-ae77-c53bbe6e855c,SUCCEEDED,,PRODUCE,PRODUCE,TRIAL,0,0,5,5,0,3,3,0,0,m3;m5;m1;m4;m2,,3,8,0,0,10054,34,7880,1913,55,206,6427,605,0.001327,0,8699,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,"The feedback on the handmade scented candle V1 is generally positive, with many users appreciating the fragrance and packaging. However, there are concerns about a slight defect in the cup's edge, which could affect purchase intent. The purchase intent poll shows a strong inclination to buy, but some users indicated they might not buy due to practical reasons. A small trial batch is recommended to test real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback on the handmade scented candle V1 is generally positive, with many users appreciating the fragrance and packaging. However, there are concerns about a slight defect in the cup's edge, which could affect purchase intent. The purchase intent poll shows a strong inclination to buy, but some users indicated they might not buy due to practical reasons. A small trial batch is recommended to test real demand."",
+  ""evidenceIds"": [
+    ""f2f06dc7-0b10-4206-9487-1529943654b7"",
+    ""a1e7562d-8a9e-416d-8630-11d78dc035e0"",
+    ""23d4b219-2d68-422c-a750-5f1dbabea119"",
+    ""0254e692-9b13-40b1-931c-dd79c0bc9416"",
+    ""3fc37947-a0b4-435f-9364-81ecbe7b31c8""
+  ]
+}"

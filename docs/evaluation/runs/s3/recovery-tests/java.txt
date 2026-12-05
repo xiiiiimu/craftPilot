@@ -1,0 +1,8 @@
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.68 s -- in com.craftpilot.AgentLoopFailFencingTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.00 s -- in com.craftpilot.ExternalFinalAnswerTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.29 s -- in com.craftpilot.ExternalMcpServerTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.68 s -- in com.craftpilot.ExternalModelGatewayTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.85 s -- in com.craftpilot.ExternalWorkerClaimTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.106 s -- in com.craftpilot.OrphanReservationRecoveryTest
+[INFO] Tests run: 64, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
