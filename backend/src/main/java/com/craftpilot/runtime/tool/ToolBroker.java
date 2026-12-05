@@ -258,7 +258,7 @@ public class ToolBroker {
             case "survey_get_stats" -> surveyStats(merchant, surveyId, ticketId, uuid(args, "revisionId"), toolVersion);
             case "evidence_search" -> evidenceSearch(actor, merchant, surveyId, ticketId,
                     uuid(args, "revisionId"), text(args, "query"), args.path("topK").asInt(5));
-            case "evidence_verify" -> evidenceVerify(actor, merchant, surveyId, uuid(args, "evidenceId"));
+            case "evidence_verify" -> evidenceVerify(actor, merchant, surveyId, ticketId, uuid(args, "evidenceId"));
             case "vision_get_comparison" -> visionComparison(merchant, surveyId, uuid(args, "comparisonId"));
             case "mcp_material_lookup" -> mcpMaterialLookup(merchant, surveyId, runId, taskId, args);
             default -> throw ApiFailure.forbidden();
@@ -397,8 +397,10 @@ public class ToolBroker {
         return Map.of("retrievalMode", result.retrievalMode(), "hits", hits);
     }
 
-    private Map<String, Object> evidenceVerify(UUID actor, UUID merchant, UUID surveyId, UUID evidenceId) {
-        var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(List.of(evidenceId)));
+    private Map<String, Object> evidenceVerify(UUID actor, UUID merchant, UUID surveyId, UUID ticketId,
+                                               UUID evidenceId) {
+        var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
+                new EvidenceVerifyRequest(List.of(evidenceId)));
         return Map.of(
                 "evidenceId", evidenceId,
                 "valid", verified.validIds().contains(evidenceId),
