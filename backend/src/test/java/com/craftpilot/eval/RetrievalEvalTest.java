@@ -21,20 +21,36 @@ class RetrievalEvalTest {
     void aPerfectRankingScoresOne() {
         RetrievalEval.Scores s = RetrievalEval.score(List.of("a", "b", "c", "d", "e", "x"), Set.of("a", "b", "c", "d", "e", "f"));
 
-        assertThat(s.recallAt5()).isEqualTo(1.0);
         assertThat(s.precisionAt5()).isEqualTo(1.0);
+        assertThat(s.ndcgAt5()).isCloseTo(1.0, within(1e-9));
         assertThat(s.reciprocalRank()).isEqualTo(1.0);
-        assertThat(s.recallAt10()).isCloseTo(5.0 / 6, within(1e-9));
+        assertThat(s.precisionAt10()).isCloseTo(5.0 / 10, within(1e-9));
     }
 
     @Test
-    void recallIsCappedAtKWhenThereAreMoreRelevantItemsThanSlots() {
-        // 30 relevant items, top 5 all relevant: standard recall would be 5/30, capped recall is 5/5
+    void ndcgRewardsRelevantItemsHigherUp() {
         Set<String> relevant = Set.copyOf(java.util.stream.IntStream.range(0, 30).mapToObj(i -> "r" + i).toList());
-        RetrievalEval.Scores s = RetrievalEval.score(List.of("r1", "r2", "r3", "r4", "r5"), relevant);
+        // relevant at ranks 1 and 3 of 5; ideal has 5 relevant (30 >= 5)
+        double ideal = 1 + 1 / log2(3) + 1 / log2(4) + 1 / log2(5) + 1 / log2(6);
+        RetrievalEval.Scores top = RetrievalEval.score(List.of("r1", "x", "r2", "y", "z"), relevant);
+        RetrievalEval.Scores low = RetrievalEval.score(List.of("x", "y", "z", "r1", "r2"), relevant);
 
-        assertThat(s.recallAt5()).isEqualTo(1.0);
-        assertThat(s.relevantCount()).isEqualTo(30);
+        assertThat(top.ndcgAt5()).isCloseTo((1 + 1 / log2(4)) / ideal, within(1e-9));
+        assertThat(low.ndcgAt5()).isLessThan(top.ndcgAt5());
+        assertThat(top.precisionAt5()).isEqualTo(low.precisionAt5());
+        assertThat(top.relevantCount()).isEqualTo(30);
+    }
+
+    @Test
+    void ndcgIdealUsesOnlyAsManySlotsAsThereAreRelevantItems() {
+        RetrievalEval.Scores s = RetrievalEval.score(List.of("a", "x", "y"), Set.of("a"));
+
+        assertThat(s.ndcgAt5()).isCloseTo(1.0, within(1e-9));
+        assertThat(s.precisionAt5()).isCloseTo(1.0 / 5, within(1e-9));
+    }
+
+    private static double log2(double x) {
+        return Math.log(x) / Math.log(2);
     }
 
     @Test
@@ -42,7 +58,6 @@ class RetrievalEvalTest {
         RetrievalEval.Scores s = RetrievalEval.score(List.of("x", "y", "b", "a"), Set.of("a", "b"));
 
         assertThat(s.reciprocalRank()).isCloseTo(1.0 / 3, within(1e-9));
-        assertThat(s.recallAt5()).isEqualTo(1.0);
         assertThat(s.precisionAt5()).isCloseTo(2.0 / 5, within(1e-9));
     }
 
@@ -50,7 +65,8 @@ class RetrievalEvalTest {
     void nothingRelevantRetrievedScoresZero() {
         RetrievalEval.Scores s = RetrievalEval.score(List.of("x", "y"), Set.of("a"));
 
-        assertThat(s.recallAt5()).isZero();
+        assertThat(s.precisionAt5()).isZero();
+        assertThat(s.ndcgAt5()).isZero();
         assertThat(s.reciprocalRank()).isZero();
     }
 
@@ -59,7 +75,6 @@ class RetrievalEvalTest {
         // several opinions (or chunks) of one message: the message is one item
         RetrievalEval.Scores s = RetrievalEval.score(List.of("a", "a", "a", "a", "a", "b"), Set.of("a", "b"));
 
-        assertThat(s.recallAt5()).isEqualTo(1.0);
         assertThat(s.precisionAt5()).isCloseTo(2.0 / 5, within(1e-9));
         assertThat(s.retrieved()).isEqualTo(2);
     }
@@ -104,6 +119,7 @@ class RetrievalEvalTest {
                 RetrievalEval.score(List.of("a"), Set.of("a")),
                 RetrievalEval.score(List.of("x"), Set.of("a"))));
 
-        assertThat(mean).containsEntry("recall_at_5", 0.5).containsEntry("mrr", 0.5);
+        assertThat(mean).containsEntry("precision_at_5", 0.1).containsEntry("ndcg_at_5", 0.5)
+                .containsEntry("mrr", 0.5).doesNotContainKey("recall_at_5");
     }
 }

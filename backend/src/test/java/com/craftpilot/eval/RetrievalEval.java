@@ -38,11 +38,12 @@ final class RetrievalEval {
             new Query("Q12", "价格", "price", "zh"));
 
     /**
-     * Metrics of one query. Recall@k is capped: hits in the top k divided by min(|relevant|, k), because every
-     * attribute has 29-48 relevant items and plain recall@5 could never exceed 5/29. With at least k relevant items it
-     * equals precision@k.
+     * Metrics of one query (binary relevance). Precision@k: relevant items in the top k divided by k. nDCG@5:
+     * DCG of the top 5 divided by the DCG of an ideal list with min(|relevant|, 5) relevant items first. Reciprocal
+     * rank: 1 / rank of the first relevant item, 0 if none. Recall is not reported: every attribute has 29-48
+     * relevant items, so recall@5 could never exceed 5/29.
      */
-    record Scores(double recallAt5, double recallAt10, double precisionAt5, double reciprocalRank, int relevantCount,
+    record Scores(double precisionAt5, double precisionAt10, double ndcgAt5, double reciprocalRank, int relevantCount,
                   int retrieved) {}
 
     private RetrievalEval() {
@@ -73,19 +74,31 @@ final class RetrievalEval {
                 break;
             }
         }
-        int hits5 = hits(items, relevant, 5);
-        return new Scores((double) hits5 / Math.min(relevant.size(), 5),
-                (double) hits(items, relevant, 10) / Math.min(relevant.size(), 10),
-                hits5 / 5.0, rr, relevant.size(), items.size());
+        double dcg = 0;
+        for (int i = 0; i < Math.min(5, items.size()); i++) {
+            if (relevant.contains(items.get(i))) {
+                dcg += 1 / log2(i + 2);
+            }
+        }
+        double ideal = 0;
+        for (int i = 0; i < Math.min(5, relevant.size()); i++) {
+            ideal += 1 / log2(i + 2);
+        }
+        return new Scores(hits(items, relevant, 5) / 5.0, hits(items, relevant, 10) / 10.0, dcg / ideal, rr,
+                relevant.size(), items.size());
     }
 
     static Map<String, Double> mean(List<Scores> scores) {
         Map<String, Double> out = new LinkedHashMap<>();
-        out.put("recall_at_5", scores.stream().mapToDouble(Scores::recallAt5).average().orElse(0));
-        out.put("recall_at_10", scores.stream().mapToDouble(Scores::recallAt10).average().orElse(0));
         out.put("precision_at_5", scores.stream().mapToDouble(Scores::precisionAt5).average().orElse(0));
+        out.put("precision_at_10", scores.stream().mapToDouble(Scores::precisionAt10).average().orElse(0));
+        out.put("ndcg_at_5", scores.stream().mapToDouble(Scores::ndcgAt5).average().orElse(0));
         out.put("mrr", scores.stream().mapToDouble(Scores::reciprocalRank).average().orElse(0));
         return out;
+    }
+
+    private static double log2(double x) {
+        return Math.log(x) / Math.log(2);
     }
 
     private static int hits(List<String> items, Set<String> relevant, int k) {

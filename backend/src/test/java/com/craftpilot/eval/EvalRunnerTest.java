@@ -343,7 +343,7 @@ class EvalRunnerTest {
     }
 
     /**
-     * S5-1 ({@code eval.suite=retrieval}): the opinions dataset is posted as chat feedback on one revision, then every
+     * S5-1 ({@code eval.suite=retrieval}, Precision@5, nDCG@5, MRR): the opinions dataset is posted as chat feedback on one revision, then every
      * query in {@link RetrievalEval#QUERIES} goes through {@link RetrievalService#search} exactly as the agent's
      * {@code evidence_search} calls it. A hit counts for the message its evidence came from. Writes
      * {@code retrieval-queries.csv} (one row per query) and {@code eval-meta.json} (means and corpus coverage).
@@ -391,9 +391,9 @@ class EvalRunnerTest {
             row.put("retrieval_mode", result.retrievalMode());
             row.put("relevant", sc.relevantCount());
             row.put("retrieved", sc.retrieved());
-            row.put("recall_at_5", sc.recallAt5());
-            row.put("recall_at_10", sc.recallAt10());
             row.put("precision_at_5", sc.precisionAt5());
+            row.put("precision_at_10", sc.precisionAt10());
+            row.put("ndcg_at_5", sc.ndcgAt5());
             row.put("reciprocal_rank", sc.reciprocalRank());
             row.put("latency_ms", ms);
             row.put("ranked_items", String.join(";", new java.util.LinkedHashSet<>(ranked)));
