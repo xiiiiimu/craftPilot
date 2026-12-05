@@ -1,6 +1,7 @@
 package com.craftpilot.runtime.context;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,54 +51,69 @@ public class ContextBuilder {
 
     public List<Map<String, Object>> buildMessages(UUID merchant, UUID surveyId, UUID runId, UUID ticketId,
                                                   UUID taskId, String instructions, String objective) {
+        String task = authorizedSummary(merchant, surveyId, ticketId, objective);
+        return legacyMessages(mapper, instructions, task, loadHistory(merchant, runId, taskId));
+    }
+
+    /** One committed turn of a run (or of one task of it) with the results of its tool calls. */
+    public record TurnRecord(UUID id, int turnNo, String summary, String content, String toolsJson, String feedback,
+                             List<ToolResultRecord> results) {}
+
+    /** A finished tool call (SUCCEEDED or FAILED_FINAL) as stored in tool_invocation. */
+    public record ToolResultRecord(int ordinal, String toolName, String status, String argumentsJson,
+                                   String resultJson, String providerCallId) {}
+
+    /**
+     * The committed turns of the run (of {@code taskId} when given) with their tool results, in turn order. Two
+     * queries whatever the number of turns (round4-todo 7: no query per turn).
+     */
+    public List<TurnRecord> loadHistory(UUID merchant, UUID runId, UUID taskId) {
+        String taskFilter = taskId == null ? "" : " AND task_id = :task";
+        var turnQuery = jdbc.sql("""
+                SELECT id, turn_no, response_summary, response_content, tool_batch_json::text AS tools,
+                       consistency_feedback ->> 'message' AS feedback
+                FROM agent_turn
+                WHERE merchant_id = :m AND run_id = :run AND status = 'RESPONSE_COMMITTED'
+                """ + taskFilter + " ORDER BY turn_no").param("m", merchant).param("run", runId);
+        var resultQuery = jdbc.sql("""
+                SELECT ti.turn_id, ti.ordinal, ti.tool_name, ti.status, ti.arguments_json::text AS args,
+                       ti.result_json::text AS body, d.remote_request_id
+                FROM tool_invocation ti
+                LEFT JOIN tool_dispatch_attempt d ON d.merchant_id = ti.merchant_id AND d.invocation_id = ti.id
+                WHERE ti.merchant_id = :m AND ti.run_id = :run AND ti.status IN ('SUCCEEDED', 'FAILED_FINAL')
+                """ + taskFilter.replace("task_id", "ti.task_id") + " ORDER BY ti.ordinal")
+                .param("m", merchant).param("run", runId);
+        if (taskId != null) {
+            turnQuery = turnQuery.param("task", taskId);
+            resultQuery = resultQuery.param("task", taskId);
+        }
+        Map<UUID, List<ToolResultRecord>> results = new HashMap<>();
+        resultQuery.query((rs, i) -> {
+            results.computeIfAbsent(rs.getObject("turn_id", UUID.class), id -> new ArrayList<>())
+                    .add(new ToolResultRecord(rs.getInt("ordinal"), rs.getString("tool_name"), rs.getString("status"),
+                            rs.getString("args"), rs.getString("body"), rs.getString("remote_request_id")));
+            return null;
+        }).list();
+        return turnQuery.query((rs, i) -> {
+            UUID id = rs.getObject("id", UUID.class);
+            return new TurnRecord(id, rs.getInt("turn_no"), rs.getString("response_summary"),
+                    rs.getString("response_content"), rs.getString("tools"), rs.getString("feedback"),
+                    List.copyOf(results.getOrDefault(id, List.of())));
+        }).list();
+    }
+
+    /** The pre-S4 layout: system prompt, task message, then the last 6 turns verbatim. */
+    static List<Map<String, Object>> legacyMessages(ObjectMapper mapper, String instructions, String task,
+                                                    List<TurnRecord> history) {
         List<Map<String, Object>> messages = new ArrayList<>();
         messages.add(Map.of("role", "system", "content", instructions));
-        String summary = authorizedSummary(merchant, surveyId, ticketId, objective);
-        messages.add(Map.of("role", "user", "content", summary));
-
-        List<Map<String, Object>> history = taskId == null
-                ? jdbc.sql("""
-                        SELECT turn_no, response_summary, response_content, tool_batch_json::text AS tools,
-                               consistency_feedback ->> 'message' AS feedback
-                        FROM agent_turn
-                        WHERE merchant_id = :m AND run_id = :run AND status = 'RESPONSE_COMMITTED'
-                        ORDER BY turn_no
-                        """).param("m", merchant).param("run", runId)
-                        .query((rs, i) -> {
-                            Map<String, Object> row = new LinkedHashMap<>();
-                            row.put("turn", rs.getInt("turn_no"));
-                            row.put("response", rs.getString("response_summary"));
-                            row.put("content", rs.getString("response_content"));
-                            row.put("tools", rs.getString("tools"));
-                            row.put("feedback", rs.getString("feedback"));
-                            return row;
-                        }).list()
-                : jdbc.sql("""
-                        SELECT turn_no, response_summary, response_content, tool_batch_json::text AS tools,
-                               consistency_feedback ->> 'message' AS feedback
-                        FROM agent_turn
-                        WHERE merchant_id = :m AND run_id = :run AND task_id = :task
-                          AND status = 'RESPONSE_COMMITTED'
-                        ORDER BY turn_no
-                        """).param("m", merchant).param("run", runId).param("task", taskId)
-                        .query((rs, i) -> {
-                            Map<String, Object> row = new LinkedHashMap<>();
-                            row.put("turn", rs.getInt("turn_no"));
-                            row.put("response", rs.getString("response_summary"));
-                            row.put("content", rs.getString("response_content"));
-                            row.put("tools", rs.getString("tools"));
-                            row.put("feedback", rs.getString("feedback"));
-                            return row;
-                        }).list();
-
-        // keep last 6 turns under budget
+        messages.add(Map.of("role", "user", "content", task));
+        // a fixed window of the last 6 turns (not a token budget)
         int start = Math.max(0, history.size() - 6);
         for (int i = start; i < history.size(); i++) {
-            Map<String, Object> turn = history.get(i);
-            String response = String.valueOf(turn.get("response"));
-            String toolsJson = String.valueOf(turn.get("tools"));
-            List<Map<String, Object>> toolResults = loadToolResults(merchant, runId, taskId,
-                    (Integer) turn.get("turn"));
+            TurnRecord turn = history.get(i);
+            String response = String.valueOf(turn.summary());
+            String toolsJson = String.valueOf(turn.toolsJson());
             if (toolsJson != null && toolsJson.startsWith("[")) {
                 try {
                     @SuppressWarnings("unchecked")
@@ -130,23 +146,21 @@ public class ContextBuilder {
             } else if (response != null && !response.isBlank() && !"null".equals(response)) {
                 messages.add(Map.of("role", "assistant", "content", response));
             }
-            for (Map<String, Object> tr : toolResults) {
+            for (ToolResultRecord tr : turn.results()) {
                 messages.add(Map.of(
                         "role", "tool",
-                        "tool_call_id", tr.get("providerCallId"),
-                        "content", String.valueOf(tr.get("content"))));
+                        "tool_call_id", tr.providerCallId() == null ? "tool-" + tr.ordinal() : tr.providerCallId(),
+                        "content", tr.resultJson() == null ? "{}" : tr.resultJson()));
             }
             // Round 3: a final answer rejected by the consistency check (no tool calls) is shown again together with
-            // the correction, so the next turn can fix it.
-            // S4-1: the whole answer (response_content), not the 900-character response_summary, which would cut
-            // a long final answer into invalid JSON.
-            Object feedback = turn.get("feedback");
-            if (feedback != null) {
-                String full = turn.get("content") == null ? response : turn.get("content").toString();
+            // the correction, so the next turn can fix it. S4-1: the whole answer (response_content), not the
+            // 900-character response_summary, which would cut a long final answer into invalid JSON.
+            if (turn.feedback() != null) {
+                String full = turn.content() == null ? response : turn.content();
                 if (full != null && !full.isBlank() && !"null".equals(full)) {
                     messages.add(Map.of("role", "assistant", "content", full));
                 }
-                messages.add(Map.of("role", "user", "content", feedback.toString()));
+                messages.add(Map.of("role", "user", "content", turn.feedback()));
             }
         }
         return messages;
@@ -178,34 +192,5 @@ public class ContextBuilder {
                 + ". Active evidence count: " + evidence
                 + ". Open feedback issues: " + issues
                 + ". Use tools to inspect evidence before concluding. Cite only verified evidence IDs.";
-    }
-
-    private List<Map<String, Object>> loadToolResults(UUID merchant, UUID runId, UUID taskId, int turnNo) {
-        UUID turnId = (taskId == null
-                ? jdbc.sql("""
-                        SELECT id FROM agent_turn WHERE merchant_id = :m AND run_id = :run AND turn_no = :n
-                        """).param("m", merchant).param("run", runId).param("n", turnNo)
-                : jdbc.sql("""
-                        SELECT id FROM agent_turn
-                        WHERE merchant_id = :m AND run_id = :run AND task_id = :task AND turn_no = :n
-                        """).param("m", merchant).param("run", runId).param("task", taskId).param("n", turnNo))
-                .query(UUID.class)
-                .optional().orElse(null);
-        if (turnId == null) {
-            return List.of();
-        }
-        return jdbc.sql("""
-                SELECT ti.ordinal, ti.result_json::text AS body, d.remote_request_id
-                FROM tool_invocation ti
-                LEFT JOIN tool_dispatch_attempt d ON d.merchant_id = ti.merchant_id AND d.invocation_id = ti.id
-                WHERE ti.merchant_id = :m AND ti.run_id = :run AND ti.turn_id = :turn
-                  AND ti.status IN ('SUCCEEDED', 'FAILED_FINAL')
-                ORDER BY ti.ordinal
-                """).param("m", merchant).param("run", runId).param("turn", turnId)
-                .query((rs, i) -> Map.<String, Object>of(
-                        "providerCallId", rs.getString("remote_request_id") == null
-                                ? "tool-" + rs.getInt("ordinal") : rs.getString("remote_request_id"),
-                        "content", rs.getString("body") == null ? "{}" : rs.getString("body")))
-                .list();
     }
 }
