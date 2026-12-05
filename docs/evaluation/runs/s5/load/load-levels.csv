@@ -1,0 +1,5 @@
+workers,runs,terminal,succeeded,failed,stuck,reclaimed,duplicate_execution,held_reservations,wall_ms,completed_per_minute,queue_p50_ms,queue_p95_ms,e2e_p50_ms,e2e_p95_ms,checks_ok,submit_ms,db_pool_size,db_max_active,db_max_waiting_threads
+1,10,10,10,0,0,0,0,0,63984,9.38,25886,56645,32265,62759,true,805,8,1,0
+1,50,50,50,0,0,0,0,0,308331,9.73,147810,287749,153931,293850,true,2125,8,2,0
+4,10,10,10,0,0,0,0,0,19184,31.28,6394,12308,12519,18415,true,548,8,4,0
+4,50,50,50,0,0,0,0,0,81961,36.6,37616,67698,43743,73830,true,2034,8,4,0
