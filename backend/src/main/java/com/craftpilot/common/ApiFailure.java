@@ -32,6 +32,14 @@ public class ApiFailure extends RuntimeException {
         return new ApiFailure(HttpStatus.CONFLICT, code, message);
     }
 
+    public static ApiFailure badRequest(String code, String message) {
+        return new ApiFailure(HttpStatus.BAD_REQUEST, code, message);
+    }
+
+    public static ApiFailure unauthenticated(String code, String message) {
+        return new ApiFailure(HttpStatus.UNAUTHORIZED, code, message);
+    }
+
     public static ApiFailure invalid(String message) {
         return new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_REQUEST", message);
     }

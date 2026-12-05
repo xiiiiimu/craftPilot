@@ -110,6 +110,8 @@ public class RunWorker {
                         OR (status IN ('RUNNING','RECOVERING') AND lease_until < clock_timestamp())
                         OR status = 'CANCEL_REQUESTED'
                     )
+                    -- launch-research-lg runs belong to external workers; Java only finishes their cancellation
+                    AND (workflow_id <> 'launch-research-lg' OR status = 'CANCEL_REQUESTED')
                     ORDER BY created_at
                     FOR UPDATE SKIP LOCKED
                     LIMIT 1

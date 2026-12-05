@@ -47,6 +47,15 @@ management:
         liveness:
           include: livenessState
 craftpilot:
+  # S1-2: launch-research-lg and the management port for its external workers. Off by default. When on, both
+  # secrets must be set (no default values, >= 32 bytes, different) and the address must be loopback, or the
+  # application refuses to start.
+  internal:
+    enabled: ${CRAFTPILOT_INTERNAL_ENABLED:false}
+    address: ${CRAFTPILOT_INTERNAL_ADDRESS:127.0.0.1}
+    port: ${CRAFTPILOT_INTERNAL_PORT:18081}
+    worker-secret: ${CRAFTPILOT_INTERNAL_WORKER_SECRET:}
+    run-token-key: ${CRAFTPILOT_INTERNAL_RUN_TOKEN_KEY:}
   minio:
     endpoint: ${CRAFTPILOT_MINIO_ENDPOINT}
     access-key: ${CRAFTPILOT_MINIO_ACCESS_KEY}

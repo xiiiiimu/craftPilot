@@ -43,8 +43,8 @@
 | # | 内容 | 状态 |
 |---|---|---|
 | S1-0 | 外部 Worker 契约文档（`docs/architecture/external-worker-contract.md`）：领取 / 心跳 / 放弃、按 Run 签发并绑定 epoch 的令牌、模型网关、MCP Server、最终答案提交、状态重建、监听范围与服务凭据。**确认后才开始 S1-1** | ✅ #18 |
-| S1-1 | 抽出 `FinalAnswerValidator`（解析、合法取值、一致性、证据四道校验），行为不变 | 🔄 |
-| S1-2 | 新工作流 `launch-research-lg`（默认仍走 Java 循环），Java 领取时排除它；领取、心跳、放弃接口和 Run 令牌 | ⬜ |
+| S1-1 | 抽出 `FinalAnswerValidator`（解析、合法取值、一致性、证据四道校验），行为不变 | ✅ #19 |
+| S1-2 | 新工作流 `launch-research-lg`（默认仍走 Java 循环），Java 领取时排除它；领取、心跳、放弃接口和 Run 令牌 | 🔄 |
 | S1-3 | 模型网关：OpenAI 兼容，调用前预留、调用后结算，幂等键 | ⬜ |
 | S1-4 | MCP Server：开放现有 6 个工具，一律走 `ToolBroker`；工具调用绑定到模型实际发出的 call id | ⬜ |
 | S1-5 | 最终答案提交接口（复用 S1-1）和 transcript 接口 | ⬜ |
