@@ -65,7 +65,8 @@ class EvalFaultTest {
 
         Map<String, Object> row = fault.columns(searches);
 
-        assertThat(row).containsEntry("fault_injected", 1).containsEntry("fault_error", code)
+        assertThat(row).containsEntry("fault_fired", 1).containsEntry("fault_code", code)
+                .containsEntry("fault_injected", 1).containsEntry("fault_error", code)
                 .containsEntry("searches_after_fault", 2).containsEntry("same_query_retry", 1);
     }
 
@@ -74,7 +75,8 @@ class EvalFaultTest {
         EvalFault fault = EvalFault.fromProperty("search-first");
         fault.arm();
 
-        assertThat(fault.columns(List.of())).containsEntry("fault_injected", 0).containsEntry("fault_error", "")
+        assertThat(fault.columns(List.of())).containsEntry("fault_fired", 0).containsEntry("fault_code", "")
+                .containsEntry("fault_injected", 0).containsEntry("fault_error", "")
                 .containsEntry("searches_after_fault", 0).containsEntry("same_query_retry", 0);
     }
 }

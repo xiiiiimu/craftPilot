@@ -681,6 +681,11 @@ class EvalRunnerTest {
                 }
                 if (FAULT.enabled()) {
                     runRow.putAll(FAULT.columns(searches(fx, runId)));
+                    runRow.put("model_reservations", jdbc.sql("""
+                                    SELECT COUNT(*) FROM budget_reservation
+                                    WHERE merchant_id = :m AND run_id = :run AND purpose = 'MODEL'
+                                    """).param("m", fx.merchant()).param("run", runId)
+                            .query(Long.class).single());
                 }
                 // last column: the final turn's raw model output, for diagnosing parse failures
                 runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null

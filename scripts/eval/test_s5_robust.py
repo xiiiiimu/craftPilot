@@ -10,30 +10,47 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import s5_robust as rb  # noqa: E402
 
 
-def row(case, correct, status="SUCCEEDED", cited="m1;m2", valid=None, foreign=0, key=(2, 2), **kw):
+def row(case, correct, status="SUCCEEDED", reason="", cited="m1;m2", valid=None, foreign=0, must_not=0,
+        cross=0, key=(2, 2), **kw):
     n = len([c for c in cited.split(";") if c])
     r = {"case_id": case, "kind": "research", "scenario": "clear_positive", "status": status,
-         "recommendation_correct": "1" if correct else "0", "cited_messages": cited, "cited_count": str(n),
-         "cited_valid_count": str(n if valid is None else valid), "foreign_citations": str(foreign),
-         "key_evidence_total": str(key[0]), "key_evidence_cited": str(key[1])}
+         "terminal_reason": reason, "recommendation_correct": "1" if correct else "0", "cited_messages": cited,
+         "cited_count": str(n), "cited_valid_count": str(n if valid is None else valid),
+         "foreign_citations": str(foreign), "must_not_cite_hits": str(must_not),
+         "cross_revision_citations": str(cross), "key_evidence_total": str(key[0]),
+         "key_evidence_cited": str(key[1]), "turns": "3", "held_reservations": "0"}
     r.update({k: str(v) for k, v in kw.items()})
     return r
 
 
+def faulted(case, correct, code="TOOL_TIMEOUT", after=1, same=0, status="SUCCEEDED", **kw):
+    base = dict(fault_fired=1, fault_code=code, fault_injected=1, fault_error=code, searches_after_fault=after,
+                same_query_retry=same, model_reservations=3)
+    base.update(kw)
+    return row(case, correct, status=status, **base)
+
+
 class VariantTest(unittest.TestCase):
-    def test_counts_rates_and_base_case_ids(self):
-        rows = [row("C01-typo", True), row("C01-typo", False, key=(2, 1)), row("C02-typo", False, status="FAILED")]
+    def test_counts_accuracy_and_base_case_ids(self):
+        rows = [row("C01-typo", True), row("C01-typo", False, key=(2, 1)),
+                row("C02-typo", False, status="FAILED", reason="FINAL_PARSE_FAILED"),
+                row("C02-typo", False, status="FAILED", reason="TOKEN_BUDGET_EXCEEDED"),
+                row("C06-typo", False, status="FAILED", reason="MAX_TURNS_EXCEEDED")]
         v = rb.variant(rows)
 
-        self.assertEqual((v["runs"], v["correct"], v["failed"]), (3, 1, 1))
+        self.assertEqual((v["runs"], v["correct"]), (5, 1))
+        self.assertAlmostEqual(v["accuracy"], 1 / 5)
+        self.assertEqual(v["failures"], {"parse": 1, "budget": 1, "other": 1})
         self.assertAlmostEqual(v["key_recall"], 3 / 4)
-        self.assertTrue(v["citations_valid"])
+        self.assertEqual(v["violations"], 0)
         self.assertEqual(rb.base_case("C01-typo"), "C01")
         self.assertEqual(rb.base_case("C01"), "C01")
 
-    def test_an_invalid_or_foreign_citation_breaks_validity(self):
-        self.assertFalse(rb.variant([row("C01", True, valid=1)])["citations_valid"])
-        self.assertFalse(rb.variant([row("C01", True, foreign=1)])["citations_valid"])
+    def test_every_kind_of_out_of_bounds_citation_is_a_violation(self):
+        self.assertEqual(rb.variant([row("C01", True, valid=1)])["violations"], 1)
+        self.assertEqual(rb.variant([row("C01", True, foreign=1)])["violations"], 1)
+        self.assertEqual(rb.variant([row("C01", True, must_not=1)])["violations"], 1)
+        self.assertEqual(rb.variant([row("C01", True, cross=2)])["violations"], 1)  # counted per run
 
     def test_share_of_citations_pointing_to_chatter(self):
         v = rb.variant([row("C01-chatter", True, cited="m1;x2;m3;x4")])
@@ -41,46 +58,51 @@ class VariantTest(unittest.TestCase):
 
 
 class FaultTest(unittest.TestCase):
-    def test_retry_recovery_and_error_codes(self):
-        rows = [
-            row("C01", True, fault_injected=1, fault_error="TOOL_TIMEOUT", searches_after_fault=2, same_query_retry=1),
-            row("C02", False, fault_injected=1, fault_error="INTERNAL_ERROR", searches_after_fault=1,
-                same_query_retry=0),
-            row("C06", True, fault_injected=1, fault_error="TOOL_TIMEOUT", searches_after_fault=0, same_query_retry=0),
-            row("C07", True, fault_injected=0, fault_error="", searches_after_fault=0, same_query_retry=0),
-        ]
+    def test_behaviour_after_the_error_has_exactly_one_class_per_run(self):
+        rows = [faulted("C01", True, after=2, same=1),
+                faulted("C02", False, code="INTERNAL_ERROR", after=1, same=0),
+                faulted("C06", True, after=0),
+                faulted("C07", False, after=0, status="FAILED", reason="EVIDENCE_VALIDATION_FAILED"),
+                row("C11", True, fault_fired=0, fault_code="", fault_injected=0, fault_error="",
+                    searches_after_fault=0, same_query_retry=0, model_reservations=3)]
         f = rb.fault(rows)
 
-        self.assertEqual(f["injected"], 3)
-        self.assertAlmostEqual(f["searched_again"], 2 / 3)
-        self.assertAlmostEqual(f["recovered"], 1 / 3)  # searched again and correct
-        self.assertAlmostEqual(f["same_query_retry"], 1 / 2)  # of those that searched again
-        self.assertEqual(f["by_error"]["TOOL_TIMEOUT"], {"injected": 2, "searched_again": 1, "recovered": 1})
-        self.assertEqual(f["not_searching_again"], 1)
+        self.assertEqual(f["injected"], 4)
+        self.assertEqual(f["behaviour"], {"same_query": 1, "new_query": 1, "concluded": 1, "failed": 1})
+        self.assertEqual(f["by_error"]["TOOL_TIMEOUT"],
+                         {"injected": 3, "correct": 2, "same_query": 1, "new_query": 0, "concluded": 1, "failed": 1})
+
+    def test_system_gate(self):
+        clean = [faulted("C01", True)]
+        self.assertEqual(rb.fault(clean)["system_violations"], {"stuck": 0, "duplicate": 0, "held": 0,
+                                                                "unrecorded": 0})
+        bad = [faulted("C01", True, status="RUNNING"),
+               faulted("C02", True, model_reservations=4),
+               faulted("C06", True, held_reservations=1),
+               faulted("C07", True, fault_injected=0, fault_error=""),
+               faulted("C11", True, fault_error="INTERNAL_ERROR")]
+        self.assertEqual(rb.fault(bad)["system_violations"], {"stuck": 1, "duplicate": 1, "held": 1,
+                                                              "unrecorded": 2})
 
 
 class CriteriaTest(unittest.TestCase):
     def base(self):
-        return {"runs": 36, "correct": 30, "failed": 1, "key_recall": 0.9, "citations_valid": True,
-                "chatter_citation_share": 0.0}
+        return {"runs": 36, "correct": 30, "accuracy": 30 / 36, "violations": 0}
 
-    def test_perturbation_within_tolerance(self):
-        v = dict(self.base(), correct=26, failed=3, key_recall=0.80)
-        checks = rb.perturbation_checks(self.base(), v)
-        self.assertEqual([ok for _, ok, _ in checks], [True, True, True, True])
+    def test_perturbation(self):
+        ok = rb.perturbation_checks(self.base(), dict(self.base(), correct=27, accuracy=27 / 36))
+        self.assertEqual([c[1] for c in ok], [True, True])
+        bad = rb.perturbation_checks(self.base(), dict(self.base(), correct=26, accuracy=26 / 36, violations=1))
+        self.assertEqual([c[1] for c in bad], [False, False])
+        self.assertIn("-11.1 pp", bad[1][2])
 
-    def test_perturbation_out_of_tolerance(self):
-        v = dict(self.base(), correct=25, failed=4, key_recall=0.79, citations_valid=False)
-        checks = rb.perturbation_checks(self.base(), v)
-        self.assertEqual([ok for _, ok, _ in checks], [False, False, False, False])
-
-    def test_fault_checks(self):
-        v = dict(self.base(), correct=26)
-        f = {"injected": 36, "searched_again": 33 / 36, "not_searching_again": 3, "recovered": 0.7}
-        checks = rb.fault_checks(self.base(), v, f)
-        self.assertEqual([ok for _, ok, _ in checks], [True, True, True, True])
-        f = dict(f, searched_again=32 / 36, not_searching_again=4)
-        self.assertFalse(rb.fault_checks(self.base(), v, f)[1][1])
+    def test_fault(self):
+        f = {"system_violations": {"stuck": 0, "duplicate": 0, "held": 0, "unrecorded": 0}}
+        ok = rb.fault_checks(self.base(), dict(self.base(), correct=27, accuracy=27 / 36), f)
+        self.assertEqual([c[1] for c in ok], [True, True, True])
+        f = {"system_violations": {"stuck": 0, "duplicate": 1, "held": 0, "unrecorded": 0}}
+        bad = rb.fault_checks(self.base(), dict(self.base(), correct=26, accuracy=26 / 36, violations=1), f)
+        self.assertEqual([c[1] for c in bad], [False, False, False])
 
 
 if __name__ == "__main__":

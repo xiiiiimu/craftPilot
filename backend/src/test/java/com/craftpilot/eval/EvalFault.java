@@ -80,6 +80,10 @@ final class EvalFault {
             after = (int) rest.stream().filter(s -> "SUCCEEDED".equals(s.status())).count();
             sameQuery = !rest.isEmpty() && norm(rest.get(0).query()).equals(norm(searches.get(0).query())) ? 1 : 0;
         }
+        // fired = the spy threw; injected = the ledger shows it (first search FAILED_FINAL). The system gate
+        // compares the two and the codes.
+        out.put("fault_fired", fired() ? 1 : 0);
+        out.put("fault_code", fired() ? code() : "");
         out.put("fault_injected", injected ? 1 : 0);
         out.put("fault_error", injected ? searches.get(0).errorCode() : "");
         out.put("searches_after_fault", after);
