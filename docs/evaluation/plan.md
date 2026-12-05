@@ -100,7 +100,7 @@
 
 - 回归测试：`RuntimeBatchATest`（租约 4 秒、续租 500ms、慢调用 6 秒；轮询等待，无固定 sleep）和 `TokenEstimatorTest`，都在默认构建里跑。
 - "租约换手次数"指标：`lease_epoch` 除了租约过期重认领，HITL 审批后的 resume 和取消也会让它 +1。统计时要按事件区分，不能直接用 `lease_epoch - 1`。
-- 默认 8000 的 research 预算按新的预留方式，估计 4 轮左右就会被拦下（假设每轮新增约 650 token 的工具结果；新增 300 到 1000 token 时是 5 到 3 轮）。要跑满 8 轮大约需要 24000。评测前用 `CRAFTPILOT_RUNTIME_RESEARCH_TOKEN_BUDGET` 调高，并在报告头部记录所用的预算。以上数字是估算，以 P0-5 埋点后的实测为准。
+- 默认 8000 的 research 预算按新的预留方式，估计 4 轮左右就会被拦下（假设每轮新增约 650 token 的工具结果；新增 300 到 1000 token 时是 5 到 3 轮）。要跑满 8 轮大约需要 24000。评测前用 `CRAFTPILOT_RUNTIME_RESEARCH_TOKEN_BUDGET` 调高，并在报告头部记录所用的预算。以上数字是估算，以 P0-5 埋点后的实测为准。（2026-12-06：默认值已改为 24000，依据 [s4-context.md](s4-context.md)。）
 
 **待办：事务内吞掉唯一键冲突（批次 A 排查时发现）**
 

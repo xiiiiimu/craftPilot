@@ -1,14 +1,10 @@
 package com.craftpilot.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doAnswer;
 
 import com.craftpilot.runtime.external.InternalServer;
 import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.model.ChatModelGateway;
-import com.craftpilot.runtime.model.ChatModelGateway.InferResult;
 import com.craftpilot.runtime.model.ChatPricing;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.release.RuntimeVersions;
@@ -33,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.invocation.InvocationOnMock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
@@ -243,13 +240,7 @@ class EvalRunnerTest {
         System.out.printf("eval: %s, %d runs planned, worst case $%s, cap $%s%n", SETTINGS.describe(), plannedRuns,
                 budget.worstCase(plannedRuns).toPlainString(), budget.cap().toPlainString());
 
-        doAnswer(call -> {
-            InferResult result = (InferResult) call.callRealMethod();
-            if (result != null && result.modelCallId() != null && result.content() != null) {
-                RAW_OUTPUTS.put(result.modelCallId(), result.content());
-            }
-            return result;
-        }).when(chat).infer(any(), any(), any(), anyInt(), any());
+        EvalOutput.recordRawOutputs(chat, RAW_OUTPUTS, InvocationOnMock::callRealMethod);
 
         if (SETTINGS.lg()) {
             lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,

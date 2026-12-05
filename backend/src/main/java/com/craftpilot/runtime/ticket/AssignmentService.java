@@ -22,7 +22,7 @@ public class AssignmentService {
     private final int superviseTokenBudget;
 
     public AssignmentService(JdbcClient jdbc, OutboxWriter outbox, SkillRegistry skills, InternalProperties internal,
-                             @Value("${craftpilot.runtime.research-token-budget:8000}") int researchTokenBudget,
+                             @Value("${craftpilot.runtime.research-token-budget:24000}") int researchTokenBudget,
                              @Value("${craftpilot.runtime.supervise-token-budget:16000}") int superviseTokenBudget) {
         this.jdbc = jdbc;
         this.outbox = outbox;

@@ -1,5 +1,11 @@
 package com.craftpilot.eval;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
+
+import com.craftpilot.runtime.model.ChatModelGateway;
+import com.craftpilot.runtime.model.ChatModelGateway.InferResult;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +20,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.JsonNode;
+import org.mockito.stubbing.Answer;
 import tools.jackson.databind.ObjectMapper;
 
 /** Output directory, CSV writing and environment metadata shared by the evaluation tests. */
@@ -119,6 +126,21 @@ final class EvalOutput {
     /** The {@code final_summary} cell: the answer's summary on one line (CSV quoting handles commas and quotes). */
     static String summaryCell(String summary) {
         return summary == null ? "" : summary.replaceAll("\\s*[\\r\\n]+\\s*", " ").trim();
+    }
+
+    /**
+     * Records each response's raw text by model call id on a spied gateway; {@code real} makes the actual call
+     * ({@code InvocationOnMock::callRealMethod} in the runner). Hooks the overload with {@code tool_choice}: every
+     * other overload delegates to it, and the research loop calls it directly since S4-6.
+     */
+    static void recordRawOutputs(ChatModelGateway spy, Map<UUID, String> sink, Answer<?> real) {
+        doAnswer(call -> {
+            InferResult result = (InferResult) real.answer(call);
+            if (result != null && result.modelCallId() != null && result.content() != null) {
+                sink.put(result.modelCallId(), result.content());
+            }
+            return result;
+        }).when(spy).infer(any(), any(), any(), anyInt(), any(), any());
     }
 
     static final int RAW_FINAL_MAX_CHARS = 4000;

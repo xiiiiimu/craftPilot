@@ -547,6 +547,23 @@ class RuntimeBatchATest {
         assertThat(reservations(runId)).isEqualTo(reservationsBefore);
     }
 
+    /**
+     * A research run gets 24000 tokens by default, the budget the evaluations run with (s4-context.md: at 8000 both
+     * contexts lost 13-14 points and 16-17 research runs failed). The column default matches.
+     */
+    @Test
+    @Order(12)
+    void researchRunsDefaultToTheBudgetTheEvaluationsUse() {
+        UUID runId = createRun("D1 default research budget", "launch-research-r3");
+
+        assertThat(jdbc.sql("SELECT token_budget FROM agent_run WHERE merchant_id = :m AND id = :r")
+                .param("m", merchant).param("r", runId).query(Integer.class).single()).isEqualTo(24000);
+        assertThat(jdbc.sql("""
+                SELECT column_default FROM information_schema.columns
+                WHERE table_schema = current_schema() AND table_name = 'agent_run' AND column_name = 'token_budget'
+                """).query(String.class).single()).isEqualTo("24000");
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private int turnsUsed(UUID runId) {
