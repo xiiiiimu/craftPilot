@@ -146,6 +146,7 @@ class FakeJava:
             payload = {"code": result[1]}
             return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
                 "content": [{"type": "text", "text": json.dumps(payload)}], "isError": True}})
+        # like ExternalMcpServer: a tool that ran and failed ({"ok": false, ...}) is flagged isError too
         return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
             "content": [{"type": "text", "text": json.dumps(result)}], "structuredContent": result,
-            "isError": False}})
+            "isError": result.get("ok") is False}})
