@@ -21,7 +21,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ApiFailure.class)
     ResponseEntity<ApiError> domain(ApiFailure failure) {
         return ResponseEntity.status(failure.status())
-                .body(ApiError.of(failure.code(), failure.getMessage(), false));
+                .body(ApiError.of(failure.code(), failure.getMessage(), failure.retryable()));
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, HandlerMethodValidationException.class,
