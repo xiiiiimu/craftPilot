@@ -22,12 +22,16 @@ final class LgWorkerProcess implements AutoCloseable {
     }
 
     static LgWorkerProcess start(String baseUrl, String secret, Path log) throws IOException {
+        return start(baseUrl, secret, "lg-eval", log);
+    }
+
+    static LgWorkerProcess start(String baseUrl, String secret, String workerId, Path log) throws IOException {
         Path agentDir = Path.of("..", "agent-py").toAbsolutePath().normalize();
         if (!Files.isDirectory(agentDir.resolve("craftpilot_agent"))) {
             throw new IllegalStateException("eval.path=lg needs the worker in " + agentDir);
         }
         ProcessBuilder builder = new ProcessBuilder(List.of(python(agentDir), "-m", "craftpilot_agent",
-                "--worker-id", "lg-eval", "--poll-seconds", "0.1"))
+                "--worker-id", workerId, "--poll-seconds", "0.1"))
                 .directory(agentDir.toFile())
                 .redirectErrorStream(true)
                 .redirectOutput(log.toFile());
@@ -46,8 +50,23 @@ final class LgWorkerProcess implements AutoCloseable {
         return process.isAlive();
     }
 
+    /**
+     * Fault injection: ends the worker the way a crash does (no shutdown hook, no abandon), together with any child
+     * process (the Windows venv launcher starts the real interpreter as a child).
+     */
+    void kill() {
+        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        process.destroyForcibly();
+        try {
+            process.waitFor(10, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     @Override
     public void close() {
+        process.descendants().forEach(ProcessHandle::destroy);
         process.destroy();
         try {
             if (!process.waitFor(10, TimeUnit.SECONDS)) {
