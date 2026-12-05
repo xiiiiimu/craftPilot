@@ -1,0 +1,69 @@
+{
+  "mode" : "live",
+  "settings" : {
+    "mode" : "live",
+    "path" : "java",
+    "suite" : "runs",
+    "maxCostUsd" : 0.1,
+    "cases" : "C11-chatter,C12-chatter,C16-chatter,C17-chatter",
+    "chatBaseUrl" : "https://api.openai.com",
+    "chatKey" : "CONFIGURED",
+    "embeddingsBaseUrl" : "https://api.openai.com",
+    "embeddingsKey" : "CONFIGURED"
+  },
+  "spend" : {
+    "capUsd" : 0.1,
+    "perRunCeilingUsd" : 0.006480,
+    "plannedRuns" : 12,
+    "worstCaseUsd" : 0.077760,
+    "spentUsd" : 0.019121,
+    "enforced" : true,
+    "skippedRuns" : 0,
+    "stopReason" : ""
+  },
+  "startedAt" : "2026-12-05T22:46:41.349180700Z",
+  "finishedAt" : "2026-12-05T22:49:46.036807300Z",
+  "datasets" : {
+    "adversarial-cases" : "v3p",
+    "research-cases" : "v3p",
+    "opinions" : "v3p"
+  },
+  "split" : "dev",
+  "prompt" : {
+    "id" : "research-agent-r3",
+    "version" : "2",
+    "content_hash" : "sha256:research-agent-r3-v2",
+    "pinned" : false
+  },
+  "tools" : {
+    "evidence_search" : "1",
+    "evidence_verify" : "1",
+    "mcp_material_lookup" : "1",
+    "sample_get_snapshot" : "1",
+    "survey_get_stats" : "2",
+    "vision_get_comparison" : "1"
+  },
+  "toolPins" : { },
+  "model" : {
+    "name" : "gpt-4o-mini",
+    "temperature" : 0.1,
+    "inputUsdPerMtok" : 0.15,
+    "outputUsdPerMtok" : 0.6
+  },
+  "researchTokenBudget" : 24000,
+  "repeats" : 3,
+  "finalConsistencyCheck" : false,
+  "contextMode" : "legacy",
+  "turnAwareness" : false,
+  "git" : {
+    "commit" : "7f8c388",
+    "dirty" : false
+  },
+  "machine" : {
+    "os" : "Windows 11 10.0",
+    "arch" : "amd64",
+    "cpus" : 16,
+    "maxHeapMb" : 4022,
+    "java" : "21.0.11"
+  }
+}

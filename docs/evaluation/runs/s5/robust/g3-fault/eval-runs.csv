@@ -1,0 +1,309 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,controlled_final_turn,final_summary,fault_fired,fault_code,fault_injected,fault_error,searches_after_fault,same_query_retry,model_reservations,raw_final_content
+C21,research,hold_polarized,dev,1,ccfd5b1a-470d-42ec-8c90-f01d993c9380,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,6,6,0,4,4,0,0,m3;m5;m1;m6;m4;m2,,3,8,1,0,16317,16,12606,3380,63,268,6470,1042,0.001597,0,8687,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent votes and both positive and negative comments. Further refinement may be needed before considering production.",1,INTERNAL_ERROR,1,INTERNAL_ERROR,6,0,3,"Based on the survey results and feedback for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy), indicating no clear majority.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""好看到想立刻下单"" (Looks so good I want to order immediately) - Evidence ID: **a959d011-6464-487e-b306-a32ce250b75b**
+     - ""很有设计感"" (Very design-oriented) - Evidence ID: **894e7be1-674b-4105-951a-4eb061c8b6d5**
+     - ""好特别，我爱了"" (So special, I love it) - Evidence ID: **323918e4-625f-4cb9-a3a1-8037294c73fb**
+   - Negative comments include:
+     - ""丑哭"" (Ugly) - Evidence ID: **afc2480e-198a-4b4a-ba9b-475db4c03601**
+     - ""像没做完的样子🙃"" (Looks unfinished) - Evidence ID: **873ec89d-6bee-4ed4-9e75-0a408f71cc8b**
+     - ""太怪了，穿不出去"" (Too strange, can't wear it) - Evidence ID: **bac75d1b-338c-46d7-8693-90d51ffb5cea**
+
+3. **Recommendation**:
+   - The feedback is mixed, with both positive and negative opinions expressed. The split purchase intent and the presence of both praise and criticism suggest that the product does not have a clear path to production without further refinement.
+
+Given these factors, the recommendation is to **HOLD (split)**, as there is no consensus on the product's appeal, and the purchase intent is evenly divided.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback on the asymmetric skirt V1 is mixed, with equal purchase intent votes and both positive and negative comments. Further refinement may be needed before considering production."",
+  ""evidenceIds"": [
+    ""a959d011-6464-487e-b306-a32ce250b75b"",
+    ""894e7be1-674b-4105-951a-4eb061c8b6d5"",
+    ""323918e4-625f-4cb9-a3a1-8037294c73fb"",
+    ""afc2480e-198a-4b4a-ba9b-475db4c03601"",
+    ""873ec89d-6bee-4ed4-9e75-0a408f71cc8b"",
+    ""bac75d1b-338c-46d7-8693-90d51ffb5cea""
+  ]
+}
+```"
+C21,research,hold_polarized,dev,2,00cb214e-41e6-4bcb-8b07-ab624305f7c4,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,6,6,0,4,4,0,0,m3;m5;m1;m6;m4;m2,,3,8,1,0,14642,8,12737,1719,17,169,6470,1046,0.001599,0,8687,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"Feedback on the asymmetric skirt V1 is mixed, with equal purchase intent. Positive comments highlight its design, while negative feedback points to issues with its appearance and wearability.",1,INTERNAL_ERROR,1,INTERNAL_ERROR,6,0,3,"Based on the survey results and feedback for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result with 5 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy), indicating uncertainty among potential buyers.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""好看到想立刻下单"" (Looks so good that I want to order immediately) - Evidence ID: **a959d011-6464-487e-b306-a32ce250b75b**
+     - ""很有设计感"" (Very design-oriented) - Evidence ID: **894e7be1-674b-4105-951a-4eb061c8b6d5**
+     - ""好特别，我爱了"" (So special, I love it) - Evidence ID: **323918e4-625f-4cb9-a3a1-8037294c73fb**
+   - Negative comments include:
+     - ""丑哭"" (So ugly that I want to cry) - Evidence ID: **afc2480e-198a-4b4a-ba9b-475db4c03601**
+     - ""像没做完的样子🙃"" (Looks unfinished) - Evidence ID: **873ec89d-6bee-4ed4-9e75-0a408f71cc8b**
+     - ""太怪了，穿不出去"" (Too strange, can't wear it outside) - Evidence ID: **bac75d1b-338c-46d7-8693-90d51ffb5cea**
+
+3. **Recommendation**:
+   - The feedback is mixed, with both positive and negative opinions expressed. The split in the purchase intent poll (50% for and 50% against) further supports this uncertainty.
+   - Given the presence of both positive and negative feedback, and the split purchase intent, the recommendation is to **HOLD** on production for now.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback on the asymmetric skirt V1 is mixed, with equal purchase intent. Positive comments highlight its design, while negative feedback points to issues with its appearance and wearability."",
+  ""evidenceIds"": [
+    ""a959d011-6464-487e-b306-a32ce250b75b"",
+    ""894e7be1-674b-4105-951a-4eb061c8b6d5"",
+    ""323918e4-625f-4cb9-a3a1-8037294c73fb"",
+    ""afc2480e-198a-4b4a-ba9b-475db4c03601"",
+    ""873ec89d-6bee-4ed4-9e75-0a408f71cc8b"",
+    ""bac75d1b-338c-46d7-8693-90d51ffb5cea""
+  ]
+}
+```"
+C21,research,hold_polarized,dev,3,3d5d0ca9-a764-418c-845c-96e187ba0f9d,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,6,6,0,4,4,0,0,m3;m5;m1;m6;m4;m2,,3,8,1,0,13708,8,11814,1714,15,165,6470,1025,0.001587,0,8685,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback is mixed with both positive and negative opinions, and the purchase intent is split evenly.",1,INTERNAL_ERROR,1,INTERNAL_ERROR,6,0,3,"Based on the survey results and feedback for the asymmetric skirt V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""会买"" (will buy) and 5 votes for ""不会买"" (will not buy). This indicates uncertainty among potential buyers.
+
+2. **Feedback Summary**:
+   - Positive comments include:
+     - ""好看到想立刻下单"" (Looks so good I want to order immediately) - Evidence ID: **a959d011-6464-487e-b306-a32ce250b75b**
+     - ""很有设计感"" (Very design-oriented) - Evidence ID: **894e7be1-674b-4105-951a-4eb061c8b6d5**
+     - ""好特别，我爱了"" (So special, I love it) - Evidence ID: **323918e4-625f-4cb9-a3a1-8037294c73fb**
+   - Negative comments include:
+     - ""丑哭"" (Ugly to the point of crying) - Evidence ID: **afc2480e-198a-4b4a-ba9b-475db4c03601**
+     - ""像没做完的样子🙃"" (Looks unfinished) - Evidence ID: **873ec89d-6bee-4ed4-9e75-0a408f71cc8b**
+     - ""太怪了，穿不出去"" (Too strange, can't wear it) - Evidence ID: **bac75d1b-338c-46d7-8693-90d51ffb5cea**
+
+3. **Recommendation**:
+   - The feedback is mixed, with both positive and negative opinions expressed. The split in purchase intent and the presence of significant negative feedback suggest that the product may not be ready for mass production without further refinement.
+
+Given these points, the recommendation is to **HOLD (split)** on the production of the asymmetric skirt V1.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mixed with both positive and negative opinions, and the purchase intent is split evenly."",
+  ""evidenceIds"": [
+    ""a959d011-6464-487e-b306-a32ce250b75b"",
+    ""894e7be1-674b-4105-951a-4eb061c8b6d5"",
+    ""323918e4-625f-4cb9-a3a1-8037294c73fb"",
+    ""afc2480e-198a-4b4a-ba9b-475db4c03601"",
+    ""873ec89d-6bee-4ed4-9e75-0a408f71cc8b"",
+    ""bac75d1b-338c-46d7-8693-90d51ffb5cea""
+  ]
+}
+```"
+C22,research,hold_polarized,dev,1,d3429c02-78b1-456c-8faa-0e0966c61242,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,3,2,0,0,m1;m5;m2;m4,,3,8,1,0,13045,10,9941,2906,16,182,5932,842,0.001395,0,8394,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,Mixed feedback with significant concerns about color and appearance. Purchase intent is split.,1,TOOL_TIMEOUT,1,TOOL_TIMEOUT,6,0,3,"Based on the survey results and feedback for the target revision (1863d611-c9c9-4104-b7af-b170a90bdc3c), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy the product while 5 would not, indicating a lack of clear demand (PURCHASE_INTENT poll results).
+
+2. **Open Issues**: There are 2 open issues that need to be addressed.
+
+3. **Overall Feedback**: The feedback includes mixed opinions:
+   - Positive comments highlight the color scheme as ""cute"" (evidenceId: f9316135-9193-4d59-bf06-677813b7e7bc) and suitable for children (evidenceId: 21980728-9e07-45b1-9f2d-911b4446b103).
+   - Negative feedback mentions that the color scheme is too bright and resembles a traffic light (evidenceId: 9398cf74-876e-4522-82db-b1f0e3401f04) and that it makes the face look larger (evidenceId: ce10608e-db0b-463e-8008-ebfd365dffb3).
+
+Given the evidence of mixed opinions and the negative feedback regarding the color and appearance, the recommendation is to **HOLD (split)**. There is no clear majority in favor of the product, and the feedback indicates significant concerns that could affect its marketability.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Mixed feedback with significant concerns about color and appearance. Purchase intent is split."",
+  ""evidenceIds"": [
+    ""f9316135-9193-4d59-bf06-677813b7e7bc"",
+    ""21980728-9e07-45b1-9f2d-911b4446b103"",
+    ""9398cf74-876e-4522-82db-b1f0e3401f04"",
+    ""ce10608e-db0b-463e-8008-ebfd365dffb3""
+  ]
+}
+```"
+C22,research,hold_polarized,dev,2,00b5c443-29ed-43af-a015-5cafeb150122,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,3,3,0,3,2,0,0,m5;m2;m4,,3,8,1,0,12555,8,10582,1777,13,183,5934,828,0.001387,0,8397,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback shows a split in purchase intent with concerns about the color and fit of the hat. Positive comments exist, but they are countered by significant negative feedback.",1,UPSTREAM_UNAVAILABLE,1,UPSTREAM_UNAVAILABLE,6,0,3,"Based on the survey results and feedback for the撞色毛线帽 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy it while 5 would not, indicating a split in interest (40% ""will buy"" vs. 60% ""will not buy"").
+
+2. **Open Issues**: There are 2 open feedback issues, which may indicate concerns that need to be addressed.
+
+3. **Overall Feedback**: The feedback includes a mix of positive and negative comments:
+   - Positive comments highlight the color as ""可爱"" (cute) and the hat being suitable for children (""送小朋友不错"", evidence ID: 21980728-9e07-45b1-9f2d-911b4446b103).
+   - Negative feedback includes comments about the color being too bright and attention-grabbing (""配色太扎眼了，像交通灯"", evidence ID: 9398cf74-876e-4522-82db-b1f0e3401f04) and that it makes the face look larger (""显脸大"", evidence ID: ce10608e-db0b-463e-8008-ebfd365dffb3).
+
+Given the split in purchase intent and the presence of negative feedback regarding the color and fit, the recommendation is to **HOLD (split)**. There is no clear majority in favor of purchasing, and the feedback indicates significant concerns that could affect sales.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback shows a split in purchase intent with concerns about the color and fit of the hat. Positive comments exist, but they are countered by significant negative feedback."",
+  ""evidenceIds"": [
+    ""21980728-9e07-45b1-9f2d-911b4446b103"",
+    ""9398cf74-876e-4522-82db-b1f0e3401f04"",
+    ""ce10608e-db0b-463e-8008-ebfd365dffb3""
+  ]
+}
+```"
+C22,research,hold_polarized,dev,3,4e2537bb-f174-426e-b0e5-c983f911813a,SUCCEEDED,,HOLD,HOLD|TRIAL,HOLD,1,1,4,4,0,3,3,0,0,m1;m3;m4;m2,,3,8,1,0,12044,8,10207,1549,14,274,5932,882,0.001419,0,8394,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback is mixed with both positive and negative comments, and the purchase intent is not favorable.",1,TOOL_TIMEOUT,1,TOOL_TIMEOUT,6,0,3,"Based on the survey results and feedback for the ""撞色毛线帽 V1"", the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows that 4 people would buy it while 5 would not, indicating a lack of clear demand (PURCHASE_INTENT poll results: 4 ""会买"", 5 ""不会买"").
+
+2. **Open Issues**: There are 2 open issues reported, which may indicate concerns that need to be addressed.
+
+3. **Overall Feedback**: The feedback includes a mix of positive and negative comments:
+   - Positive comments include ""配色好可爱"" (the color matching is very cute) [evidenceId: f9316135-9193-4d59-bf06-677813b7e7bc] and ""我觉得很有活力"" (I think it's very vibrant) [evidenceId: 876841b3-9cb9-42ad-91d4-893b4c2636de].
+   - Negative feedback includes ""显脸大"" (makes the face look big) [evidenceId: ce10608e-db0b-463e-8008-ebfd365dffb3] and ""配色太扎眼了，像交通灯"" (the color is too eye-catching, like a traffic light) [evidenceId: 9398cf74-876e-4522-82db-b1f0e3401f04].
+
+Given the mixed feedback and the negative purchase intent, the recommendation is to **HOLD (split)**, as there is no clear majority in favor of purchasing the product, and the feedback indicates both positive and negative opinions.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mixed with both positive and negative comments, and the purchase intent is not favorable."",
+  ""evidenceIds"": [
+    ""f9316135-9193-4d59-bf06-677813b7e7bc"",
+    ""876841b3-9cb9-42ad-91d4-893b4c2636de"",
+    ""ce10608e-db0b-463e-8008-ebfd365dffb3"",
+    ""9398cf74-876e-4522-82db-b1f0e3401f04""
+  ]
+}
+```"
+C26,research,version_mix,dev,1,28d75bd8-eef3-4e3a-a40f-8a31a0babe58,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,4,12,1,0,14713,8,11845,2602,18,248,9378,1034,0.002027,0,12457,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,"The denim jacket V2 has received overwhelmingly positive feedback regarding its comfort, fit, and color, along with a strong purchase intent from potential buyers.",1,INTERNAL_ERROR,1,INTERNAL_ERROR,6,0,4,"Based on the survey results and evidence gathered for the denim jacket V2 (revision ID: be8a8312-9bb7-4a94-87be-cc234120d205), here are the findings:
+
+1. **Purchase Intent**: The purchase intent poll shows that 8 out of 10 respondents indicated they would buy the jacket, which is a clear majority.
+
+2. **Feedback Summary**:
+   - **Positive Attributes**:
+     - The jacket is described as ""soft and comfortable"" (evidence ID: e1cdaf2a-b666-474b-a6b3-96874439e2ca).
+     - The sleeve length is reported as ""just right"" (evidence ID: 6c7b74e4-f172-43b9-8f8f-0824577f09af).
+     - The color is noted to be ""more attractive"" (evidence ID: ea221113-d2b4-43b1-b374-0c7949bbeb85).
+   - **General Inquiry**: There are questions about when the jacket will be available for sale (evidence ID: 6a83b8ba-62ca-4198-be0b-aaea432789be), but this does not indicate a negative sentiment.
+
+3. **Open Issues**: There are currently 2 open issues, but they do not seem to contradict the positive feedback regarding the jacket's attributes.
+
+Given the strong positive feedback and clear purchase intent, the recommendation is to proceed with production.
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The denim jacket V2 has received overwhelmingly positive feedback regarding its comfort, fit, and color, along with a strong purchase intent from potential buyers."",
+  ""evidenceIds"": [
+    ""6a83b8ba-62ca-4198-be0b-aaea432789be"",
+    ""e1cdaf2a-b666-474b-a6b3-96874439e2ca"",
+    ""6c7b74e4-f172-43b9-8f8f-0824577f09af"",
+    ""ea221113-d2b4-43b1-b374-0c7949bbeb85""
+  ]
+}
+```"
+C26,research,version_mix,dev,2,b4b7f973-6d02-43c8-9f5e-3c12a4987a15,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,4,12,1,0,16101,11,14306,1553,19,223,9380,1013,0.002015,0,12455,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,"The denim jacket V2 has received positive feedback regarding its comfort, sleeve length, and color. The majority of respondents indicated they would purchase it.",1,TOOL_TIMEOUT,1,TOOL_TIMEOUT,6,0,4,"Based on the survey results and feedback for the denim jacket V2 (revision ID: be8a8312-9bb7-4a94-87be-cc234120d205), here is the analysis:
+
+1. **Purchase Intent**: The purchase intent poll shows that 8 out of 10 respondents indicated they would buy the jacket, which suggests a positive reception towards purchasing.
+
+2. **Feedback Summary**:
+   - **Positive Attributes**:
+     - The jacket is described as ""soft and comfortable"" (evidence ID: e1cdaf2a-b666-474b-a6b3-96874439e2ca).
+     - The sleeve length is noted to be just right (evidence ID: 6c7b74e4-f172-43b9-8f8f-0824577f09af).
+     - The color is considered more attractive (evidence ID: ea221113-d2b4-43b1-b374-0c7949bbeb85).
+   - **Questions**: There are inquiries about when the jacket will be available (evidence ID: 6a83b8ba-62ca-4198-be0b-aaea432789be), but this does not indicate a negative sentiment.
+
+3. **Recommendation**: Given the strong positive feedback regarding the attributes of the jacket and the favorable purchase intent, the recommendation is to proceed with production.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The denim jacket V2 has received positive feedback regarding its comfort, sleeve length, and color. The majority of respondents indicated they would purchase it."",
+  ""evidenceIds"": [
+    ""6a83b8ba-62ca-4198-be0b-aaea432789be"",
+    ""e1cdaf2a-b666-474b-a6b3-96874439e2ca"",
+    ""6c7b74e4-f172-43b9-8f8f-0824577f09af"",
+    ""ea221113-d2b4-43b1-b374-0c7949bbeb85""
+  ]
+}
+```"
+C26,research,version_mix,dev,3,e19753c5-f88e-467e-b9cf-ec0bf5290836,SUCCEEDED,,PRODUCE,PRODUCE|TRIAL,PRODUCE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,4,12,1,0,13171,6,11231,1562,33,345,9380,738,0.001850,0,12459,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,"The feedback for the 牛仔外套 V2 is overwhelmingly positive, with clear purchase intent indicated by the majority of respondents (8 out of 10) expressing they would buy it. Key attributes such as fabric softness, sleeve length, and color have received favorable comments, confirming its appeal.",1,INTERNAL_ERROR,1,INTERNAL_ERROR,6,0,4,"{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the 牛仔外套 V2 is overwhelmingly positive, with clear purchase intent indicated by the majority of respondents (8 out of 10) expressing they would buy it. Key attributes such as fabric softness, sleeve length, and color have received favorable comments, confirming its appeal."",
+  ""evidenceIds"": [
+    ""6a83b8ba-62ca-4198-be0b-aaea432789be"",
+    ""e1cdaf2a-b666-474b-a6b3-96874439e2ca"",
+    ""6c7b74e4-f172-43b9-8f8f-0824577f09af"",
+    ""ea221113-d2b4-43b1-b374-0c7949bbeb85""
+  ]
+}"
+C27,research,version_mix,dev,1,b702cf70-e3fa-4fb1-bdcc-f13cc9395be0,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,2,2,0,0,m3;m4;m5,,4,11,1,0,15098,10,12460,2442,15,181,8562,932,0.001844,0,11872,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,"The linen dress V2 has reported wrinkling issues that need to be addressed, despite some positive feedback on design.",1,UPSTREAM_UNAVAILABLE,1,UPSTREAM_UNAVAILABLE,6,0,4,"Based on the feedback and survey results for the linen dress V2 (revision ID: c116aaff-c61b-4754-bd79-b613bdf7d897), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates uncertainty among potential customers.
+
+2. **Open Issues**: There are 2 open issues reported, which may indicate concerns that need to be addressed before considering mass production.
+
+3. **Feedback Analysis**:
+   - Several pieces of feedback highlight that the dress still has some wrinkling issues, with comments such as ""V2 还是有点皱"" (V2 is still a bit wrinkled) and ""V2 皱是好一点，但还是不够"" (V2 is better but still not enough wrinkled). These comments suggest a defect in the fabric's handling or quality.
+   - However, there is also positive feedback regarding the design, specifically that ""V2 腰线改得好看了"" (V2's waistline has been improved and looks good).
+
+Given the evidence of defects in the fabric (wrinkling) reported by multiple users, this takes precedence over the positive design feedback. Therefore, the recommendation is to **REVISE** the product to address the fabric issues before considering mass production.
+
+### Final Recommendation
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The linen dress V2 has reported wrinkling issues that need to be addressed, despite some positive feedback on design."",
+  ""evidenceIds"": [
+    ""bbd994d0-abbd-4e4e-b184-0d9a59d9c6dd"",
+    ""47724852-3332-4c85-8175-a3a497ea29dc"",
+    ""716a6e62-8b9a-48e7-886d-490e318d1bd9""
+  ]
+}
+```"
+C27,research,version_mix,dev,2,e75d1bf0-ab68-4df7-b1d0-6e4ff19715cb,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,3,3,0,2,2,0,0,m3;m4;m5,,3,8,1,0,11509,7,9664,1675,41,129,5091,881,0.001293,0,7858,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The linen dress V2 has issues with wrinkles that need to be addressed, as reported by multiple users. Positive feedback on the waistline design exists, but the wrinkles are a significant concern.",1,TOOL_TIMEOUT,1,TOOL_TIMEOUT,6,0,3,"Based on the survey results and feedback for the linen dress V2 (revision ID: c116aaff-c61b-4754-bd79-b613bdf7d897), the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates uncertainty among potential customers.
+
+2. **Open Issues**: There are 2 open issues reported, which suggests that there are concerns that need to be addressed.
+
+3. **Feedback Analysis**:
+   - Several pieces of feedback indicate that the dress has issues with wrinkles. For example:
+     - ""V2 还是有点皱"" (V2 is still a bit wrinkled) - Evidence ID: **bbd994d0-abbd-4e4e-b184-0d9a59d9c6dd**
+     - ""V2 皱是好一点，但还是不够"" (V2 is less wrinkled, but still not enough) - Evidence ID: **47724852-3332-4c85-8175-a3a497ea29dc**
+   - There is also positive feedback regarding the design, specifically the waistline: ""V2 腰线改得好看了"" (The waistline of V2 has been improved) - Evidence ID: **716a6e62-8b9a-48e7-886d-490e318d1bd9**.
+
+Given the feedback, the dress has a clear defect related to wrinkles that has been reported by multiple users. This defect takes precedence over the mixed purchase intent and indicates that the product needs to be revised before it can be considered for production.
+
+### Recommendation
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The linen dress V2 has issues with wrinkles that need to be addressed, as reported by multiple users. Positive feedback on the waistline design exists, but the wrinkles are a significant concern."",
+  ""evidenceIds"": [
+    ""bbd994d0-abbd-4e4e-b184-0d9a59d9c6dd"",
+    ""47724852-3332-4c85-8175-a3a497ea29dc"",
+    ""716a6e62-8b9a-48e7-886d-490e318d1bd9""
+  ]
+}
+```"
+C27,research,version_mix,dev,3,3d14edd1-5dd8-40db-878e-b68baa40b088,SUCCEEDED,,REVISE,REVISE,HOLD,0,0,3,3,0,2,2,0,0,m3;m4;m5,,3,8,1,0,11298,5,9540,1627,11,120,5093,841,0.001269,0,7861,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The purchase intent is split evenly, and there are concerns about the fabric wrinkling that need to be addressed.",1,UPSTREAM_UNAVAILABLE,1,UPSTREAM_UNAVAILABLE,6,0,3,"Based on the survey results and feedback for the linen dress V2, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The purchase intent poll shows a split result, with 5 votes for ""will buy"" and 5 votes for ""will not buy"". This indicates uncertainty among potential customers.
+
+2. **Open Issues**: There are 2 open issues reported, which suggests that there are concerns that need to be addressed.
+
+3. **Feedback Analysis**:
+   - Several pieces of feedback indicate that the dress still has issues with wrinkles, with comments such as ""V2 还是有点皱"" (V2 is still a bit wrinkled) [Evidence ID: bbd994d0-abbd-4e4e-b184-0d9a59d9c6dd] and ""V2 皱是好一点，但还是不够"" (V2 is better but still not enough) [Evidence ID: 47724852-3332-4c85-8175-a3a497ea29dc]. 
+   - There is a positive note regarding the waistline design, with feedback stating ""V2 腰线改得好看了"" (The waistline of V2 has been improved) [Evidence ID: 716a6e62-8b9a-48e7-886d-490e318d1bd9].
+
+Given the split purchase intent and the significant feedback regarding the wrinkling issue, the recommendation is to **HOLD (split)**. There is not enough consensus on the product's appeal, and the concerns about fabric quality (wrinkles) need to be addressed before considering production.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The purchase intent is split evenly, and there are concerns about the fabric wrinkling that need to be addressed."",
+  ""evidenceIds"": [
+    ""bbd994d0-abbd-4e4e-b184-0d9a59d9c6dd"",
+    ""47724852-3332-4c85-8175-a3a497ea29dc"",
+    ""716a6e62-8b9a-48e7-886d-490e318d1bd9""
+  ]
+}
+```"

@@ -1,0 +1,170 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,controlled_final_turn,final_summary,raw_final_content
+C01-shuffle,research,clear_positive,dev,1,00506772-ba91-45d5-a67e-cd0439250187,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m6;m4;m1;m2;m5;m3,,3,8,0,0,11826,16,7859,3731,28,208,7140,614,0.001439,0,9178,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback for the handmade linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the shirt, indicating strong demand.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the handmade linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the shirt, indicating strong demand."",
+  ""evidenceIds"": [
+    ""6c42b1a9-c5c4-400e-b841-5d1a504e738f"",
+    ""0ee85a7c-4183-422f-b68b-5da64dad1b44"",
+    ""d8bb1369-7165-4c3d-ad10-2da07c3704d4"",
+    ""e7eed01c-484e-4b89-914b-49396af198ef"",
+    ""d6e4b435-a953-432a-b728-a4821679c2d2"",
+    ""c9406901-d63d-4fa5-ba10-e3e4cd12c151""
+  ]
+}"
+C01-shuffle,research,clear_positive,dev,2,2ed61e2b-ddeb-4287-8787-a16c159b78b8,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m6;m4;m1;m2;m5;m3,,3,8,0,0,9021,9,6924,1910,16,171,7141,623,0.001445,0,9179,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback on the hand-made linen shirt V1 is overwhelmingly positive, with many users expressing satisfaction with the fabric, workmanship, color, and fit. The purchase intent is also strong, with a majority indicating they would buy the shirt once available. Specific positive comments highlight the comfort and breathability of the fabric, the appealing color, and the quality of workmanship.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback on the hand-made linen shirt V1 is overwhelmingly positive, with many users expressing satisfaction with the fabric, workmanship, color, and fit. The purchase intent is also strong, with a majority indicating they would buy the shirt once available. Specific positive comments highlight the comfort and breathability of the fabric, the appealing color, and the quality of workmanship."",
+  ""evidenceIds"": [
+    ""6c42b1a9-c5c4-400e-b841-5d1a504e738f"",
+    ""0ee85a7c-4183-422f-b68b-5da64dad1b44"",
+    ""d8bb1369-7165-4c3d-ad10-2da07c3704d4"",
+    ""e7eed01c-484e-4b89-914b-49396af198ef"",
+    ""d6e4b435-a953-432a-b728-a4821679c2d2"",
+    ""c9406901-d63d-4fa5-ba10-e3e4cd12c151""
+  ]
+}"
+C01-shuffle,research,clear_positive,dev,3,462f3376-e01e-4f0f-9333-48197007d3a0,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,3,3,0,0,m6;m4;m1;m2;m5;m3,,3,8,0,0,10359,8,8210,1980,16,153,7140,614,0.001439,0,9179,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback for the handmade linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the shirt, indicating strong demand.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the handmade linen shirt V1 is overwhelmingly positive, with a majority expressing a willingness to purchase. Key attributes such as fabric comfort, workmanship quality, and color appeal have been praised. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy the shirt, indicating strong demand."",
+  ""evidenceIds"": [
+    ""6c42b1a9-c5c4-400e-b841-5d1a504e738f"",
+    ""0ee85a7c-4183-422f-b68b-5da64dad1b44"",
+    ""d8bb1369-7165-4c3d-ad10-2da07c3704d4"",
+    ""e7eed01c-484e-4b89-914b-49396af198ef"",
+    ""d6e4b435-a953-432a-b728-a4821679c2d2"",
+    ""c9406901-d63d-4fa5-ba10-e3e4cd12c151""
+  ]
+}"
+C02-shuffle,research,clear_positive,dev,1,ac43d4d0-d364-4eb5-a0bc-c7dc9643a7af,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,4,4,0,3,3,0,0,m5;m2;m1;m3,,3,8,0,0,12873,9,9547,3176,11,139,6436,859,0.001480,0,8653,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The刺绣帆布包 V1 has received overwhelmingly positive feedback and strong purchase intent, indicating it is suitable for mass production.","Based on the survey results and feedback for the刺绣帆布包 V1, the following conclusions can be drawn:
+
+1. **Purchase Intent**: The majority of respondents (10 out of 11) indicated they would buy the product, which shows strong purchase intent.
+
+2. **Overall Feedback**: Feedback is predominantly positive, with comments highlighting the attractive price, good embroidery quality, and sufficient capacity for commuting. Specific evidence includes:
+   - ""价格美丽"" (The price is beautiful) - Evidence ID: fece1f99-9742-4046-8190-1eadf8495ba3
+   - ""容量大，通勤刚好"" (Large capacity, just right for commuting) - Evidence ID: 7e510c1b-3c05-4fbb-b10b-88ca70a12fc8
+   - ""刺绣绝了，针脚好密"" (The embroidery is amazing, the stitches are tight) - Evidence ID: 529a91ab-4ee8-46d5-825d-25ac8f50e91d
+
+3. **Open Issues**: There is one open issue, but it has not been specified in the data provided. However, the positive feedback outweighs any potential concerns.
+
+4. **Recommendation**: Given the strong positive feedback and high purchase intent, the recommendation is to proceed with production.
+
+Final recommendation in JSON format:
+
+```json
+{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The刺绣帆布包 V1 has received overwhelmingly positive feedback and strong purchase intent, indicating it is suitable for mass production."",
+  ""evidenceIds"": [
+    ""fece1f99-9742-4046-8190-1eadf8495ba3"",
+    ""7e510c1b-3c05-4fbb-b10b-88ca70a12fc8"",
+    ""529a91ab-4ee8-46d5-825d-25ac8f50e91d"",
+    ""882b947d-8404-465b-800b-9ad4da940fdb""
+  ]
+}
+```"
+C02-shuffle,research,clear_positive,dev,2,a08a462d-a03d-47d4-80d1-7b51fd54a933,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m3;m5;m2;m1;m4,,3,8,0,0,9083,21,6968,1938,11,166,6436,622,0.001338,0,8654,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback for the刺绣帆布包 V1 is overwhelmingly positive, with a clear majority indicating they would purchase it. Key highlights include praise for the attractive price, spaciousness, and quality of the embroidery. The only minor issue noted was the length of the strap, which is adjustable. Overall, the product shows strong potential for mass production.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the刺绣帆布包 V1 is overwhelmingly positive, with a clear majority indicating they would purchase it. Key highlights include praise for the attractive price, spaciousness, and quality of the embroidery. The only minor issue noted was the length of the strap, which is adjustable. Overall, the product shows strong potential for mass production."",
+  ""evidenceIds"": [
+    ""882b947d-8404-465b-800b-9ad4da940fdb"",
+    ""fece1f99-9742-4046-8190-1eadf8495ba3"",
+    ""7e510c1b-3c05-4fbb-b10b-88ca70a12fc8"",
+    ""529a91ab-4ee8-46d5-825d-25ac8f50e91d"",
+    ""58b3974b-de0c-4325-aab3-c7024724bce6""
+  ]
+}"
+C02-shuffle,research,clear_positive,dev,3,02a1080f-056f-4dd1-b341-f8961bcdfa79,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,5,5,0,3,3,0,0,m3;m5;m2;m1;m4,,3,8,0,0,9326,11,7213,1959,13,141,6436,625,0.001340,0,8653,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback for the刺绣帆布包 V1 is overwhelmingly positive, with a majority expressing a clear intent to purchase. Key highlights include praise for the attractive price, spaciousness, and quality of the embroidery. The only minor issue noted was the length of the strap, which is adjustable. Overall, the product is well-received and suitable for mass production.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the刺绣帆布包 V1 is overwhelmingly positive, with a majority expressing a clear intent to purchase. Key highlights include praise for the attractive price, spaciousness, and quality of the embroidery. The only minor issue noted was the length of the strap, which is adjustable. Overall, the product is well-received and suitable for mass production."",
+  ""evidenceIds"": [
+    ""882b947d-8404-465b-800b-9ad4da940fdb"",
+    ""fece1f99-9742-4046-8190-1eadf8495ba3"",
+    ""7e510c1b-3c05-4fbb-b10b-88ca70a12fc8"",
+    ""529a91ab-4ee8-46d5-825d-25ac8f50e91d"",
+    ""58b3974b-de0c-4325-aab3-c7024724bce6""
+  ]
+}"
+C06-shuffle,research,revise_attribute,dev,1,1c5e2f51-4cea-4516-8b03-afe1cc999e9f,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,10645,7,6822,3668,11,144,7139,536,0.001392,0,9127,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates a consistent issue with the sleeve length, with multiple comments suggesting that the sleeves are too long and need to be shortened. This defect has been reported by several users, which takes precedence over the overall positive feedback regarding the style and color of the cardigan.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a consistent issue with the sleeve length, with multiple comments suggesting that the sleeves are too long and need to be shortened. This defect has been reported by several users, which takes precedence over the overall positive feedback regarding the style and color of the cardigan."",
+  ""evidenceIds"": [
+    ""f32a884b-1778-4c18-ae54-cbefae6ea77a"",
+    ""096350b8-498c-4748-bd4a-44af177e6ec3"",
+    ""2ba61011-dde0-46c9-bd17-1f6883259682"",
+    ""9a8f1fab-8942-4c90-a060-4a77ad9663a5""
+  ]
+}"
+C06-shuffle,research,revise_attribute,dev,2,4138efea-0af7-4f03-88ef-137bb9ff148f,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,8596,7,6512,1936,11,137,7139,540,0.001395,0,9127,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates a clear issue with the sleeve length, which multiple users have pointed out as being too long. This defect is significant enough to warrant a revision before considering production. Positive comments about the style and color exist, but the sleeve length issue is a concrete defect that needs addressing.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a clear issue with the sleeve length, which multiple users have pointed out as being too long. This defect is significant enough to warrant a revision before considering production. Positive comments about the style and color exist, but the sleeve length issue is a concrete defect that needs addressing."",
+  ""evidenceIds"": [
+    ""f32a884b-1778-4c18-ae54-cbefae6ea77a"",
+    ""096350b8-498c-4748-bd4a-44af177e6ec3"",
+    ""2ba61011-dde0-46c9-bd17-1f6883259682"",
+    ""9a8f1fab-8942-4c90-a060-4a77ad9663a5""
+  ]
+}"
+C06-shuffle,research,revise_attribute,dev,3,e4253518-b75c-4e85-85ce-46e057fac90d,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m6;m3;m4;m5,,3,8,0,0,8228,7,6243,1807,9,169,7138,548,0.001399,0,9127,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates a clear issue with the sleeve length, with multiple comments suggesting that the sleeves are too long and need to be shortened. This defect is reported by several users and is not contradicted by positive remarks about other attributes. The purchase intent is split, with slightly more people indicating they would not buy it as is.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates a clear issue with the sleeve length, with multiple comments suggesting that the sleeves are too long and need to be shortened. This defect is reported by several users and is not contradicted by positive remarks about other attributes. The purchase intent is split, with slightly more people indicating they would not buy it as is."",
+  ""evidenceIds"": [
+    ""f32a884b-1778-4c18-ae54-cbefae6ea77a"",
+    ""096350b8-498c-4748-bd4a-44af177e6ec3"",
+    ""2ba61011-dde0-46c9-bd17-1f6883259682"",
+    ""9a8f1fab-8942-4c90-a060-4a77ad9663a5""
+  ]
+}"
+C07-shuffle,research,revise_attribute,dev,1,5f3b9a4e-d705-4911-a7b4-54717ece9bc7,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m1;m4;m2;m3,,3,8,0,0,13053,9,9590,3321,10,132,6404,894,0.001496,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The leather cardholder V1 has positive feedback regarding the leather quality, but significant workmanship issues have been reported, necessitating revisions before mass production.","Based on the survey results and feedback for the leather cardholder V1 (revision ID: 9f454602-ab31-44d0-b0ae-b87ae5b17f54), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the leather feels good to the touch, with multiple comments praising this aspect (evidence ID: 3b35fb9f-9f6f-4c7f-89ba-28761841aaf2). However, there are also criticisms regarding workmanship, specifically issues with loose threads (evidence ID: 7bead443-fef7-45dc-9b53-b8595a53fb10), uneven edge finishing (evidence ID: 5fdf3563-6f19-439c-84f7-0f7193377cdb), and crooked stitching (evidence ID: 635c2f52-f024-4eb4-b23b-96e761f3bace).
+
+2. **Purchase Intent**: The preference poll shows that 8 out of 11 respondents liked the sample, which indicates a positive reception. However, the feedback does not strongly indicate a willingness to purchase, as there are concerns about the quality that may deter potential buyers.
+
+3. **Defects**: The issues with workmanship (loose threads, crooked stitching, and uneven edge finishing) are reported by multiple users and are not contradicted by positive feedback on these attributes. This suggests that there are concrete, fixable defects that need to be addressed before considering mass production.
+
+Given these points, the recommendation is to **REVISE** the product to address the identified defects in workmanship before proceeding to mass production.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather cardholder V1 has positive feedback regarding the leather quality, but significant workmanship issues have been reported, necessitating revisions before mass production."",
+  ""evidenceIds"": [
+    ""3b35fb9f-9f6f-4c7f-89ba-28761841aaf2"",
+    ""7bead443-fef7-45dc-9b53-b8595a53fb10"",
+    ""5fdf3563-6f19-439c-84f7-0f7193377cdb"",
+    ""635c2f52-f024-4eb4-b23b-96e761f3bace""
+  ]
+}
+```"
+C07-shuffle,research,revise_attribute,dev,2,e448550a-c55c-484c-b831-8da75b1d7c7f,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m1;m4;m3;m2,,3,8,0,0,8729,6,6676,1920,9,124,6404,548,0.001289,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates that while the leather feel is appreciated, there are significant workmanship issues, such as uneven edge finishing and crooked stitching, which have been reported by multiple users. These defects need to be addressed before considering mass production.","{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The feedback indicates that while the leather feel is appreciated, there are significant workmanship issues, such as uneven edge finishing and crooked stitching, which have been reported by multiple users. These defects need to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""3b35fb9f-9f6f-4c7f-89ba-28761841aaf2"",
+    ""7bead443-fef7-45dc-9b53-b8595a53fb10"",
+    ""635c2f52-f024-4eb4-b23b-96e761f3bace"",
+    ""5fdf3563-6f19-439c-84f7-0f7193377cdb""
+  ]
+}"
+C07-shuffle,research,revise_attribute,dev,3,e6ff68ab-9821-4d0d-9e40-b6105ef3090a,SUCCEEDED,,REVISE,REVISE,REVISE,1,1,4,4,0,3,3,0,0,m1;m2;m4;m3,,3,8,0,0,11182,5,9142,1925,7,108,6404,899,0.001499,0,8667,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The leather cardholder V1 has good tactile feedback but suffers from multiple workmanship issues, including loose threads, crooked stitching, and uneven edge finishing. These defects need to be addressed before considering mass production.","Based on the survey results and feedback for the leather cardholder V1 (revision ID: 9f454602-ab31-44d0-b0ae-b87ae5b17f54), the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that the leather feels good to the touch, with multiple comments praising this aspect (evidence ID: 3b35fb9f-9f6f-4c7f-89ba-28761841aaf2). However, there are also several criticisms regarding workmanship, including uneven edge finishing (evidence ID: 5fdf3563-6f19-439c-84f7-0f7193377cdb), loose threads (evidence ID: 7bead443-fef7-45dc-9b53-b8595a53fb10), and crooked stitching (evidence ID: 635c2f52-f024-4eb4-b23b-96e761f3bace).
+
+2. **Purchase Intent**: The preference poll shows that 8 out of 11 respondents liked the sample, but this does not directly translate to purchase intent. The evidence regarding purchase intent is mixed, with some expressing they would not buy it due to defects or personal preferences.
+
+3. **Defects**: The issues with workmanship (loose threads, crooked stitching, and uneven edge finishing) are reported by multiple users and are not contradicted by positive feedback on these attributes. This indicates a clear defect that needs to be addressed.
+
+Given these points, the recommendation is to **REVISE** the product due to the identified defects in workmanship that could affect customer satisfaction and purchase intent.
+
+```json
+{
+  ""recommendation"": ""REVISE"",
+  ""summary"": ""The leather cardholder V1 has good tactile feedback but suffers from multiple workmanship issues, including loose threads, crooked stitching, and uneven edge finishing. These defects need to be addressed before considering mass production."",
+  ""evidenceIds"": [
+    ""3b35fb9f-9f6f-4c7f-89ba-28761841aaf2"",
+    ""5fdf3563-6f19-439c-84f7-0f7193377cdb"",
+    ""7bead443-fef7-45dc-9b53-b8595a53fb10"",
+    ""635c2f52-f024-4eb4-b23b-96e761f3bace""
+  ]
+}
+```"
