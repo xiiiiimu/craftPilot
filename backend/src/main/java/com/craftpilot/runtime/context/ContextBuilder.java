@@ -57,7 +57,7 @@ public class ContextBuilder {
 
         List<Map<String, Object>> history = taskId == null
                 ? jdbc.sql("""
-                        SELECT turn_no, response_summary, tool_batch_json::text AS tools,
+                        SELECT turn_no, response_summary, response_content, tool_batch_json::text AS tools,
                                consistency_feedback ->> 'message' AS feedback
                         FROM agent_turn
                         WHERE merchant_id = :m AND run_id = :run AND status = 'RESPONSE_COMMITTED'
@@ -67,12 +67,13 @@ public class ContextBuilder {
                             Map<String, Object> row = new LinkedHashMap<>();
                             row.put("turn", rs.getInt("turn_no"));
                             row.put("response", rs.getString("response_summary"));
+                            row.put("content", rs.getString("response_content"));
                             row.put("tools", rs.getString("tools"));
                             row.put("feedback", rs.getString("feedback"));
                             return row;
                         }).list()
                 : jdbc.sql("""
-                        SELECT turn_no, response_summary, tool_batch_json::text AS tools,
+                        SELECT turn_no, response_summary, response_content, tool_batch_json::text AS tools,
                                consistency_feedback ->> 'message' AS feedback
                         FROM agent_turn
                         WHERE merchant_id = :m AND run_id = :run AND task_id = :task
@@ -83,6 +84,7 @@ public class ContextBuilder {
                             Map<String, Object> row = new LinkedHashMap<>();
                             row.put("turn", rs.getInt("turn_no"));
                             row.put("response", rs.getString("response_summary"));
+                            row.put("content", rs.getString("response_content"));
                             row.put("tools", rs.getString("tools"));
                             row.put("feedback", rs.getString("feedback"));
                             return row;
@@ -136,10 +138,13 @@ public class ContextBuilder {
             }
             // Round 3: a final answer rejected by the consistency check (no tool calls) is shown again together with
             // the correction, so the next turn can fix it.
+            // S4-1: the whole answer (response_content), not the 900-character response_summary, which would cut
+            // a long final answer into invalid JSON.
             Object feedback = turn.get("feedback");
             if (feedback != null) {
-                if (response != null && !response.isBlank() && !"null".equals(response)) {
-                    messages.add(Map.of("role", "assistant", "content", response));
+                String full = turn.get("content") == null ? response : turn.get("content").toString();
+                if (full != null && !full.isBlank() && !"null".equals(full)) {
+                    messages.add(Map.of("role", "assistant", "content", full));
                 }
                 messages.add(Map.of("role", "user", "content", feedback.toString()));
             }

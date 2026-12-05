@@ -209,12 +209,13 @@ public class AgentLoop {
             try {
                 jdbc.sql("""
                         UPDATE agent_turn SET status = 'RESPONSE_COMMITTED', model_call_id = :call,
-                               response_summary = :summary, tool_batch_json = CAST(:tools AS jsonb),
+                               response_summary = :summary, response_content = :content,
+                               tool_batch_json = CAST(:tools AS jsonb),
                                input_tokens = :tin, output_tokens = :tout, model_latency_ms = :modelMs,
                                completed_at = clock_timestamp()
                         WHERE merchant_id = :m AND id = :id
                         """).param("m", merchant).param("id", turnId).param("call", infer.modelCallId())
-                        .param("summary", truncate(infer.content(), 900))
+                        .param("summary", truncate(infer.content(), 900)).param("content", infer.content())
                         .param("tools", mapper.writeValueAsString(toolBatch))
                         .param("tin", infer.inputTokens()).param("tout", infer.outputTokens())
                         .param("modelMs", RuntimeMetrics.millis(modelNanos)).update();
