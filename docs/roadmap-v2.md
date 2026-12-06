@@ -84,7 +84,7 @@
 
 | # | 内容 | 状态 |
 |---|---|---|
-| S5-1 | 检索：Precision@5、nDCG@5、MRR（12 条查询） | 🔄 |
+| S5-1 | 检索：Precision@5、nDCG@5、MRR（12 条查询） | ✅ 同分排序修复后 R2 通过：两次前 10 条完全一致；Precision@5 0.983、MRR 1.0 |
 | S5-2 | 引用是否支撑结论：模型裁判打分，真人抽查 50 对 | ✅ 两档支持率 95.2%，裁判与人工一致率 98%（kappa 0.85） |
 | S5-3 | 标注一致率（需要第二位真人标注者，否则跳过并注明） | ⏭️ 跳过：单人标注，未测一致率 |
 | S5-4 | 单 Agent 和多 Agent 对比 | ⏭️ 跳过：Supervisor 的建议在代码里写死为 REVISE，多 Agent 路径目前只验证协作流程，不产出真实决策；要做公平对比，先要在 S6 里让 Supervisor 由模型汇总建议 |
@@ -107,7 +107,7 @@ S5 留下的待办（详见 [s5-evaluation.md](evaluation/s5-evaluation.md)）�
 - 乱序输入下 C11（`trial_low_intent`）3 次全失败，基线 3 次全对；加大重复次数复查（第 6 项）。
 - 构建：`mvnw verify` 时 Surefire 报测试 JVM 在 `System.exit(0)` 后 30 秒内未退出（构建仍通过）。排查是否有线程池（如 `SupervisorLoop` 的固定线程池）或容器资源没有关闭。
 
-移至第 5 步 PR B：检索同分排序不稳定的修复（S5-1 R2 不通过），先写失败测试，修复后重跑一次 S5-1 确认 R2 通过。
+移至第 5 步 PR B：检索同分排序不稳定的修复（S5-1 R2 不通过），先写失败测试，修复后重跑一次 S5-1 确认 R2 通过。✅ 已在 PR B 完成。
 
 ### S7 收尾
 
@@ -116,4 +116,4 @@ S5 留下的待办（详见 [s5-evaluation.md](evaluation/s5-evaluation.md)）�
 - ✅ README：Redis 只做健康检查；评测状态和文档入口。
 - ✅ 技术文档：`runtime-architecture.md`、`runtime-data-model.md` 注明 Redis 的限流、缓存、会话尚未接入。
 - ✅ 跨轮对比表：[evaluation/README.md](evaluation/README.md)。
-- 🔄 检索同分排序修复（从 S5-1 移来）：先写失败测试，修复后重跑一次 S5-1，确认 R2 通过。
+- ✅ 检索同分排序修复（从 S5-1 移来）：并列项按 `evidence_ref.seq` 排序，RRF 保持首次出现顺序；重跑 S5-1，R2 通过。

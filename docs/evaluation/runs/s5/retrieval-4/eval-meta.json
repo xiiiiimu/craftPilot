@@ -1,0 +1,60 @@
+{
+  "suite" : "retrieval",
+  "mode" : "live",
+  "settings" : {
+    "mode" : "live",
+    "path" : "java",
+    "suite" : "retrieval",
+    "maxCostUsd" : 0.05,
+    "cases" : "all",
+    "chatBaseUrl" : "https://api.openai.com",
+    "chatKey" : "CONFIGURED",
+    "embeddingsBaseUrl" : "https://api.openai.com",
+    "embeddingsKey" : "CONFIGURED"
+  },
+  "startedAt" : "2026-12-06T00:10:50.594236600Z",
+  "finishedAt" : "2026-12-06T00:12:53.737821600Z",
+  "dataset" : {
+    "split" : "dev",
+    "opinions" : "v3"
+  },
+  "corpus" : {
+    "evidence" : 203,
+    "items" : 200,
+    "itemsWithEvidence" : 200
+  },
+  "topK" : 10,
+  "queries" : 12,
+  "mean" : {
+    "precision_at_5" : 0.9833333333333334,
+    "precision_at_10" : 0.9083333333333333,
+    "ndcg_at_5" : 0.9878276375131078,
+    "mrr" : 1.0
+  },
+  "meanByLanguage" : {
+    "en" : {
+      "precision_at_5" : 0.9666666666666667,
+      "precision_at_10" : 0.8833333333333333,
+      "ndcg_at_5" : 0.9756552750262156,
+      "mrr" : 1.0
+    },
+    "zh" : {
+      "precision_at_5" : 1.0,
+      "precision_at_10" : 0.9333333333333332,
+      "ndcg_at_5" : 1.0,
+      "mrr" : 1.0
+    }
+  },
+  "embeddingModel" : "text-embedding-3-small",
+  "git" : {
+    "commit" : "cf428a1",
+    "dirty" : false
+  },
+  "machine" : {
+    "os" : "Windows 11 10.0",
+    "arch" : "amd64",
+    "cpus" : 16,
+    "maxHeapMb" : 4022,
+    "java" : "21.0.11"
+  }
+}
