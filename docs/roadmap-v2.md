@@ -105,9 +105,15 @@ S5 留下的待办（详见 [s5-evaluation.md](evaluation/s5-evaluation.md)）�
 - 用引用支撑度识别不可靠结论：建议答错的 Run 引用支撑率明显更低（S5-2），可作为运行时预警信号。
 - 工具失败后的处理：注入故障后 30/36 个 Run 没有补查失败的检索，靠并行检索的冗余答对；补测“失败的是唯一关键检索”的场景，再决定要不要在提示词里要求重试（第 7 项）。
 - 乱序输入下 C11（`trial_low_intent`）3 次全失败，基线 3 次全对；加大重复次数复查（第 6 项）。
+- 构建：`mvnw verify` 时 Surefire 报测试 JVM 在 `System.exit(0)` 后 30 秒内未退出（构建仍通过）。排查是否有线程池（如 `SupervisorLoop` 的固定线程池）或容器资源没有关闭。
 
 移至第 5 步 PR B：检索同分排序不稳定的修复（S5-1 R2 不通过），先写失败测试，修复后重跑一次 S5-1 确认 R2 通过。
 
 ### S7 收尾
 
 更新 README（含 Redis 的实际用途：目前只做健康检查）、技术文档。简历和面试文档本人处理。
+
+- ✅ README：Redis 只做健康检查；评测状态和文档入口。
+- ✅ 技术文档：`runtime-architecture.md`、`runtime-data-model.md` 注明 Redis 的限流、缓存、会话尚未接入。
+- ✅ 跨轮对比表：[evaluation/README.md](evaluation/README.md)。
+- 🔄 检索同分排序修复（从 S5-1 移来）：先写失败测试，修复后重跑一次 S5-1，确认 R2 通过。
