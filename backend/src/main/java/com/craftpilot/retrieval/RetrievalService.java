@@ -168,7 +168,7 @@ public class RetrievalService {
                 WHERE c.merchant_id = :m AND c.survey_id = :survey AND c.revision_id = :revision
                   AND c.visibility = 'ACTIVE' AND e.visibility = 'ACTIVE'
                 """ + watermarkClause + matchClause + "\n" + """
-                ORDER BY score DESC, e.id, c.chunk_ordinal
+                ORDER BY score DESC, e.seq, c.chunk_ordinal
                 LIMIT :limit
                 """;
         StatementSpec spec = jdbc.sql(sql)
@@ -204,7 +204,7 @@ public class RetrievalService {
                   AND c.visibility = 'ACTIVE' AND e.visibility = 'ACTIVE'
                   AND c.embedding IS NOT NULL AND c.embedding_dim = 1536
                 """ + watermarkClause + "\n" + """
-                ORDER BY c.embedding <=> CAST(CAST(:vec AS varchar) AS public.vector), e.id, c.chunk_ordinal
+                ORDER BY c.embedding <=> CAST(CAST(:vec AS varchar) AS public.vector), e.seq, c.chunk_ordinal
                 LIMIT :limit
                 """;
         StatementSpec spec = jdbc.sql(sql)
@@ -259,7 +259,12 @@ public class RetrievalService {
         }
     }
 
-    private static List<Hit> rrf(List<Hit> lexical, List<Hit> vector, int topK) {
+    /**
+     * Reciprocal rank fusion. Equal fused scores keep the order in which the hits first appeared (lexical list, then
+     * vector list), which is deterministic because both SQL queries break ties on {@code evidence_ref.seq}. Breaking
+     * them on the evidence id made the order depend on random UUIDs (S5-1 R2).
+     */
+    static List<Hit> rrf(List<Hit> lexical, List<Hit> vector, int topK) {
         Map<UUID, Double> scores = new HashMap<>();
         Map<UUID, Hit> sample = new LinkedHashMap<>();
         int k = 60;
@@ -273,10 +278,13 @@ public class RetrievalService {
             scores.merge(hit.chunkId(), 1.0 / (k + i + 1), Double::sum);
             sample.putIfAbsent(hit.chunkId(), hit);
         }
+        Map<UUID, Integer> firstSeen = new HashMap<>();
+        for (UUID chunk : sample.keySet()) {
+            firstSeen.put(chunk, firstSeen.size());
+        }
         return scores.entrySet().stream()
                 .sorted(Map.Entry.<UUID, Double>comparingByValue(Comparator.reverseOrder())
-                        .thenComparing(e -> sample.get(e.getKey()).evidenceId())
-                        .thenComparing(e -> sample.get(e.getKey()).chunkOrdinal()))
+                        .thenComparing(e -> firstSeen.get(e.getKey())))
                 .limit(topK)
                 .map(e -> {
                     Hit base = sample.get(e.getKey());

@@ -570,6 +570,45 @@ class R2FeedbackRetrievalVisionTest {
         }
     }
 
+    @Test
+    @Order(7)
+    void lexicalTiesFollowIngestionOrderNotRandomEvidenceIds() {
+        // S5-1 R2: equal lexical scores were ordered by evidence_ref.id, a random UUID per import, so the same
+        // survey imported twice ranked ties differently. Ties must follow seq (ingestion order) instead.
+        UUID first = UUID.fromString("ffffffff-ffff-4fff-bfff-ffffffffffff");
+        UUID second = UUID.fromString("00000000-0000-4000-8000-000000000001");
+        insertEvidence(first, 900001L, "tieprobe 第一条");
+        insertEvidence(second, 900002L, "tieprobe 第二条");
+
+        openaiMode.set(3); // lexical only, so the order comes from the lexical SQL alone
+        var search = post("/merchants/" + merchantA + "/surveys/" + surveyId + "/retrieval/search", "r2-owner-a",
+                Map.of("revisionId", revisionV2, "query", "tieprobe", "topK", 5), JsonNode.class);
+        openaiMode.set(0);
+
+        assertThat(search.getStatusCode()).isEqualTo(HttpStatus.OK);
+        List<String> ids = new ArrayList<>();
+        search.getBody().path("hits").forEach(hit -> ids.add(hit.path("evidenceId").asText()));
+        assertThat(ids).containsExactly(first.toString(), second.toString());
+    }
+
+    private void insertEvidence(UUID id, long seq, String text) {
+        jdbc.sql("""
+                INSERT INTO evidence_ref
+                (merchant_id, id, survey_id, revision_id, source_type, source_id, captured_at, grade,
+                 checksum, visibility, seq, summary)
+                VALUES (:m, :id, :survey, :revision, 'TEST', :source, clock_timestamp(), 'A',
+                        'abc', 'ACTIVE', :seq, :text)
+                """).param("m", merchantA).param("id", id).param("survey", surveyId).param("revision", revisionV2)
+                .param("source", UUID.randomUUID()).param("seq", seq).param("text", text).update();
+        jdbc.sql("""
+                INSERT INTO evidence_chunk
+                (merchant_id, id, evidence_id, survey_id, revision_id, chunk_ordinal, doc_version,
+                 content_text, content_norm, visibility)
+                VALUES (:m, :chunk, :id, :survey, :revision, 0, 'r2', :text, :text, 'ACTIVE')
+                """).param("m", merchantA).param("chunk", UUID.randomUUID()).param("id", id)
+                .param("survey", surveyId).param("revision", revisionV2).param("text", text).update();
+    }
+
     private UUID uploadAsset(String login, UUID merchant, String contentType, byte[] bytes) {
         var body = new LinkedMultiValueMap<String, Object>();
         body.add("kind", "image");
