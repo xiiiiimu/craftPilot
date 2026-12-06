@@ -76,9 +76,14 @@ final class EvalOutput {
 
     /** Dataset version from {@code -Deval.dataset} (default {@code v1}); selects {@code eval/*-<version>.json}. */
     static String datasetVersion() {
-        String version = System.getProperty("eval.dataset", "v1").trim();
-        if (!version.matches("v\\d+")) {
-            throw new IllegalStateException("eval.dataset must look like v1, v2, ... got '" + version + "'");
+        return datasetVersion(System.getProperty("eval.dataset", "v1"));
+    }
+
+    /** v1, v2, ... optionally with one letter for a derived set (v3p: the S5 item 6 perturbations of v3). */
+    static String datasetVersion(String raw) {
+        String version = raw.trim();
+        if (!version.matches("v\\d+[a-z]?")) {
+            throw new IllegalStateException("eval.dataset must look like v1, v2, v3p ... got '" + version + "'");
         }
         return version;
     }

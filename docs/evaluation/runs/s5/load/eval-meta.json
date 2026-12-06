@@ -1,0 +1,28 @@
+{
+  "suite" : "load",
+  "settings" : {
+    "mode" : "stub",
+    "path" : "java",
+    "suite" : "load",
+    "maxCostUsd" : 0.50,
+    "cases" : "all"
+  },
+  "stubLatencyMs" : 3000,
+  "workers" : [ 1, 4 ],
+  "runs" : [ 10, 50 ],
+  "cases" : [ "C01", "C02", "C03", "C04", "C05" ],
+  "researchTokenBudget" : 24000,
+  "startedAt" : "2026-12-05T19:51:21.660353800Z",
+  "finishedAt" : "2026-12-05T20:00:18.635561200Z",
+  "git" : {
+    "commit" : "ee9fda3",
+    "dirty" : true
+  },
+  "machine" : {
+    "os" : "Windows 11 10.0",
+    "arch" : "amd64",
+    "cpus" : 16,
+    "maxHeapMb" : 4022,
+    "java" : "21.0.11"
+  }
+}

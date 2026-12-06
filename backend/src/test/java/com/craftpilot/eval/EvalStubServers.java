@@ -52,12 +52,14 @@ final class EvalStubServers {
         this.latencyMs = latencyMs;
     }
 
+    /** Each stub serves requests concurrently (S5-5 runs several workers at once); the default executor would serialise them. */
     void start() throws IOException {
         embeddings = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         embeddings.createContext("/v1/embeddings", exchange -> {
             exchange.getRequestBody().readAllBytes();
             respond(exchange, "{\"data\":[{\"embedding\":" + vector() + "}],\"usage\":{\"total_tokens\":4}}");
         });
+        embeddings.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
         embeddings.start();
 
         chat = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -75,6 +77,7 @@ final class EvalStubServers {
             exchange.getResponseHeaders().add("x-request-id", "req_eval_stub_" + UUID.randomUUID());
             respond(exchange, response);
         });
+        chat.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
         chat.start();
 
         mcp = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -95,6 +98,7 @@ final class EvalStubServers {
             }
             respond(exchange, mapper.writeValueAsString(Map.of("jsonrpc", "2.0", "id", "1", "result", result)));
         });
+        mcp.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
         mcp.start();
     }
 

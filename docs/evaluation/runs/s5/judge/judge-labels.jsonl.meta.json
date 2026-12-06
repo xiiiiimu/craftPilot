@@ -1,0 +1,11 @@
+{
+  "judge": {
+    "family": "deepseek",
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "key": "CONFIGURED"
+  },
+  "fallbackNote": "",
+  "sameFamilyAsModelUnderTest": false,
+  "rubric": "s5_judge_rubric.md"
+}

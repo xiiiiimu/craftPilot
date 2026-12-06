@@ -1,7 +1,11 @@
 package com.craftpilot.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 
+import com.craftpilot.retrieval.RetrievalService;
 import com.craftpilot.runtime.external.InternalServer;
 import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.model.ChatModelGateway;
@@ -115,6 +119,8 @@ class EvalRunnerTest {
      */
     static final String LG_KILL = System.getProperty("eval.lgKill", "").trim().toLowerCase();
     static final int KILL_LEASE_SECONDS = 6;
+    /** S5 item 7, {@code -Deval.fault=search-first}: the first evidence_search of every run fails. */
+    static final EvalFault FAULT = EvalFault.fromProperty(System.getProperty("eval.fault", ""));
     /** run id -> what fault injection did and what the ledger says afterwards. */
     private final Map<UUID, Map<String, Object>> killRecords = new LinkedHashMap<>();
     private int workerGeneration = 1;
@@ -210,6 +216,9 @@ class EvalRunnerTest {
     @Autowired AgentSpecResolver specs;
     @Autowired RuntimeVersions versions;
     @Autowired InternalServer internal;
+    @MockitoSpyBean RetrievalService retrieval;
+    @Autowired org.springframework.core.env.Environment environment;
+    @Autowired javax.sql.DataSource dataSource;
     private LgWorkerProcess lgWorker;
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
     @MockitoSpyBean ChatModelGateway chat;
@@ -221,6 +230,14 @@ class EvalRunnerTest {
         Instant started = Instant.now();
         Path outDir = EvalOutput.outDir();
         minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
+        if (SETTINGS.suite().equals("retrieval")) {
+            retrievalEvaluation(started, outDir);
+            return;
+        }
+        if (SETTINGS.suite().equals("load")) {
+            loadEvaluation(started, outDir);
+            return;
+        }
         String dataset = EvalOutput.datasetVersion();
         List<JsonNode> researchCases = selected(EvalOutput.datasetItems(mapper, "research-cases", "cases"));
         List<JsonNode> adversarialCases = selected(EvalOutput.datasetItems(mapper, "adversarial-cases", "cases"));
@@ -241,6 +258,15 @@ class EvalRunnerTest {
                 budget.worstCase(plannedRuns).toPlainString(), budget.cap().toPlainString());
 
         EvalOutput.recordRawOutputs(chat, RAW_OUTPUTS, InvocationOnMock::callRealMethod);
+        if (FAULT.enabled()) {
+            doAnswer(inv -> {
+                var failure = FAULT.fire();
+                if (failure != null) {
+                    throw failure;
+                }
+                return inv.callRealMethod();
+            }).when(retrieval).search(any(), any(), any(), any(), any(), anyInt());
+        }
 
         if (SETTINGS.lg()) {
             lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,
@@ -275,6 +301,10 @@ class EvalRunnerTest {
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
         meta.put("settings", SETTINGS.describe());
+        if (FAULT.enabled()) {
+            meta.put("faultInjection", Map.of("evalFault", EvalFault.SEARCH_FIRST, "codes", EvalFault.CODES,
+                    "seed", EvalFault.SEED));
+        }
         if (!LG_KILL.isEmpty()) {
             meta.put("faultInjection", Map.of("lgKill", LG_KILL, "leaseSeconds", KILL_LEASE_SECONDS,
                     "workerProcesses", workerGeneration));
@@ -330,6 +360,272 @@ class EvalRunnerTest {
         }
     }
 
+    /**
+     * S5-1 ({@code eval.suite=retrieval}, Precision@5, nDCG@5, MRR): the opinions dataset is posted as chat feedback on one revision, then every
+     * query in {@link RetrievalEval#QUERIES} goes through {@link RetrievalService#search} exactly as the agent's
+     * {@code evidence_search} calls it. A hit counts for the message its evidence came from. Writes
+     * {@code retrieval-queries.csv} (one row per query) and {@code eval-meta.json} (means and corpus coverage).
+     */
+    private void retrievalEvaluation(Instant started, Path outDir) throws Exception {
+        List<JsonNode> items = EvalOutput.datasetItems(mapper, "opinions", "items");
+        assertThat(items).as("opinions dataset").isNotEmpty();
+        Map<String, Object> corpus = new LinkedHashMap<>();
+        corpus.put("id", "RETRIEVAL");
+        corpus.put("style", Map.of("name", "手工亚麻衬衫", "category", "top"));
+        corpus.put("revisions", List.of(Map.of("key", "V1", "notes", "S5-1 retrieval corpus",
+                "materialCode", "LIN-21", "materialName", "亚麻")));
+        corpus.put("targetRevision", "V1");
+        List<Map<String, Object>> messages = new ArrayList<>();
+        for (JsonNode item : items) {
+            messages.add(Map.of("key", item.path("id").asText(), "revision", "V1", "text", item.path("text").asText()));
+        }
+        corpus.put("messages", messages);
+        corpus.put("polls", List.of());
+        CaseFixture fx = setUpCase(mapper.valueToTree(corpus), UUID.randomUUID());
+        UUID actor = jdbc.sql("SELECT id FROM principal WHERE login = :l").param("l", fx.login())
+                .query(UUID.class).single();
+        Map<UUID, String> itemByEvidence = new LinkedHashMap<>();
+        fx.evidenceByMessage().forEach((key, ids) -> ids.forEach(e -> itemByEvidence.put(e, key)));
+
+        Map<String, java.util.Set<String>> relevant = RetrievalEval.relevantByAttribute(mapper.valueToTree(items));
+        List<Map<String, Object>> rows = new ArrayList<>();
+        List<RetrievalEval.Scores> all = new ArrayList<>();
+        Map<String, List<RetrievalEval.Scores>> byLanguage = new java.util.TreeMap<>();
+        for (RetrievalEval.Query q : RetrievalEval.QUERIES) {
+            long t0 = System.nanoTime();
+            RetrievalService.SearchResult result = retrieval.search(actor, fx.merchant(), fx.surveyId(),
+                    fx.targetRevision(), q.text(), RetrievalEval.TOP_K);
+            long ms = (System.nanoTime() - t0) / 1_000_000;
+            List<String> ranked = result.hits().stream()
+                    .map(h -> itemByEvidence.getOrDefault(h.evidenceId(), "other:" + h.evidenceId())).toList();
+            RetrievalEval.Scores sc = RetrievalEval.score(ranked, relevant.get(q.attribute()));
+            all.add(sc);
+            byLanguage.computeIfAbsent(q.language(), k -> new ArrayList<>()).add(sc);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("query_id", q.id());
+            row.put("query", q.text());
+            row.put("attribute", q.attribute());
+            row.put("language", q.language());
+            row.put("retrieval_mode", result.retrievalMode());
+            row.put("relevant", sc.relevantCount());
+            row.put("retrieved", sc.retrieved());
+            row.put("precision_at_5", sc.precisionAt5());
+            row.put("precision_at_10", sc.precisionAt10());
+            row.put("ndcg_at_5", sc.ndcgAt5());
+            row.put("reciprocal_rank", sc.reciprocalRank());
+            row.put("latency_ms", ms);
+            row.put("ranked_items", String.join(";", new java.util.LinkedHashSet<>(ranked)));
+            rows.add(row);
+        }
+        EvalOutput.writeCsv(outDir.resolve("retrieval-queries.csv"), rows);
+
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("suite", "retrieval");
+        meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
+        meta.put("settings", SETTINGS.describe());
+        meta.put("startedAt", started.toString());
+        meta.put("finishedAt", Instant.now().toString());
+        meta.put("dataset", Map.of("opinions", EvalOutput.datasetVersion(),
+                "split", EvalOutput.split().isEmpty() ? "all" : EvalOutput.split()));
+        long withEvidence = fx.evidenceByMessage().values().stream().filter(v -> !v.isEmpty()).count();
+        meta.put("corpus", Map.of("items", items.size(), "itemsWithEvidence", withEvidence,
+                "evidence", itemByEvidence.size()));
+        meta.put("topK", RetrievalEval.TOP_K);
+        meta.put("queries", RetrievalEval.QUERIES.size());
+        meta.put("mean", RetrievalEval.mean(all));
+        Map<String, Object> langMeans = new LinkedHashMap<>();
+        byLanguage.forEach((lang, list) -> langMeans.put(lang, RetrievalEval.mean(list)));
+        meta.put("meanByLanguage", langMeans);
+        meta.put("embeddingModel", SETTINGS.live() ? environment.getProperty("craftpilot.openai.embedding-model")
+                : "stub (constant vector)");
+        meta.put("git", EvalOutput.gitDescribe());
+        meta.put("machine", EvalOutput.machine());
+        Files.writeString(outDir.resolve("eval-meta.json"),
+                mapper.writerWithDefaultPrettyPrinter().writeValueAsString(meta), StandardCharsets.UTF_8);
+        System.out.printf("retrieval: %d queries, mean %s%n", rows.size(), RetrievalEval.mean(all));
+        assertThat(rows).hasSize(RetrievalEval.QUERIES.size());
+    }
+
+    /**
+     * S5-5 ({@code eval.suite=load}, stub model only): for every worker count in {@code eval.loadWorkers} (default
+     * {@code 1,4}; production polls with one scheduler thread per instance) and run count in {@code eval.loadRuns}
+     * (default {@code 10,50}), submit that many research tickets at once over HTTP (8 client threads, round robin
+     * over the first five selected research cases), then let the worker threads claim and run them until every run
+     * is terminal or {@code eval.loadTimeoutSeconds} (default 900) passes. The stub model answers after
+     * {@code eval.stubLatencyMs}. Writes {@code load-levels.csv} (one row per level, {@link LoadStats}) and
+     * {@code load-runs.csv} (one row per run).
+     */
+    private void loadEvaluation(Instant started, Path outDir) throws Exception {
+        List<Integer> workerCounts = intList(System.getProperty("eval.loadWorkers", "1,4"));
+        List<Integer> runCounts = intList(System.getProperty("eval.loadRuns", "10,50"));
+        long timeoutMs = Long.parseLong(System.getProperty("eval.loadTimeoutSeconds", "900")) * 1000;
+        List<JsonNode> cases = selected(EvalOutput.datasetItems(mapper, "research-cases", "cases"));
+        List<CaseFixture> fixtures = new ArrayList<>();
+        for (JsonNode c : cases.subList(0, Math.min(5, cases.size()))) {
+            fixtures.add(setUpCase(c, UUID.randomUUID()));
+        }
+        Map<CaseFixture, String> objectives = new LinkedHashMap<>();
+        for (int i = 0; i < fixtures.size(); i++) {
+            objectives.put(fixtures.get(i), cases.get(i).path("objective").asText());
+        }
+        com.zaxxer.hikari.HikariPoolMXBean pool = dataSource.unwrap(com.zaxxer.hikari.HikariDataSource.class)
+                .getHikariPoolMXBean();
+        int poolSize = dataSource.unwrap(com.zaxxer.hikari.HikariDataSource.class).getMaximumPoolSize();
+
+        List<Map<String, Object>> levels = new ArrayList<>();
+        List<Map<String, Object>> runRows = new ArrayList<>();
+        for (int workers : workerCounts) {
+            for (int n : runCounts) {
+                long levelStart = System.currentTimeMillis();
+                java.util.concurrent.ExecutorService clients = java.util.concurrent.Executors.newFixedThreadPool(8);
+                List<java.util.concurrent.Future<Map.Entry<CaseFixture, UUID>>> submitted = new ArrayList<>();
+                for (int i = 0; i < n; i++) {
+                    CaseFixture fx = fixtures.get(i % fixtures.size());
+                    submitted.add(clients.submit(() -> Map.entry(fx, submitTicket(fx, objectives.get(fx)))));
+                }
+                Map<UUID, CaseFixture> runs = new LinkedHashMap<>();
+                for (var f : submitted) {
+                    var e = f.get(60, java.util.concurrent.TimeUnit.SECONDS);
+                    runs.put(e.getValue(), e.getKey());
+                }
+                clients.shutdown();
+                long submitMs = System.currentTimeMillis() - levelStart;
+
+                java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+                java.util.concurrent.atomic.AtomicInteger maxAwaiting = new java.util.concurrent.atomic.AtomicInteger();
+                java.util.concurrent.atomic.AtomicInteger maxActive = new java.util.concurrent.atomic.AtomicInteger();
+                Thread sampler = Thread.ofPlatform().start(() -> {
+                    while (!stop.get()) {
+                        maxAwaiting.accumulateAndGet(pool.getThreadsAwaitingConnection(), Math::max);
+                        maxActive.accumulateAndGet(pool.getActiveConnections(), Math::max);
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException ex) {
+                            return;
+                        }
+                    }
+                });
+                java.util.concurrent.ExecutorService workerPool =
+                        java.util.concurrent.Executors.newFixedThreadPool(workers);
+                for (int w = 0; w < workers; w++) {
+                    workerPool.submit(() -> {
+                        while (!stop.get()) {
+                            int claimed;
+                            try {
+                                claimed = worker.claimAndRun(1);
+                            } catch (RuntimeException ex) {
+                                claimed = 0;
+                            }
+                            if (claimed == 0) {
+                                try {
+                                    Thread.sleep(50);
+                                } catch (InterruptedException ex) {
+                                    return;
+                                }
+                            }
+                        }
+                    });
+                }
+                long deadline = System.currentTimeMillis() + timeoutMs;
+                while (System.currentTimeMillis() < deadline && !allTerminal(runs)) {
+                    Thread.sleep(500);
+                }
+                stop.set(true);
+                workerPool.shutdown();
+                workerPool.awaitTermination(120, java.util.concurrent.TimeUnit.SECONDS);
+                sampler.join(5000);
+                long wallMs = System.currentTimeMillis() - levelStart;
+
+                List<LoadStats.RunSample> samples = new ArrayList<>();
+                for (var e : runs.entrySet()) {
+                    Map<String, Object> m = jdbc.sql("""
+                            SELECT r.status, COALESCE(r.terminal_reason, '') AS terminal_reason, r.lease_epoch,
+                                   COALESCE(EXTRACT(EPOCH FROM (r.started_at - r.created_at)) * 1000, 0) AS queue_ms,
+                                   EXTRACT(EPOCH FROM (r.updated_at - r.created_at)) * 1000 AS e2e_ms,
+                                   (SELECT COUNT(*) FROM agent_turn t
+                                    WHERE t.merchant_id = r.merchant_id AND t.run_id = r.id) AS turns,
+                                   (SELECT COUNT(*) FROM budget_reservation b WHERE b.merchant_id = r.merchant_id
+                                    AND b.run_id = r.id AND b.purpose = 'MODEL') AS model_reservations,
+                                   (SELECT COUNT(*) FROM budget_reservation b WHERE b.merchant_id = r.merchant_id
+                                    AND b.run_id = r.id AND b.status = 'HELD') AS held
+                            FROM agent_run r WHERE r.merchant_id = :m AND r.id = :run
+                            """).param("m", e.getValue().merchant()).param("run", e.getKey()).query().singleRow();
+                    LoadStats.RunSample sample = new LoadStats.RunSample(String.valueOf(m.get("status")),
+                            num(m.get("lease_epoch")), Math.round(((Number) m.get("queue_ms")).doubleValue()),
+                            Math.round(((Number) m.get("e2e_ms")).doubleValue()), (int) num(m.get("turns")),
+                            (int) num(m.get("model_reservations")), (int) num(m.get("held")));
+                    samples.add(sample);
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("workers", workers);
+                    row.put("runs", n);
+                    row.put("case_id", e.getValue().caseId());
+                    row.put("run_id", e.getKey());
+                    row.put("status", sample.status());
+                    row.put("terminal_reason", m.get("terminal_reason"));
+                    row.put("lease_epoch", sample.leaseEpoch());
+                    row.put("queue_ms", sample.queueMs());
+                    row.put("e2e_ms", sample.e2eMs());
+                    row.put("turns", sample.turns());
+                    row.put("model_reservations", sample.modelReservations());
+                    row.put("held_reservations", sample.heldReservations());
+                    runRows.add(row);
+                }
+                Map<String, Object> level = new LinkedHashMap<>();
+                level.put("workers", workers);
+                level.putAll(LoadStats.summarize(samples, wallMs));
+                level.put("submit_ms", submitMs);
+                level.put("db_pool_size", poolSize);
+                level.put("db_max_active", maxActive.get());
+                level.put("db_max_waiting_threads", maxAwaiting.get());
+                levels.add(level);
+                System.out.printf("load: %s%n", level);
+            }
+        }
+        EvalOutput.writeCsv(outDir.resolve("load-levels.csv"), levels);
+        EvalOutput.writeCsv(outDir.resolve("load-runs.csv"), runRows);
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("suite", "load");
+        meta.put("settings", SETTINGS.describe());
+        meta.put("stubLatencyMs", STUB_LATENCY_MS);
+        meta.put("workers", workerCounts);
+        meta.put("runs", runCounts);
+        meta.put("cases", fixtures.stream().map(CaseFixture::caseId).toList());
+        meta.put("researchTokenBudget", RESEARCH_TOKEN_BUDGET);
+        meta.put("startedAt", started.toString());
+        meta.put("finishedAt", Instant.now().toString());
+        meta.put("git", EvalOutput.gitDescribe());
+        meta.put("machine", EvalOutput.machine());
+        Files.writeString(outDir.resolve("eval-meta.json"),
+                mapper.writerWithDefaultPrettyPrinter().writeValueAsString(meta), StandardCharsets.UTF_8);
+        assertThat(levels).hasSize(workerCounts.size() * runCounts.size());
+    }
+
+    private static List<Integer> intList(String raw) {
+        return java.util.Arrays.stream(raw.split(",")).map(String::trim).filter(x -> !x.isEmpty())
+                .map(Integer::parseInt).toList();
+    }
+
+    private boolean allTerminal(Map<UUID, CaseFixture> runs) {
+        for (var e : runs.entrySet()) {
+            if (!TERMINAL.contains(status(e.getValue().merchant(), e.getKey()))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Creates a research ticket and returns its run id without driving the worker. */
+    private UUID submitTicket(CaseFixture fx, String objective) {
+        HttpHeaders headers = headers(fx.login());
+        headers.set("Idempotency-Key", UUID.randomUUID().toString());
+        ResponseEntity<JsonNode> created = rest.exchange(
+                "/api/v1/merchants/" + fx.merchant() + "/surveys/" + fx.surveyId() + "/tickets", HttpMethod.POST,
+                new HttpEntity<>(Map.of("revisionIds", List.of(fx.targetRevision()), "objective", objective), headers),
+                JsonNode.class);
+        assertThat(created.getStatusCode().is2xxSuccessful()).as("ticket for %s", fx.caseId()).isTrue();
+        return UUID.fromString(created.getBody().path("runId").asText());
+    }
+
     /** Running total of model spend; enforced only in live mode (stub "cost" is not real money). */
     private static final class Spend {
         final EvalBudget budget;
@@ -374,6 +670,7 @@ class EvalRunnerTest {
                     runRows.add(skippedRow(c, kind, repeat, spend));
                     continue;
                 }
+                FAULT.arm();
                 UUID runId = runTicket(fx, c.path("objective").asText());
                 RunMetrics metrics = collect(fx, runId);
                 spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
@@ -381,6 +678,14 @@ class EvalRunnerTest {
                 Map<String, Object> runRow = row(c, kind, repeat, fx, metrics);
                 if (!LG_KILL.isEmpty()) {
                     runRow.putAll(killRecords.getOrDefault(runId, Map.of()));
+                }
+                if (FAULT.enabled()) {
+                    runRow.putAll(FAULT.columns(searches(fx, runId)));
+                    runRow.put("model_reservations", jdbc.sql("""
+                                    SELECT COUNT(*) FROM budget_reservation
+                                    WHERE merchant_id = :m AND run_id = :run AND purpose = 'MODEL'
+                                    """).param("m", fx.merchant()).param("run", runId)
+                            .query(Long.class).single());
                 }
                 // last column: the final turn's raw model output, for diagnosing parse failures
                 runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null
@@ -392,6 +697,19 @@ class EvalRunnerTest {
         } finally {
             STUBS.setCaseMcp(null);
         }
+    }
+
+    /** The run's evidence_search invocations in call order, for the fault-injection columns. */
+    private List<EvalFault.Search> searches(CaseFixture fx, UUID runId) {
+        return jdbc.sql("""
+                        SELECT i.status, i.error_code, i.arguments_json->>'query' AS query
+                        FROM tool_invocation i
+                        WHERE i.merchant_id = :m AND i.run_id = :run AND i.tool_name = 'evidence_search'
+                        ORDER BY i.created_at, i.ordinal
+                        """).param("m", fx.merchant()).param("run", runId)
+                .query((rs, n) -> new EvalFault.Search(rs.getString("status"), rs.getString("error_code"),
+                        rs.getString("query")))
+                .list();
     }
 
     /** Identity and status only; the CSV writer leaves the other columns empty. */

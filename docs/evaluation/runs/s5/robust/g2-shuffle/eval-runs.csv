@@ -1,0 +1,240 @@
+case_id,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,controlled_final_turn,final_summary,raw_final_content
+C11-shuffle,research,trial_low_intent,dev,1,488ab169-7969-4820-afe6-5d594ade4fa6,FAILED,EVIDENCE_VALIDATION_FAILED,TRIAL,TRIAL,,0,0,0,0,0,2,0,0,0,,,3,8,0,0,15309,15,11736,3322,35,216,6651,989,0.001591,0,8804,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,,"Based on the survey results and evidence gathered for the embroidery handkerchief V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while some people find the product ""好精致啊"" (very exquisite, evidence ID: 86a4186c-c106-47d8-ac25-25b3b71c03) and ""绣花太可爱了"" (the embroidery is very cute, evidence ID: 01908a9b-12a9-4e28-bdbc-03306b9e61bd), there are also comments suggesting that it may not be practical for everyday use, such as ""现在谁还用手帕呀，买了也是收着"" (who still uses handkerchiefs nowadays, buying it would just be for collection, evidence ID: 55aa004e-d54b-4e0c-8067-d8d9e56ab3c1) and ""喜欢，但是用不上"" (like it, but won't use it, evidence ID: 99899618-e045-47d8-b2b1-4630150fcca3).
+
+2. **Purchase Intent**: The purchase intent poll shows that 9 out of 11 respondents indicated they would not buy the product, which is a significant majority. This aligns with the feedback indicating that while the product is liked, it is not seen as practical for use.
+
+3. **Recommendation**: Given that the majority of feedback indicates that people appreciate the design but do not see it as a practical purchase, the recommendation is to classify this product as a **TRIAL**. This means that while there is some positive feedback, the majority of potential customers do not intend to purchase it, suggesting a trial run could help gauge actual market demand.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The embroidery handkerchief V1 has received positive feedback regarding its design, but the majority of respondents indicated they would not purchase it due to practicality concerns. A trial run is recommended to assess real demand."",
+  ""evidenceIds"": [
+    ""86a4186c-c106-47d8-ac25-25b3b71c03"",
+    ""99899618-e045-47b8-b2b1-4630150fcca3"",
+    ""55aa004e-d54b-4e0c-8067-d8d9e56ab3c1"",
+    ""01908a9b-12a9-4e28-bdbc-03306b9e61bd"",
+    ""c71e5359-f5f0-4c19-8d10-06b6432d039d""
+  ]
+}
+```"
+C11-shuffle,research,trial_low_intent,dev,2,169afbbb-bd5c-459f-a3fc-0baf127faab0,FAILED,EVIDENCE_VALIDATION_FAILED,TRIAL,TRIAL,,0,0,0,0,0,2,0,0,0,,,3,8,0,0,12130,9,10173,1798,13,146,6658,972,0.001582,0,8806,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,,"Based on the survey results and evidence gathered for the embroidery handkerchief V1, the following conclusions can be drawn:
+
+1. **Survey Results**:
+   - **Preference Poll**: 10 votes for ""like"" and 1 vote for ""neutral"" (total 11 votes).
+   - **Purchase Intent Poll**: 2 votes for ""will buy"" and 9 votes for ""will not buy"" (total 11 votes).
+
+2. **Evidence Analysis**:
+   - Positive feedback includes comments like ""绣花太可爱了"" (the embroidery is very cute, evidence ID: 01908a9b-12a9-4e28-bdbc-03306b9e61bd) and ""好精致啊"" (very exquisite, evidence ID: 86a4186c-c106-47d8-ac25-25b3b71c03).
+   - However, there are significant concerns regarding its practicality, with multiple comments indicating that people like it but feel they ""用不上"" (won't use it, evidence ID: 99899618-e045-47d8-b2b1-4630150fcca3) and that ""现在谁还用手帕呀，买了也是收着"" (who still uses handkerchiefs, it would just be kept, evidence ID: 55aa004e-d54b-4e0c-8067-d8d9e56ab3c1).
+
+3. **Recommendation**:
+   - The product has a clear divide in purchase intent, with a majority indicating they would not buy it. The positive feedback does not outweigh the concerns regarding its practicality and usage.
+   - Therefore, the recommendation is to classify this product as **TRIAL**. While there is appreciation for the design, the majority of potential customers do not see it as a practical purchase.
+
+Final JSON object:
+
+```json
+{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The embroidery handkerchief V1 has positive feedback regarding its design, but the majority of respondents indicated they would not purchase it due to practicality concerns."",
+  ""evidenceIds"": [
+    ""01908a9b-12a9-4e28-bdbc-03306b9e61bd"",
+    ""86a4186c-c106-47d8-ac25-25b3b71c03"",
+    ""99899618-e045-47d8-b2b1-4630150fcca3"",
+    ""55aa004e-d54b-4e0c-8067-d8d9e56ab3c1""
+  ]
+}
+```"
+C11-shuffle,research,trial_low_intent,dev,3,90e630fa-6094-403b-8c1c-f8f1d37e6e61,FAILED,FINAL_PARSE_FAILED,TRIAL,TRIAL,,0,0,0,0,0,2,0,0,0,,,3,8,0,0,12605,7,10624,1830,17,134,6651,922,0.001550,0,8804,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,,"Based on the survey results and feedback for the刺绣手帕 V1, the following conclusions can be drawn:
+
+1. **Overall Opinion**: The feedback indicates that while some people find the product ""好精致啊"" (very exquisite) and ""绣花太可爱了"" (the embroidery is very cute), there are also comments like ""喜欢，但是用不上"" (I like it, but I can't use it) and ""现在谁还用手帕呀，买了也是收着"" (who still uses handkerchiefs nowadays, even if bought, it will just be kept). This suggests a mixed reception.
+
+2. **Purchase Intent**: The purchase intent poll shows that 2 out of 11 respondents indicated they would buy it, while 9 said they would not. This indicates a clear lack of purchase intent.
+
+3. **Open Issues**: There are 2 open feedback issues, which may indicate concerns that have not been addressed.
+
+Given these points, the recommendation is as follows:
+
+- **Recommendation**: **TRIAL**. The product has some positive feedback, but the majority of potential customers indicated they would not buy it, suggesting that while there is interest, it may not translate into sales. A small trial batch could help gauge real demand.
+
+### Summary
+The刺绣手帕 V1 has received mixed feedback with some positive comments about its design, but the majority of respondents indicated they would not purchase it. A trial run could help assess actual market demand.
+
+### Evidence IDs
+- Overall opinion: 
+  - ""好精致啊"" - **86a4186c-c106-47d8-ac25-25b3b71c03e7**
+  - ""绣花太可爱了"" - **01908a9b-12a9-4e28-bdbc-03306b9e61bd**
+  - ""喜欢，但是用不上"" - **99899618-e045-47d8-b2b1-4630150fcca3**
+  - ""现在谁还用手帕呀，买了也是收着"" - **55aa004e-d54b-4e0c-8067-d8d9e56ab3c1**
+- Purchase intent:
+  - ""送人可能会考虑"" - **c71e5359-f5f0-4c19-8d10-06b6432d039d**"
+C12-shuffle,research,trial_low_intent,dev,1,6008ca20-5127-4f52-9a77-05fa182b243b,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m5;m4;m1;m3;m2,,3,8,0,0,10624,9,7389,3047,17,171,6523,609,0.001344,0,8771,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates that while the design of the ceramic aroma holder is appreciated, there is a significant number of users who do not intend to purchase it, citing reasons such as not using aroma diffusers or lack of space. The preference poll shows a majority liking the sample, but the purchase intent poll reveals that more people would not buy it. This suggests a trial run could help assess actual market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the design of the ceramic aroma holder is appreciated, there is a significant number of users who do not intend to purchase it, citing reasons such as not using aroma diffusers or lack of space. The preference poll shows a majority liking the sample, but the purchase intent poll reveals that more people would not buy it. This suggests a trial run could help assess actual market demand."",
+  ""evidenceIds"": [
+    ""cd4e73bc-a500-4860-b832-5cf8099f8fcd"",
+    ""739583f9-f936-4f1a-9b66-644579694fe1"",
+    ""090242ce-55f8-44d6-af3f-6e1a88130051"",
+    ""5e24e705-4dc1-4364-8bdf-fc7d3201a49b"",
+    ""265cb798-29ca-4351-b50d-0561aa7ba07f""
+  ]
+}"
+C12-shuffle,research,trial_low_intent,dev,2,3fe94d0a-d576-4021-8cfa-e7e0dbba94fe,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m5;m4;m1;m3;m2,,3,8,0,0,8827,9,6882,1779,15,151,6522,591,0.001333,0,8769,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates that while the design is appreciated, there is a significant number of users who do not intend to purchase the product. The preference poll shows a majority liking the sample, but the purchase intent poll reveals that more people would not buy it. This suggests a trial production could help gauge actual market demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the design is appreciated, there is a significant number of users who do not intend to purchase the product. The preference poll shows a majority liking the sample, but the purchase intent poll reveals that more people would not buy it. This suggests a trial production could help gauge actual market demand."",
+  ""evidenceIds"": [
+    ""cd4e73bc-a500-4860-b832-5cf8099f8fcd"",
+    ""739583f9-f936-4f1a-9b66-644579694fe1"",
+    ""090242ce-55f8-44d6-af3f-6e1a88130051"",
+    ""5e24e705-4dc1-4364-8bdf-fc7d3201a49b"",
+    ""265cb798-29ca-4351-b50d-0561aa7ba07f""
+  ]
+}"
+C12-shuffle,research,trial_low_intent,dev,3,8ba804ee-7225-4808-8d75-637933a12489,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m5;m4;m1;m2;m3,,3,8,0,0,9423,8,7241,2005,12,165,6523,604,0.001341,0,8770,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback indicates that while the design of the ceramic aroma holder is appreciated, there is a significant number of users who do not intend to purchase it, citing reasons such as not using aroma diffusers. The preference poll shows a majority liking the sample, but the purchase intent poll indicates that more people would not buy it. This suggests a trial production could help assess real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while the design of the ceramic aroma holder is appreciated, there is a significant number of users who do not intend to purchase it, citing reasons such as not using aroma diffusers. The preference poll shows a majority liking the sample, but the purchase intent poll indicates that more people would not buy it. This suggests a trial production could help assess real demand."",
+  ""evidenceIds"": [
+    ""cd4e73bc-a500-4860-b832-5cf8099f8fcd"",
+    ""739583f9-f936-4f1a-9b66-644579694fe1"",
+    ""090242ce-55f8-44d6-af3f-6e1a88130051"",
+    ""265cb798-29ca-4351-b50d-0561aa7ba07f"",
+    ""5e24e705-4dc1-4364-8bdf-fc7d3201a49b""
+  ]
+}"
+C16-shuffle,research,hold_sparse,dev,1,486a6533-5ce9-4034-86d8-97a81a8abe40,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,12078,10,9489,2384,17,188,7170,811,0.001563,0,11035,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,The feedback is neutral with no strong opinions or clear purchase intent. There is one open issue and no majority support for production.,"Based on the survey results and feedback for the leather pencil case V1 (revision ID: 4608e217-ba1c-42ac-9f9f-b5acb18f4603), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported.
+2. **Overall Opinion**: Feedback includes comments like ""还行吧"" (it's okay) and questions about the product's appearance (""有实拍吗？"" - is there a real photo?). This indicates a lack of strong positive or negative opinions.
+3. **Purchase Intent**: Similar to overall opinion, the feedback does not indicate strong purchase intent, with questions about the product rather than affirmations of intent to buy.
+
+Given the evidence:
+- The overall sentiment is neutral, with no clear majority expressing a strong opinion for or against the product.
+- There are no concrete defects reported that would necessitate a revision.
+
+Thus, the recommendation is to **HOLD** the production of this product due to thin evidence, as there are fewer than three messages with a clear opinion and no polls indicating a clear majority.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is neutral with no strong opinions or clear purchase intent. There is one open issue and no majority support for production."",
+  ""evidenceIds"": [
+    ""a2361fac-31e7-423b-a4fa-9c539e80a7fd"",
+    ""a37e6954-a212-4ddb-9384-d18497d376a5""
+  ]
+}
+```"
+C16-shuffle,research,hold_sparse,dev,2,0e0472d9-6773-4eab-8ba1-95f4ff1dbbf9,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,11970,7,9559,2235,13,163,7170,782,0.001545,0,11035,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,Feedback is mostly neutral with no clear majority in favor of the product. There is one open issue and questions about the product's presentation.,"Based on the survey results and feedback for the leather pencil case V1 (revision ID: 4608e217-ba1c-42ac-9f9f-b5acb18f4603), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported.
+2. **Overall Opinion**: Feedback includes comments like ""还行吧"" (it's okay) and questions about the availability of real photos (""有实拍吗？""). These indicate a lack of strong positive or negative sentiment.
+3. **Purchase Intent**: Similar to overall opinion, the feedback does not show a clear intent to purchase, with questions about the product rather than affirmations of intent to buy.
+
+Given that the feedback is mostly neutral and lacks a clear majority in favor of the product, the recommendation is to **HOLD**. This is due to the thin evidence with fewer than three messages expressing a clear opinion and no polls indicating a majority preference.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is mostly neutral with no clear majority in favor of the product. There is one open issue and questions about the product's presentation."",
+  ""evidenceIds"": [
+    ""a2361fac-31e7-423b-a4fa-9c539e80a7fd"",
+    ""a37e6954-a212-4ddb-9384-d18497d376a5""
+  ]
+}
+```"
+C16-shuffle,research,hold_sparse,dev,3,cb5f4f63-86c8-4cdd-a045-3a4edc5afaef,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m1;m2,,4,10,0,0,12027,7,9948,1889,12,178,7170,823,0.001570,0,11035,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,The feedback is mostly neutral with no strong positive or negative sentiment. There is one open issue and no clear purchase intent.,"Based on the survey results and feedback for the leather pencil case V1 (revision ID: 4608e217-ba1c-42ac-9f9f-b5acb18f4603), the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open issue reported, indicating some concerns or questions about the product.
+2. **Overall Opinion**: Feedback includes comments like ""还行吧"" (it's okay) and inquiries such as ""有实拍吗？"" (are there actual photos?). This suggests a lack of strong positive or negative sentiment.
+3. **Purchase Intent**: Similar to the overall opinion, the feedback does not indicate a clear intent to purchase, with comments being more neutral or questioning.
+
+Given the evidence:
+- The overall sentiment is not strongly positive, and there are no clear indications of defects or strong purchase intent.
+- The feedback is mostly neutral, with no majority expressing a clear preference for or against the product.
+
+Thus, the recommendation is to **HOLD** the production of the leather pencil case V1 due to thin evidence, as there are fewer than three messages with a clear opinion and no polls indicating a clear majority.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is mostly neutral with no strong positive or negative sentiment. There is one open issue and no clear purchase intent."",
+  ""evidenceIds"": [
+    ""a2361fac-31e7-423b-a4fa-9c539e80a7fd"",
+    ""a37e6954-a212-4ddb-9384-d18497d376a5""
+  ]
+}
+```"
+C17-shuffle,research,hold_sparse,dev,1,7d061a4e-079a-421c-820c-0e977024c43d,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,4,10,0,0,11381,7,8882,2318,14,167,7186,746,0.001525,0,10977,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,Feedback is mostly vague with no strong positive or negative opinions. There is one open issue that needs to be addressed.,"Based on the survey results and evidence gathered for the cotton-linen apron V1, the following conclusions can be drawn:
+
+1. **Open Issues**: There is 1 open issue reported.
+2. **Overall Opinion**: Feedback includes vague responses such as ""再看看"" (let's take another look) and ""嗯"" (uh-huh), indicating uncertainty rather than strong positive or negative opinions. This suggests a lack of clear enthusiasm or dissatisfaction.
+3. **Purchase Intent**: Similar to overall opinions, the purchase intent feedback is also vague, with responses like ""再看看"" and ""嗯"", which do not indicate a strong willingness to buy.
+
+Given the lack of clear positive feedback and the presence of open issues, the recommendation is to **HOLD** the production of this product. The evidence does not support a strong case for moving forward with production at this time.
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback is mostly vague with no strong positive or negative opinions. There is one open issue that needs to be addressed."",
+  ""evidenceIds"": [
+    ""18921865-ba5c-410f-aba1-4ee70680797e"",
+    ""3a80eeed-e5a0-426c-b0df-be19874e33b8""
+  ]
+}
+```"
+C17-shuffle,research,hold_sparse,dev,2,af129670-b4c8-4308-9bd5-2898d2c072ed,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,4,10,0,0,10455,8,8538,1735,15,167,7186,734,0.001518,0,10978,0,1,24000,evidence_search:1;evidence_verify:1;survey_get_stats:2,0,,,0,"Feedback indicates indecision with vague responses and one open issue, suggesting insufficient strong opinion or intent for production.","Based on the survey results and feedback for the cotton-linen apron V1, the following conclusions can be drawn:
+
+1. **Open Issues**: There is one open feedback issue, indicating some concerns or questions about the product.
+2. **Overall Opinion**: The feedback includes vague responses such as ""再看看"" (let's take another look) and ""嗯"" (uh-huh), which do not provide strong positive or negative opinions.
+3. **Purchase Intent**: Similar to the overall opinion, the feedback does not indicate strong purchase intent, with responses leaning towards indecision.
+
+Given the lack of clear, positive feedback and the presence of open issues, the recommendation is to **HOLD** the production of this product. The evidence suggests that there is insufficient strong opinion or intent to proceed with mass production.
+
+Final recommendation:
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""Feedback indicates indecision with vague responses and one open issue, suggesting insufficient strong opinion or intent for production."",
+  ""evidenceIds"": [
+    ""18921865-ba5c-410f-aba1-4ee70680797e"",
+    ""3a80eeed-e5a0-426c-b0df-be19874e33b8""
+  ]
+}
+```"
+C17-shuffle,research,hold_sparse,dev,3,4d9955f5-988d-4bc9-ab5d-e7938295a3d9,SUCCEEDED,,HOLD,HOLD,HOLD,1,1,2,2,0,2,2,0,0,m2;m1,,3,8,0,0,11618,7,9437,2026,11,144,4422,874,0.001187,0,7430,0,1,24000,evidence_search:1;survey_get_stats:2,0,,,0,"The feedback is neutral with no clear majority in favor of production, and there is one open issue that needs to be addressed.","Based on the survey results and feedback for the cotton-linen apron V1, the analysis is as follows:
+
+1. **Open Issues**: There is one open issue noted, indicating some concerns that need to be addressed.
+2. **Overall Opinion**: The feedback is largely neutral, with comments such as ""再看看"" (let's take another look) and ""嗯"" (uh-huh), which do not express strong opinions either way. The evidence IDs for these comments are:
+   - ""再看看"" (let's take another look): **18921865-ba5c-410f-aba1-4ee70680797e**
+   - ""嗯"" (uh-huh): **3a80eeed-e5a0-426c-b0df-be19874e33b8**
+3. **Purchase Intent**: Similar to the overall opinion, the purchase intent feedback is also neutral, with no strong inclination to buy or not buy.
+4. **Attributes**: There are no specific complaints or praises regarding fabric, workmanship, size, color, or price that stand out as defects or strong positives.
+
+Given the evidence, the feedback does not indicate a clear preference or strong purchase intent. The comments are mostly neutral and do not suggest a strong inclination towards production.
+
+### Recommendation
+Based on the analysis, the recommendation is to **HOLD** the production of the cotton-linen apron V1 due to the lack of strong positive feedback and the presence of an open issue.
+
+### Summary
+The feedback is neutral with no clear majority in favor of production, and there is one open issue that needs to be addressed.
+
+### Evidence IDs
+- **Overall Opinion**: 
+  - 18921865-ba5c-410f-aba1-4ee70680797e
+  - 3a80eeed-e5a0-426c-b0df-be19874e33b8
+
+```json
+{
+  ""recommendation"": ""HOLD"",
+  ""summary"": ""The feedback is neutral with no clear majority in favor of production, and there is one open issue that needs to be addressed."",
+  ""evidenceIds"": [
+    ""18921865-ba5c-410f-aba1-4ee70680797e"",
+    ""3a80eeed-e5a0-426c-b0df-be19874e33b8""
+  ]
+}
+```"

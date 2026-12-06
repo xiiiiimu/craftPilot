@@ -35,6 +35,16 @@ class EvalOutputTest {
     }
 
     @Test
+    void datasetVersionsAllowAOneLetterVariant() {
+        assertThat(EvalOutput.datasetVersion("v3")).isEqualTo("v3");
+        assertThat(EvalOutput.datasetVersion("v3p")).isEqualTo("v3p");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> EvalOutput.datasetVersion("v3/../x"))
+                .isInstanceOf(IllegalStateException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> EvalOutput.datasetVersion("3"))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
     void noCitationsGiveAnEmptyCell() {
         assertThat(EvalOutput.citedMessages(List.of(), Map.of("m1", List.of(UUID.randomUUID())), Map.of()))
                 .isEmpty();
