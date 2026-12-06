@@ -49,5 +49,5 @@ PostgreSQL 16 为唯一执行状态来源。实体 ID 用 UUID。复合关联表
 ## Outbox 与对象一致性
 
 - 生产者与领域状态同事务。Outbox claim 短事务用 `FOR UPDATE SKIP LOCKED` 领取到期 PENDING 或租约过期的 IN_FLIGHT，更新 owner、epoch 和 lease_until 后释放行锁。消费者业务事务按锁序写 effect/consumer receipt 及结果，完成时以当前 epoch 条件更新；若成功提交但 ack 丢失，重复消费者返回收据。跨网络处理用工具账本，消费收据不可在外部效果前标记完成。DLQ 重放保留 event_id；越期业务事件记录拒绝。
-- WS 只广播持久 group_seq 提示；客户端依据持久消息补读、去重和处理乱序。Redis 丢失后重新认证会话，缓存从 DB 重建；硬限额和调查授权始终由 DB 判定。
+- WS 只广播持久 group_seq 提示；客户端依据持久消息补读、去重和处理乱序。Redis 丢失后重新认证会话，缓存从 DB 重建；硬限额和调查授权始终由 DB 判定。（设计目标；目前 Redis 只用于健康检查，会话和缓存尚未接入。）
 - MinIO 状态 STAGED → AVAILABLE → REVOKED / DELETE_PENDING → DELETED。暂存对象以不可重用 key 和校验版本上传；服务在事务外核验，事务内以 CAS 发布引用。扫描器先取得删除声明，再删除对象；AVAILABLE 及被引用的对象不可被暂存清理。失败删除可重试，下载代理实时查权限。对象读缺失返回明确失败并告警。数据库事务内不调 MinIO。

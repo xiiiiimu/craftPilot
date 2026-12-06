@@ -11,9 +11,10 @@ CraftPilot 面向原创手作商家。计划用站内群聊组织限时调研，
 | 已实现 | Java 21 + Spring Boot 模块化单体基础、Flyway 身份迁移、开发认证、商家成员权限、健康检查和请求追踪。 |
 | 已测试 | PostgreSQL、Redis、MinIO 本机连接、空库迁移、租户隔离、成员撤销和真实容器集成。实际结果见实施报告。 |
 | 已实现（仅后端） | 商品企划（上新活动、候选款）、样品版本与 BOM、群聊、48 小时调查与投票、反馈观点抽取与检索、视觉对比、证据引用和商家人工决策。自研 Agent Runtime：Workflow、Supervisor 多 Agent、Skills、MCP、RAG 检索、Memory、Checkpoint 与租约、预算账本、HITL，以及评测工具（模拟数据集，见 `docs/evaluation/`）。目前没有前端。 |
-| 待真实验证 | 推理模型和 Qwen-VL、Embedding、MCP 互操作与端到端研究质量。 |
+| 已评测（模拟数据） | 建议正确率、证据召回与引用支撑、检索质量、输入扰动和工具故障下的表现、最小规模压测，见[评测总览](docs/evaluation/README.md)。 |
+| 待真实验证 | 真实商家数据上的研究质量（目前的评测都基于模拟数据）。 |
 
-PostgreSQL 16 + pgvector 保存业务数据，Redis 提供短期状态，MinIO 存储私有对象。自研 Agent Runtime 已实现（`backend/src/main/java/com/craftpilot/runtime/`）：Workflow 与 Supervisor 多 Agent、工具代理与 MCP、Checkpoint 与租约、预算账本、HITL 决策，由 R3/R4/R5 测试覆盖；调研建议的质量在模拟数据集上评测（见 [第 2 轮](docs/evaluation/round2.md)、[第 3 轮](docs/evaluation/round3.md)），默认提示词为 v2。每个调研 Run 的 token 预算默认 24000（`CRAFTPILOT_RUNTIME_RESEARCH_TOKEN_BUDGET`），与评测所用的预算一致；8000 下正确率低约 13–14 个百分点，见 [S4 实验](docs/evaluation/s4-context.md)。DeerFlow 与 DeepSeek SuperAgent 仅作远程源码参考。
+PostgreSQL 16 + pgvector 保存业务数据和向量，MinIO 存储私有对象。**Redis 目前只用于健康检查**（就绪探针执行 PING），没有业务读写；架构文档里的限流、缓存和会话还没有实现。自研 Agent Runtime 已实现（`backend/src/main/java/com/craftpilot/runtime/`）：Workflow 与 Supervisor 多 Agent、工具代理与 MCP、Checkpoint 与租约、预算账本、HITL 决策，由 R3/R4/R5 测试覆盖；调研建议的质量在模拟数据集上评测，各轮结论和数字见[评测总览](docs/evaluation/README.md)，默认提示词为 v2。每个调研 Run 的 token 预算默认 24000（`CRAFTPILOT_RUNTIME_RESEARCH_TOKEN_BUDGET`），与评测所用的预算一致；8000 下正确率低约 13–14 个百分点，见 [S4 实验](docs/evaluation/s4-context.md)。DeerFlow 与 DeepSeek SuperAgent 仅作远程源码参考。
 
 ## 本地开发
 
@@ -31,6 +32,8 @@ Pop-Location
 
 ## 项目文档
 
+- [第二阶段路线图](docs/roadmap-v2.md)与[评测总览](docs/evaluation/README.md)
+- [Runtime 架构](docs/architecture/runtime-architecture.md)、[契约](docs/architecture/runtime-contracts.md)、[数据模型](docs/architecture/runtime-data-model.md)和[状态机](docs/architecture/runtime-state-machines.md)
 - [架构与实施路线图](docs/architecture/implementation-roadmap.md)
 - [Docker 配置](docs/development/docker-setup.md)与[后端启动](docs/development/backend-setup.md)
 - [R1-1 实施与测试](docs/development/R1-1-implementation-report.md)

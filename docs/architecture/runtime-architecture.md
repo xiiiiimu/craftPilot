@@ -12,7 +12,7 @@
 | 能力适配 | 文本推理模型、OpenAI Embedding、Qwen-VL、Java 工具注册、MCP 客户端、检索和上下文。仅适配层联网。 |
 | 证据与评测 | 验证引用、生成报告快照、记忆提议、回放、使用量和审计。 |
 
-应用和 Worker 可用同一构件的不同运行配置。PostgreSQL 16 存业务真相、执行记录和 Outbox，pgvector 存向量，Redis 用于限流、短期缓存和会话，MinIO 存原图、证据快照和受限运行产物。WebSocket 承载站内群聊，Runtime 进度由持久事件游标读取。进程间交接依靠事务与租约。
+应用和 Worker 可用同一构件的不同运行配置。PostgreSQL 16 存业务真相、执行记录和 Outbox，pgvector 存向量，Redis 计划用于限流、短期缓存和会话（**目前只接入了健康检查**，就绪探针执行 PING，没有业务读写），MinIO 存原图、证据快照和受限运行产物。WebSocket 承载站内群聊，Runtime 进度由持久事件游标读取。进程间交接依靠事务与租约。
 
 ## 真实业务流程
 
