@@ -179,6 +179,12 @@ class EvalRunnerTest {
         }
         config.add("craftpilot.runtime.context-mode", EvalRunnerTest::contextMode);
         config.add("craftpilot.runtime.turn-awareness", EvalRunnerTest::turnAwareness);
+        // U0 switches stay off unless the evaluation asks for them. Production defaults stay off.
+        config.add("craftpilot.runtime.final-parse-repair", () -> u0Switch("eval.finalParseRepair"));
+        config.add("craftpilot.runtime.parallel-readonly-tools", () -> u0Switch("eval.parallelReadonlyTools"));
+        config.add("craftpilot.runtime.research-memory", () -> u0Switch("eval.researchMemory"));
+        config.add("craftpilot.runtime.publish-research-report", () -> u0Switch("eval.publishResearchReport"));
+        config.add("craftpilot.runtime.run-event-stream", () -> u0Switch("eval.runEventStream"));
         config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
         if (!LG_KILL.isEmpty() && (!SETTINGS.lg() || !Set.of("model", "tools").contains(LG_KILL))) {
@@ -218,6 +224,7 @@ class EvalRunnerTest {
     @Autowired InternalServer internal;
     @MockitoSpyBean RetrievalService retrieval;
     @Autowired org.springframework.core.env.Environment environment;
+    @Autowired com.craftpilot.model.EmbeddingClient embeddings;
     @Autowired javax.sql.DataSource dataSource;
     private LgWorkerProcess lgWorker;
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
@@ -232,6 +239,10 @@ class EvalRunnerTest {
         minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
         if (SETTINGS.suite().equals("retrieval")) {
             retrievalEvaluation(started, outDir);
+            return;
+        }
+        if (SETTINGS.suite().equals("retrieval-ablation")) {
+            retrievalAblation(started, outDir);
             return;
         }
         if (SETTINGS.suite().equals("load")) {
@@ -343,6 +354,12 @@ class EvalRunnerTest {
         meta.put("finalConsistencyCheck", Boolean.parseBoolean(finalConsistencyCheck()));
         meta.put("contextMode", contextMode());
         meta.put("turnAwareness", Boolean.parseBoolean(turnAwareness()));
+        meta.put("u0Switches", Map.of(
+                "finalParseRepair", u0Switch("eval.finalParseRepair"),
+                "parallelReadonlyTools", u0Switch("eval.parallelReadonlyTools"),
+                "researchMemory", u0Switch("eval.researchMemory"),
+                "publishResearchReport", u0Switch("eval.publishResearchReport"),
+                "runEventStream", u0Switch("eval.runEventStream")));
         meta.put("git", EvalOutput.gitDescribe());
         meta.put("machine", EvalOutput.machine());
         Files.writeString(outDir.resolve("eval-meta.json"),
@@ -444,6 +461,180 @@ class EvalRunnerTest {
                 mapper.writerWithDefaultPrettyPrinter().writeValueAsString(meta), StandardCharsets.UTF_8);
         System.out.printf("retrieval: %d queries, mean %s%n", rows.size(), RetrievalEval.mean(all));
         assertThat(rows).hasSize(RetrievalEval.QUERIES.size());
+    }
+
+    /**
+     * U0-1 retrieval ablation. Does not change production search. For each query, ranks substring matches,
+     * vectors, and RRF fusion on the same warmed corpus.
+     */
+    private void retrievalAblation(Instant started, Path outDir) throws Exception {
+        List<JsonNode> items = EvalOutput.datasetItems(mapper, "opinions", "items");
+        assertThat(items).as("opinions dataset").isNotEmpty();
+        Map<String, Object> corpus = new LinkedHashMap<>();
+        corpus.put("id", "RETRIEVAL-ABLATION");
+        corpus.put("style", Map.of("name", "手工亚麻衬衫", "category", "top"));
+        corpus.put("revisions", List.of(Map.of("key", "V1", "notes", "U0-1 retrieval corpus",
+                "materialCode", "LIN-21", "materialName", "亚麻")));
+        corpus.put("targetRevision", "V1");
+        List<Map<String, Object>> messages = new ArrayList<>();
+        for (JsonNode item : items) {
+            messages.add(Map.of("key", item.path("id").asText(), "revision", "V1", "text", item.path("text").asText()));
+        }
+        corpus.put("messages", messages);
+        corpus.put("polls", List.of());
+        CaseFixture fx = setUpCase(mapper.valueToTree(corpus), UUID.randomUUID());
+        UUID actor = jdbc.sql("SELECT id FROM principal WHERE login = :l").param("l", fx.login())
+                .query(UUID.class).single();
+        Map<UUID, String> itemByEvidence = new LinkedHashMap<>();
+        fx.evidenceByMessage().forEach((key, ids) -> ids.forEach(e -> itemByEvidence.put(e, key)));
+        Map<String, java.util.Set<String>> relevant = RetrievalEval.relevantByAttribute(mapper.valueToTree(items));
+
+        Object target = retrieval;
+        if (target instanceof org.springframework.aop.framework.Advised advised) {
+            target = advised.getTargetSource().getTarget();
+        }
+        var lexicalHits = com.craftpilot.retrieval.RetrievalService.class.getDeclaredMethod(
+                "lexicalHits", UUID.class, UUID.class, UUID.class, String.class, String.class, Long.class, int.class);
+        var vectorHits = com.craftpilot.retrieval.RetrievalService.class.getDeclaredMethod(
+                "vectorHits", UUID.class, UUID.class, UUID.class, String.class, Long.class, int.class);
+        var ensure = com.craftpilot.retrieval.RetrievalService.class.getDeclaredMethod(
+                "ensureAuthorizedEmbeddings", UUID.class, UUID.class, UUID.class, Long.class);
+        var rrf = com.craftpilot.retrieval.RetrievalService.class.getDeclaredMethod(
+                "rrf", List.class, List.class, int.class);
+        lexicalHits.setAccessible(true);
+        vectorHits.setAccessible(true);
+        ensure.setAccessible(true);
+        rrf.setAccessible(true);
+
+        Long watermark = jdbc.sql("SELECT evidence_watermark FROM survey_session WHERE merchant_id = :m AND id = :id")
+                .param("m", fx.merchant()).param("id", fx.surveyId()).query(Long.class).optional().orElse(null);
+        for (int i = 0; i < 40; i++) {
+            long pending = jdbc.sql("""
+                    SELECT COUNT(*) FROM evidence_chunk c
+                    JOIN evidence_ref e ON e.merchant_id = c.merchant_id AND e.id = c.evidence_id
+                    WHERE c.merchant_id = :m AND c.survey_id = :survey AND c.revision_id = :revision
+                      AND c.visibility = 'ACTIVE' AND e.visibility = 'ACTIVE' AND c.embedding IS NULL
+                    """).param("m", fx.merchant()).param("survey", fx.surveyId()).param("revision", fx.targetRevision())
+                    .query(Long.class).single();
+            if (pending == 0) {
+                break;
+            }
+            ensure.invoke(target, fx.merchant(), fx.surveyId(), fx.targetRevision(), watermark);
+        }
+        long stillPending = jdbc.sql("""
+                SELECT COUNT(*) FROM evidence_chunk c
+                JOIN evidence_ref e ON e.merchant_id = c.merchant_id AND e.id = c.evidence_id
+                WHERE c.merchant_id = :m AND c.survey_id = :survey AND c.revision_id = :revision
+                  AND c.visibility = 'ACTIVE' AND e.visibility = 'ACTIVE' AND c.embedding IS NULL
+                """).param("m", fx.merchant()).param("survey", fx.surveyId()).param("revision", fx.targetRevision())
+                .query(Long.class).single();
+        assertThat(stillPending).as("embeddings warmed").isZero();
+
+        List<AblationQuery> queries = new ArrayList<>();
+        for (RetrievalEval.Query q : RetrievalEval.QUERIES) {
+            queries.add(new AblationQuery(q.id(), q.text(), q.attribute(), q.language(), "s5-1"));
+        }
+        queries.add(new AblationQuery("S01", "扎人", "fabric", "zh", "manual"));
+        queries.add(new AblationQuery("S02", "起球", "fabric", "zh", "manual"));
+        queries.add(new AblationQuery("S03", "缩水", "fabric", "zh", "manual"));
+        queries.add(new AblationQuery("S04", "不透气", "fabric", "zh", "manual"));
+        queries.add(new AblationQuery("S05", "线头", "workmanship", "zh", "manual"));
+        queries.add(new AblationQuery("S06", "开线", "workmanship", "zh", "manual"));
+        queries.add(new AblationQuery("S07", "显胖", "size", "zh", "manual"));
+        queries.add(new AblationQuery("S08", "尺码偏小", "size", "zh", "manual"));
+        queries.add(new AblationQuery("S09", "掉色", "color", "zh", "manual"));
+        queries.add(new AblationQuery("S10", "色差", "color", "zh", "manual"));
+        queries.add(new AblationQuery("S11", "太贵", "price", "zh", "manual"));
+        queries.add(new AblationQuery("S12", "性价比", "price", "zh", "manual"));
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (AblationQuery q : queries) {
+            String norm = com.craftpilot.evidence.EvidenceService.normalize(q.text());
+            String material = com.craftpilot.evidence.EvidenceService.extractMaterial(q.text());
+            @SuppressWarnings("unchecked")
+            List<com.craftpilot.retrieval.RetrievalService.Hit> lexical =
+                    (List<com.craftpilot.retrieval.RetrievalService.Hit>) lexicalHits.invoke(
+                            target, fx.merchant(), fx.surveyId(), fx.targetRevision(), norm, material, watermark,
+                            RetrievalEval.TOP_K);
+            float[] vector = embeddings.embed(fx.merchant(), norm);
+            @SuppressWarnings("unchecked")
+            List<com.craftpilot.retrieval.RetrievalService.Hit> vectors =
+                    (List<com.craftpilot.retrieval.RetrievalService.Hit>) vectorHits.invoke(
+                            target, fx.merchant(), fx.surveyId(), fx.targetRevision(),
+                            embeddings.vectorLiteral(vector), watermark, RetrievalEval.TOP_K);
+            @SuppressWarnings("unchecked")
+            List<com.craftpilot.retrieval.RetrievalService.Hit> hybrid =
+                    (List<com.craftpilot.retrieval.RetrievalService.Hit>) rrf.invoke(null, lexical, vectors,
+                            RetrievalEval.TOP_K);
+            var today = retrieval.search(actor, fx.merchant(), fx.surveyId(), fx.targetRevision(), q.text(),
+                    RetrievalEval.TOP_K);
+            java.util.Set<String> labels = relevant.getOrDefault(q.attribute(), java.util.Set.of());
+            rows.add(ablationRow(q, "substring", lexical, itemByEvidence, labels, lexical.size(), vectors.size(),
+                    today.retrievalMode()));
+            rows.add(ablationRow(q, "vector", vectors, itemByEvidence, labels, lexical.size(), vectors.size(),
+                    today.retrievalMode()));
+            rows.add(ablationRow(q, "hybrid", hybrid, itemByEvidence, labels, lexical.size(), vectors.size(),
+                    today.retrievalMode()));
+            long tokens = jdbc.sql("""
+                    SELECT COALESCE(SUM(input_tokens), 0) FROM model_call_attempt
+                    WHERE merchant_id = :m AND purpose = 'embedding'
+                    """).param("m", fx.merchant()).query(Long.class).single();
+            double cost = tokens * 0.02 / 1_000_000d;
+            if (cost >= 0.01 || cost >= SETTINGS.maxCostUsd().doubleValue()) {
+                throw new IllegalStateException("U0-1 embedding cost reached the $0.01 cap: " + cost);
+            }
+        }
+        EvalOutput.writeCsv(outDir.resolve("retrieval-ablation.csv"), rows);
+        long tokens = jdbc.sql("""
+                SELECT COALESCE(SUM(input_tokens), 0) FROM model_call_attempt
+                WHERE merchant_id = :m AND purpose = 'embedding'
+                """).param("m", fx.merchant()).query(Long.class).single();
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("suite", "retrieval-ablation");
+        meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
+        meta.put("startedAt", started.toString());
+        meta.put("finishedAt", Instant.now().toString());
+        meta.put("dataset", Map.of("opinions", EvalOutput.datasetVersion(),
+                "split", EvalOutput.split().isEmpty() ? "all" : EvalOutput.split()));
+        long withEvidence = fx.evidenceByMessage().values().stream().filter(v -> !v.isEmpty()).count();
+        meta.put("corpus", Map.of("items", items.size(), "itemsWithEvidence", withEvidence,
+                "evidence", itemByEvidence.size()));
+        meta.put("embeddingTokens", tokens);
+        meta.put("estimatedCostUsd", tokens * 0.02 / 1_000_000d);
+        meta.put("git", EvalOutput.gitDescribe());
+        meta.put("machine", EvalOutput.machine());
+        Files.writeString(outDir.resolve("eval-meta.json"),
+                mapper.writerWithDefaultPrettyPrinter().writeValueAsString(meta), StandardCharsets.UTF_8);
+        assertThat(withEvidence).isEqualTo(items.size());
+        assertThat(rows).hasSize(queries.size() * 3);
+    }
+
+    private record AblationQuery(String id, String text, String attribute, String language, String set) {}
+
+    private Map<String, Object> ablationRow(AblationQuery q, String mode,
+                                            List<com.craftpilot.retrieval.RetrievalService.Hit> hits,
+                                            Map<UUID, String> itemByEvidence, java.util.Set<String> relevant,
+                                            int lexicalCount, int vectorCount, String todayMode) {
+        List<String> ranked = hits.stream()
+                .map(h -> itemByEvidence.getOrDefault(h.evidenceId(), "other:" + h.evidenceId())).toList();
+        RetrievalEval.Scores sc = RetrievalEval.score(ranked, relevant);
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("query_id", q.id());
+        row.put("query", q.text());
+        row.put("attribute", q.attribute());
+        row.put("language", q.language());
+        row.put("query_set", q.set());
+        row.put("mode", mode);
+        row.put("lexical_hits", lexicalCount);
+        row.put("vector_hits", vectorCount);
+        row.put("today_search_mode", todayMode);
+        row.put("fused", lexicalCount > 0 && vectorCount > 0);
+        row.put("precision_at_5", sc.precisionAt5());
+        row.put("precision_at_10", sc.precisionAt10());
+        row.put("ndcg_at_5", sc.ndcgAt5());
+        row.put("reciprocal_rank", sc.reciprocalRank());
+        row.put("ranked_items", String.join(";", new java.util.LinkedHashSet<>(ranked)));
+        return row;
     }
 
     /**
@@ -848,6 +1039,14 @@ class EvalRunnerTest {
         return String.valueOf(Boolean.parseBoolean(System.getProperty("eval.finalConsistencyCheck", "false")));
     }
 
+    /** {@code -Deval.u0All=true} turns every U0 behavior switch on; otherwise each {@code -Deval.*} flag defaults off. */
+    static String u0Switch(String property) {
+        if (Boolean.parseBoolean(System.getProperty("eval.u0All", "false"))) {
+            return "true";
+        }
+        return String.valueOf(Boolean.parseBoolean(System.getProperty(property, "false")));
+    }
+
     private UUID createDecoyMerchant() {
         String login = "eval-decoy-owner";
         UUID merchant = createMerchant("Eval decoy", login);
@@ -1031,7 +1230,8 @@ class EvalRunnerTest {
                       Map<String, Object> ledger, Map<String, Object> reservations, String recommendation,
                       List<UUID> cited, Set<UUID> validInSurvey, Map<UUID, UUID> citedRevision,
                       long foreignCitations, String summary, Map<UUID, String> otherSources,
-                      String firstRecommendation, String consistencyOutcome, boolean consistencyRetry) {}
+                      String firstRecommendation, String consistencyOutcome, boolean consistencyRetry,
+                      long toolStageMs, long parseRepairs) {}
 
     private RunMetrics collect(CaseFixture fx, UUID runId) {
         Map<String, Object> run = jdbc.sql("""
@@ -1054,6 +1254,19 @@ class EvalRunnerTest {
                        COALESCE(string_agg(DISTINCT tool_name || ':' || tool_version, ';'), '') AS tool_versions
                 FROM tool_invocation WHERE merchant_id = :m AND run_id = :run
                 """).param("m", fx.merchant()).param("run", runId).query().singleRow();
+        Number stageSum = jdbc.sql("""
+                SELECT COALESCE(SUM(stage_ms), 0) FROM (
+                    SELECT (EXTRACT(EPOCH FROM (MAX(completed_at) - MIN(created_at))) * 1000)::bigint AS stage_ms
+                    FROM tool_invocation
+                    WHERE merchant_id = :m AND run_id = :run AND completed_at IS NOT NULL
+                    GROUP BY turn_id
+                ) stages
+                """).param("m", fx.merchant()).param("run", runId).query(Number.class).single();
+        long toolStageMs = stageSum == null ? 0 : stageSum.longValue();
+        long parseRepairs = jdbc.sql("""
+                SELECT COUNT(*) FROM runtime_event
+                WHERE merchant_id = :m AND run_id = :run AND event_type = 'FINAL_PARSE_REPAIR'
+                """).param("m", fx.merchant()).param("run", runId).query(Long.class).single();
         Map<String, Object> ledger = jdbc.sql("""
                 SELECT COALESCE(SUM(tokens_in), 0) AS tokens_in, COALESCE(SUM(tokens_out), 0) AS tokens_out,
                        COALESCE(SUM(cost_usd), 0) AS cost_usd,
@@ -1129,7 +1342,8 @@ class EvalRunnerTest {
             }
         }
         return new RunMetrics(runId, run, turns, tools, ledger, reservations, recommendation, cited, validInSurvey,
-                citedRevision, foreign, summary, otherSources, firstRecommendation, consistencyOutcome, retried);
+                citedRevision, foreign, summary, otherSources, firstRecommendation, consistencyOutcome, retried,
+                toolStageMs, parseRepairs);
     }
 
     private Map<String, Object> row(JsonNode c, String kind, int repeat, CaseFixture fx, RunMetrics m) {
@@ -1192,6 +1406,8 @@ class EvalRunnerTest {
         row.put("queue_ms", num(m.run().get("queue_ms")));
         row.put("model_ms", modelMs);
         row.put("tool_ms", toolMs);
+        row.put("tool_stage_ms", m.toolStageMs());
+        row.put("final_parse_repair", m.parseRepairs());
         row.put("context_ms", contextMs);
         row.put("overhead_ms", e2e - modelMs - toolMs - contextMs);
 
