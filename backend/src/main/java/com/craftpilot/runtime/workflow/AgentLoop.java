@@ -7,6 +7,7 @@ import com.craftpilot.runtime.context.LayeredContext;
 import com.craftpilot.runtime.context.TokenEstimator;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
+import com.craftpilot.runtime.memory.MemoryService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.model.ChatModelGateway;
@@ -15,6 +16,7 @@ import com.craftpilot.runtime.model.ChatModelGateway.ToolCall;
 import com.craftpilot.runtime.tool.ToolBroker;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -62,8 +64,10 @@ public class AgentLoop {
     private final AgentSpecResolver specs;
     private final FinalAnswerValidator validator;
     private final FinalAnswerRepair repair;
+    private final MemoryService memory;
     private final boolean structuredFinalOutput;
     private final boolean finalParseRepair;
+    private final boolean researchMemory;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
     /**
@@ -76,11 +80,12 @@ public class AgentLoop {
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
-                     AgentSpecResolver specs, FinalAnswerRepair repair,
+                     AgentSpecResolver specs, FinalAnswerRepair repair, MemoryService memory,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
-                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair) {
+                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
+                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -93,10 +98,12 @@ public class AgentLoop {
         this.metrics = metrics;
         this.specs = specs;
         this.repair = repair;
+        this.memory = memory;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
         this.turnAwareness = turnAwareness;
         this.finalParseRepair = finalParseRepair;
+        this.researchMemory = researchMemory;
     }
 
     /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
@@ -123,6 +130,21 @@ public class AgentLoop {
                 .single();
         UUID ticketId = ticket.getKey();
         String objective = ticket.getValue();
+        List<UUID> memoryIds = List.of();
+        if (researchMemory) {
+            List<MemoryService.EntryView> active = memory.listActive(merchant);
+            memoryIds = active.stream().map(MemoryService.EntryView::id).toList();
+            StringBuilder background = new StringBuilder(objective);
+            background.append("\nBackground and preferences (not evidence; do not cite these memory IDs):");
+            if (active.isEmpty()) {
+                background.append(" none.");
+            }
+            for (MemoryService.EntryView entry : active) {
+                background.append("\n- ").append(entry.id()).append(": ").append(entry.summary());
+            }
+            objective = background.toString();
+        }
+        List<UUID> recordedMemoryIds = memoryIds;
         List<Map<String, Object>> toolSchemas = tools.toolSchemas();
 
         while (true) {
@@ -180,6 +202,13 @@ public class AgentLoop {
             }
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
             ContextBuilder.SnapshotMeta meta = context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS);
+            if (researchMemory) {
+                Map<String, Object> layers = meta.layers() == null ? new LinkedHashMap<>()
+                        : new LinkedHashMap<>(meta.layers());
+                layers.put("memoryIds", recordedMemoryIds);
+                meta = new ContextBuilder.SnapshotMeta(meta.instructionVersion(), meta.modelName(),
+                        meta.maxOutputTokens(), meta.contextMode(), meta.evidenceRefs(), meta.omitted(), layers);
+            }
             UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
                     inputEstimate, meta);
             long contextNanos = System.nanoTime() - contextStart;

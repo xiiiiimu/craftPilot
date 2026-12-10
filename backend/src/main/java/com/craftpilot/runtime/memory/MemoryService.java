@@ -136,6 +136,19 @@ public class MemoryService {
                 .single();
     }
 
+    /** Active memories of one merchant, used by research when {@code craftpilot.runtime.research-memory} is on. */
+    public List<EntryView> listActive(UUID merchant) {
+        return jdbc.sql("""
+                SELECT id, status, version, summary FROM memory_entry
+                WHERE merchant_id = :m AND status = 'ACTIVE'
+                ORDER BY published_at DESC, id
+                """).param("m", merchant)
+                .query((rs, i) -> new EntryView(
+                        rs.getObject("id", UUID.class), rs.getString("status"),
+                        rs.getLong("version"), rs.getString("summary")))
+                .list();
+    }
+
     public List<EntryView> searchActive(UUID actor, UUID merchant, String scopeType, String scopeKey) {
         tenant.requireMember(actor, merchant);
         return jdbc.sql("""
