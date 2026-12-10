@@ -111,6 +111,8 @@ craftpilot:
     # S4-6: tell the research model how many turns are left; the last allowed turn has tool_choice none
     # (CONTROLLED_FINAL_TURN event). Changes behaviour, so off by default.
     turn-awareness: ${CRAFTPILOT_RUNTIME_TURN_AWARENESS:false}
+    # U0-2: four-stage final-answer repair. Off by default.
+    final-parse-repair: ${CRAFTPILOT_RUNTIME_FINAL_PARSE_REPAIR:false}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

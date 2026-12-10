@@ -61,7 +61,9 @@ public class AgentLoop {
     private final RuntimeMetrics metrics;
     private final AgentSpecResolver specs;
     private final FinalAnswerValidator validator;
+    private final FinalAnswerRepair repair;
     private final boolean structuredFinalOutput;
+    private final boolean finalParseRepair;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
     /**
@@ -74,10 +76,11 @@ public class AgentLoop {
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
-                     AgentSpecResolver specs,
+                     AgentSpecResolver specs, FinalAnswerRepair repair,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
-                     @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness) {
+                     @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
+                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -89,9 +92,11 @@ public class AgentLoop {
         this.validator = validator;
         this.metrics = metrics;
         this.specs = specs;
+        this.repair = repair;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
         this.turnAwareness = turnAwareness;
+        this.finalParseRepair = finalParseRepair;
     }
 
     /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
@@ -174,8 +179,9 @@ public class AgentLoop {
                 messages.add(Map.of("role", "user", "content", notice));
             }
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
+            ContextBuilder.SnapshotMeta meta = context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS);
             UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
-                    inputEstimate, context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS));
+                    inputEstimate, meta);
             long contextNanos = System.nanoTime() - contextStart;
             metrics.contextBuild("research", contextNanos);
 
@@ -302,9 +308,17 @@ public class AgentLoop {
                 continue;
             }
 
+            String answer = infer.content();
+            if (finalParseRepair) {
+                answer = repairAnswer(actor, merchant, surveyId, runId, taskId, ticketId, leaseEpoch, lease, answer);
+                if (answer == null) {
+                    return;
+                }
+            }
+
             // final answer path: the checks live in FinalAnswerValidator (shared with the external worker)
             switch (validator.validate("research", actor, merchant, surveyId, runId, ticketId, turnId,
-                    infer.content())) {
+                    answer)) {
                 case FinalAnswerValidator.Outcome.Accepted accepted -> {
                     succeed(merchant, surveyId, runId, ticketId, taskId, accepted.finalOutput());
                     return;
@@ -322,6 +336,90 @@ public class AgentLoop {
                     }
                     return;
                 }
+            }
+        }
+    }
+
+    /**
+     * Local repair first. If the answer is still not parseable, one model call with tools disabled and the strict
+     * final schema converts the existing answer. The call is billed and counted as a turn. Returns {@code null}
+     * when the run was already failed or stopped.
+     */
+    private String repairAnswer(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId, UUID ticketId,
+                                long leaseEpoch, LeaseHandle lease, String content) {
+        FinalAnswerRepair.Result local = repair.repairLocally(content);
+        if (local.parsed()) {
+            return local.content();
+        }
+        if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-parse-repair")
+                || isCancelRequested(merchant, runId)) {
+            return null;
+        }
+        int turnNo = jdbc.sql("""
+                SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn
+                WHERE merchant_id = :m AND run_id = :run
+                """).param("m", merchant).param("run", runId).query(Integer.class).single();
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content",
+                "Convert the existing research answer into the required JSON object. Do not change the conclusion. "
+                        + "Keep the same recommendation. Return only the JSON object."));
+        messages.add(Map.of("role", "user", "content", content == null ? "" : content));
+        int inputEstimate = TokenEstimator.estimate(mapper, messages, List.of());
+        UUID reservationId;
+        try {
+            reservationId = tx.execute(status ->
+                    budget.reserveTurn(merchant, surveyId, runId, inputEstimate + MAX_OUTPUT_TOKENS,
+                            chat.estimateCost(inputEstimate, MAX_OUTPUT_TOKENS)));
+        } catch (ApiFailure ex) {
+            if (!BUDGET_CODES.contains(ex.code())) {
+                throw ex;
+            }
+            fail(merchant, surveyId, runId, ticketId, leaseEpoch, ex.code());
+            return null;
+        }
+        UUID turnId = UUID.randomUUID();
+        boolean settled = false;
+        try {
+            jdbc.sql("""
+                    INSERT INTO agent_turn
+                    (merchant_id, id, survey_id, run_id, task_id, turn_no, status, request_summary)
+                    VALUES (:m, :id, :survey, :run, :task, :n, 'REQUESTED', 'parse-repair')
+                    """).param("m", merchant).param("id", turnId).param("survey", surveyId).param("run", runId)
+                    .param("task", taskId).param("n", turnNo).update();
+            InferResult repaired;
+            long modelStart = System.nanoTime();
+            try {
+                repaired = chat.infer(merchant, messages, List.of(), MAX_OUTPUT_TOKENS, FINAL_FORMAT, "none");
+                metrics.modelCall("research", true, System.nanoTime() - modelStart);
+            } catch (RuntimeException ex) {
+                metrics.modelCall("research", false, System.nanoTime() - modelStart);
+                return content;
+            }
+            tx.executeWithoutResult(status -> budget.settleModel(
+                    merchant, reservationId, runId, repaired.modelCallId(), repaired.inputTokens(),
+                    repaired.outputTokens(), repaired.estimatedCostUsd(), repaired.usageAccuracy(),
+                    repaired.providerRequestId()));
+            settled = true;
+            jdbc.sql("""
+                    UPDATE agent_turn SET status = 'RESPONSE_COMMITTED', model_call_id = :call,
+                           response_summary = :summary, response_content = :content,
+                           tool_batch_json = CAST('[]' AS jsonb), completed_at = clock_timestamp()
+                    WHERE merchant_id = :m AND id = :id
+                    """).param("m", merchant).param("id", turnId).param("call", repaired.modelCallId())
+                    .param("summary", truncate(repaired.content(), 900)).param("content", repaired.content())
+                    .update();
+            checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_PARSE_REPAIR",
+                    Map.of("stage", "model", "turnNo", turnNo));
+            String converted = repaired.content();
+            FinalAnswerRepair.Result after = repair.repairLocally(converted);
+            String candidate = after.parsed() ? after.content() : converted;
+            if (!repair.conclusionPreserved(content, candidate)) {
+                return content;
+            }
+            return candidate;
+        } finally {
+            if (!settled) {
+                tx.executeWithoutResult(status -> budget.release(merchant, reservationId, runId));
             }
         }
     }
