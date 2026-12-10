@@ -293,6 +293,25 @@ public class AgentLoop {
                     "RESPONSE_COMMITTED", Map.of("turnId", turnId, "toolCalls", toolBatch.size()));
 
             if (!infer.toolCalls().isEmpty()) {
+                if (tools.parallelReadonly() && infer.toolCalls().size() > 1) {
+                    if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-tool")
+                            || isCancelRequested(merchant, runId)) {
+                        return;
+                    }
+                    List<ToolBroker.BatchCall> batch = new ArrayList<>();
+                    for (ToolCall call : infer.toolCalls()) {
+                        batch.add(new ToolBroker.BatchCall(call.ordinal(), call.toolName(), call.argumentsJson(),
+                                call.providerCallId()));
+                    }
+                    List<Map<String, Object>> results = tools.dispatchParallel(actor, merchant, surveyId, runId,
+                            taskId, turnId, leaseEpoch, batch);
+                    for (int i = 0; i < batch.size(); i++) {
+                        checkpoints.appendEvent(merchant, surveyId, runId, "TOOL_RESULT", Map.of(
+                                "tool", batch.get(i).toolName(), "ordinal", batch.get(i).ordinal(),
+                                "keys", results.get(i).keySet()));
+                    }
+                    continue;
+                }
                 for (ToolCall call : infer.toolCalls()) {
                     if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-tool")
                             || isCancelRequested(merchant, runId)) {

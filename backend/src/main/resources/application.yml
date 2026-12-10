@@ -113,6 +113,9 @@ craftpilot:
     turn-awareness: ${CRAFTPILOT_RUNTIME_TURN_AWARENESS:false}
     # U0-2: four-stage final-answer repair. Off by default.
     final-parse-repair: ${CRAFTPILOT_RUNTIME_FINAL_PARSE_REPAIR:false}
+    # U0-3: parallel read-only tools in one turn, bounded concurrency. Off by default.
+    parallel-readonly-tools: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS:false}
+    parallel-readonly-tools-limit: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS_LIMIT:4}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"
