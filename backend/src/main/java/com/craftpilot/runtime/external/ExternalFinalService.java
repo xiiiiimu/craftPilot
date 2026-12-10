@@ -2,6 +2,8 @@ package com.craftpilot.runtime.external;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
+import com.craftpilot.runtime.decision.MerchantDecisionService;
+import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.workflow.FinalAnswerValidator;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -38,15 +41,23 @@ public class ExternalFinalService {
     private final ExternalRunService runs;
     private final FinalAnswerValidator validator;
     private final CheckpointService checkpoints;
+    private final MerchantDecisionService decisions;
+    private final AgentSpecResolver specs;
+    private final boolean publishResearchReport;
 
     public ExternalFinalService(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ExternalRunService runs,
-                                FinalAnswerValidator validator, CheckpointService checkpoints) {
+                                FinalAnswerValidator validator, CheckpointService checkpoints,
+                                MerchantDecisionService decisions, AgentSpecResolver specs,
+                                @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
         this.runs = runs;
         this.validator = validator;
         this.checkpoints = checkpoints;
+        this.decisions = decisions;
+        this.specs = specs;
+        this.publishResearchReport = publishResearchReport;
     }
 
     public Map<String, Object> submit(String token, UUID runId, JsonNode request) {
@@ -101,6 +112,7 @@ public class ExternalFinalService {
                 claims.runId(), claims.ticketId(), turnId, latest[2])) {
             case FinalAnswerValidator.Outcome.Accepted accepted -> {
                 succeed(claims, accepted.finalOutput());
+                publishIfEnabled(claims, accepted.finalOutput());
                 result.put("outcome", "SUCCEEDED");
                 result.put("finalOutput", accepted.finalOutput());
             }
@@ -121,6 +133,40 @@ public class ExternalFinalService {
                 UPDATE agent_turn SET final_outcome = CAST(:outcome AS jsonb) WHERE merchant_id = :m AND id = :id
                 """).param("m", m).param("id", turnId).param("outcome", mapper.writeValueAsString(result)).update();
         return result;
+    }
+
+    private void publishIfEnabled(RunTokenClaims claims, Map<String, Object> output) {
+        if (!publishResearchReport) {
+            return;
+        }
+        UUID merchant = claims.merchantId();
+        List<UUID> evidenceIds = new ArrayList<>();
+        Object raw = output.get("evidenceIds");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof UUID id) {
+                    evidenceIds.add(id);
+                } else if (item != null) {
+                    try {
+                        evidenceIds.add(UUID.fromString(item.toString()));
+                    } catch (IllegalArgumentException ignored) {
+                        // verified ids
+                    }
+                }
+            }
+        }
+        Map<String, Object> report = new LinkedHashMap<>();
+        report.put("recommendation", output.get("recommendation"));
+        report.put("summary", output.get("summary"));
+        report.put("evidenceIds", evidenceIds);
+        report.put("promptVersion", specs.research().version());
+        UUID reportId = decisions.publishReport(merchant, claims.surveyId(), claims.runId(), report, evidenceIds);
+        UUID revisionId = jdbc.sql("""
+                SELECT revision_id FROM ticket_revision
+                WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id LIMIT 1
+                """).param("m", merchant).param("t", claims.ticketId()).query(UUID.class).single();
+        decisions.requestDecision(runs.actor(claims), merchant, claims.surveyId(), claims.runId(), reportId,
+                revisionId, String.valueOf(output.get("recommendation")));
     }
 
     /** The stored outcome of {@code turnId}, if any and if the run is still at this token's epoch and worker. */

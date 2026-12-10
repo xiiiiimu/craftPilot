@@ -5,6 +5,7 @@ import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.LayeredContext;
 import com.craftpilot.runtime.context.TokenEstimator;
+import com.craftpilot.runtime.decision.MerchantDecisionService;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
 import com.craftpilot.runtime.memory.MemoryService;
@@ -65,9 +66,11 @@ public class AgentLoop {
     private final FinalAnswerValidator validator;
     private final FinalAnswerRepair repair;
     private final MemoryService memory;
+    private final MerchantDecisionService decisions;
     private final boolean structuredFinalOutput;
     private final boolean finalParseRepair;
     private final boolean researchMemory;
+    private final boolean publishResearchReport;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
     /**
@@ -81,11 +84,13 @@ public class AgentLoop {
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
                      AgentSpecResolver specs, FinalAnswerRepair repair, MemoryService memory,
+                     MerchantDecisionService decisions,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
                      @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
-                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory) {
+                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory,
+                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -99,11 +104,13 @@ public class AgentLoop {
         this.specs = specs;
         this.repair = repair;
         this.memory = memory;
+        this.decisions = decisions;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
         this.turnAwareness = turnAwareness;
         this.finalParseRepair = finalParseRepair;
         this.researchMemory = researchMemory;
+        this.publishResearchReport = publishResearchReport;
     }
 
     /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
@@ -369,6 +376,7 @@ public class AgentLoop {
                     answer)) {
                 case FinalAnswerValidator.Outcome.Accepted accepted -> {
                     succeed(merchant, surveyId, runId, ticketId, taskId, accepted.finalOutput());
+                    publishIfEnabled(actor, merchant, surveyId, runId, ticketId, accepted.finalOutput());
                     return;
                 }
                 case FinalAnswerValidator.Outcome.Retry retry -> {
@@ -470,6 +478,40 @@ public class AgentLoop {
                 tx.executeWithoutResult(status -> budget.release(merchant, reservationId, runId));
             }
         }
+    }
+
+    private void publishIfEnabled(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID ticketId,
+                                  Map<String, Object> output) {
+        if (!publishResearchReport) {
+            return;
+        }
+        List<UUID> evidenceIds = new ArrayList<>();
+        Object raw = output.get("evidenceIds");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof UUID id) {
+                    evidenceIds.add(id);
+                } else if (item != null) {
+                    try {
+                        evidenceIds.add(UUID.fromString(item.toString()));
+                    } catch (IllegalArgumentException ignored) {
+                        // verified output should already be UUIDs
+                    }
+                }
+            }
+        }
+        Map<String, Object> report = new LinkedHashMap<>();
+        report.put("recommendation", output.get("recommendation"));
+        report.put("summary", output.get("summary"));
+        report.put("evidenceIds", evidenceIds);
+        report.put("promptVersion", specs.research().version());
+        UUID reportId = decisions.publishReport(merchant, surveyId, runId, report, evidenceIds);
+        UUID revisionId = jdbc.sql("""
+                SELECT revision_id FROM ticket_revision
+                WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id LIMIT 1
+                """).param("m", merchant).param("t", ticketId).query(UUID.class).single();
+        decisions.requestDecision(actor, merchant, surveyId, runId, reportId, revisionId,
+                String.valueOf(output.get("recommendation")));
     }
 
     private boolean isTerminal(UUID merchant, UUID runId) {

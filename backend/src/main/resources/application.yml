@@ -118,6 +118,8 @@ craftpilot:
     parallel-readonly-tools-limit: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS_LIMIT:4}
     # U0-4: inject active merchant memory as background, not evidence. Off by default.
     research-memory: ${CRAFTPILOT_RUNTIME_RESEARCH_MEMORY:false}
+    # U0-5: publish a report and request a merchant decision after successful research. Off by default.
+    publish-research-report: ${CRAFTPILOT_RUNTIME_PUBLISH_RESEARCH_REPORT:false}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"
