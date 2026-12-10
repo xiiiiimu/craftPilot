@@ -71,6 +71,7 @@ public class AgentLoop {
     private final boolean finalParseRepair;
     private final boolean researchMemory;
     private final boolean publishResearchReport;
+    private final boolean eventStream;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
     /**
@@ -90,7 +91,8 @@ public class AgentLoop {
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
                      @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
                      @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory,
-                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport) {
+                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
+                     @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -111,6 +113,7 @@ public class AgentLoop {
         this.finalParseRepair = finalParseRepair;
         this.researchMemory = researchMemory;
         this.publishResearchReport = publishResearchReport;
+        this.eventStream = eventStream;
     }
 
     /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
@@ -256,6 +259,10 @@ public class AgentLoop {
                         .update();
                 checkpoints.append(merchant, surveyId, runId, "turn-" + turnNo + "-requested", "research",
                         "REQUESTED", Map.of("turnId", turnId, "turnNo", turnNo));
+                if (eventStream) {
+                    checkpoints.appendEvent(merchant, surveyId, runId, "TURN_STARTED",
+                            Map.of("turnId", turnId, "turnNo", turnNo));
+                }
                 if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-model-call")
                         || isCancelRequested(merchant, runId)) {
                     return; // the finally block releases the reservation
@@ -376,6 +383,10 @@ public class AgentLoop {
                     answer)) {
                 case FinalAnswerValidator.Outcome.Accepted accepted -> {
                     succeed(merchant, surveyId, runId, ticketId, taskId, accepted.finalOutput());
+                    if (eventStream) {
+                        checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_ANSWER",
+                                Map.of("recommendation", String.valueOf(accepted.finalOutput().get("recommendation"))));
+                    }
                     publishIfEnabled(actor, merchant, surveyId, runId, ticketId, accepted.finalOutput());
                     return;
                 }

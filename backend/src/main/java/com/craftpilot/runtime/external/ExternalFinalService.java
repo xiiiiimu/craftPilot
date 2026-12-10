@@ -44,11 +44,13 @@ public class ExternalFinalService {
     private final MerchantDecisionService decisions;
     private final AgentSpecResolver specs;
     private final boolean publishResearchReport;
+    private final boolean eventStream;
 
     public ExternalFinalService(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ExternalRunService runs,
                                 FinalAnswerValidator validator, CheckpointService checkpoints,
                                 MerchantDecisionService decisions, AgentSpecResolver specs,
-                                @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport) {
+                                @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
+                                @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -58,6 +60,7 @@ public class ExternalFinalService {
         this.decisions = decisions;
         this.specs = specs;
         this.publishResearchReport = publishResearchReport;
+        this.eventStream = eventStream;
     }
 
     public Map<String, Object> submit(String token, UUID runId, JsonNode request) {
@@ -112,6 +115,10 @@ public class ExternalFinalService {
                 claims.runId(), claims.ticketId(), turnId, latest[2])) {
             case FinalAnswerValidator.Outcome.Accepted accepted -> {
                 succeed(claims, accepted.finalOutput());
+                if (eventStream) {
+                    checkpoints.appendEvent(m, claims.surveyId(), claims.runId(), "FINAL_ANSWER",
+                            Map.of("recommendation", String.valueOf(accepted.finalOutput().get("recommendation"))));
+                }
                 publishIfEnabled(claims, accepted.finalOutput());
                 result.put("outcome", "SUCCEEDED");
                 result.put("finalOutput", accepted.finalOutput());

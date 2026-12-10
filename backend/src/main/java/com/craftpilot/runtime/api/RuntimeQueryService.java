@@ -24,6 +24,10 @@ public class RuntimeQueryService {
         this.mapper = mapper;
     }
 
+    public void requireRunAccess(UUID actor, UUID merchant, UUID runId) {
+        authorizeRun(actor, merchant, runId);
+    }
+
     public RunView getRun(UUID actor, UUID merchant, UUID runId) {
         authorizeRun(actor, merchant, runId);
         return jdbc.sql("""
