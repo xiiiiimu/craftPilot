@@ -308,6 +308,45 @@ class U1BusinessLoopTest {
         assertThat(proposalCount(expiredRun)).isZero();
     }
 
+    @Test
+    @Order(5)
+    void researchMemorySkipsRevokedAndForeignEntriesAndRejectsMemoryCitations() {
+        activeMemory = insertMemory(merchant, owner, "ACTIVE", "该店顾客对价格敏感");
+        UUID revoked = insertMemory(merchant, owner, "REVOKED", "已撤销的记忆不应注入");
+        UUID otherOwner = UUID.randomUUID();
+        UUID otherMerchant = UUID.randomUUID();
+        jdbc.sql("INSERT INTO principal(id,login,display_name) VALUES (:id,'u1-other','Other')")
+                .param("id", otherOwner).update();
+        jdbc.sql("INSERT INTO merchant(id,name) VALUES (:id,'OtherU1')").param("id", otherMerchant).update();
+        jdbc.sql("INSERT INTO merchant_member(merchant_id,principal_id,role_code) VALUES (:m,:p,'OWNER')")
+                .param("m", otherMerchant).param("p", otherOwner).update();
+        UUID foreign = insertMemory(otherMerchant, otherOwner, "ACTIVE", "其他商家的记忆");
+
+        chatMode.set(0);
+        chatCalls.set(0);
+        UUID runId = startRun("u1 memory");
+        worker.claimAndRun(1);
+        assertThat(status(runId)).isEqualTo("SUCCEEDED");
+        String snapshot = jdbc.sql("""
+                SELECT messages_json::text FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(String.class).single();
+        assertThat(snapshot).contains(activeMemory.toString()).contains("该店顾客对价格敏感");
+        assertThat(snapshot).doesNotContain(revoked.toString()).doesNotContain("已撤销的记忆不应注入");
+        assertThat(snapshot).doesNotContain(foreign.toString()).doesNotContain("其他商家的记忆");
+
+        chatMode.set(3);
+        chatCalls.set(0);
+        citedMemory.set(activeMemory.toString());
+        UUID cited = startRun("u1 cite memory");
+        worker.claimAndRun(1);
+        assertThat(jdbc.sql("SELECT terminal_reason FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", cited).query(String.class).single())
+                .isEqualTo("EVIDENCE_VALIDATION_FAILED");
+        assertThat(reportCount(cited)).isZero();
+    }
+
+
 
     private UUID startRun(String objective) {
         HttpHeaders headers = headers();
