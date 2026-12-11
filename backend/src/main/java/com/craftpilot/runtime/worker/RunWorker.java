@@ -9,10 +9,20 @@ import com.craftpilot.runtime.lease.RenewOutcome;
 import com.craftpilot.runtime.workflow.AgentLoop;
 import com.craftpilot.runtime.workflow.SupervisorLoop;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,7 +30,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Component
-public class RunWorker {
+public class RunWorker implements DisposableBean {
     private static final Logger LOG = LoggerFactory.getLogger(RunWorker.class);
 
     private final JdbcClient jdbc;
@@ -33,12 +43,15 @@ public class RunWorker {
     private final String workerId;
     private final Duration leaseTtl;
     private final boolean enabled;
+    private final int workerThreads;
+    private final ExecutorService pool;
 
     public RunWorker(JdbcClient jdbc, TransactionTemplate tx, AgentLoop loop, SupervisorLoop supervisor,
                      CheckpointService checkpoints, LeaseHeartbeat heartbeat, OrphanRecovery orphans,
                      @Value("${craftpilot.runtime.worker-id:}") String configuredWorkerId,
                      @Value("${craftpilot.runtime.lease-seconds:30}") long leaseSeconds,
-                     @Value("${craftpilot.runtime.worker-enabled:true}") boolean enabled) {
+                     @Value("${craftpilot.runtime.worker-enabled:true}") boolean enabled,
+                     @Value("${craftpilot.runtime.worker-threads:1}") int workerThreads) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.loop = loop;
@@ -50,6 +63,30 @@ public class RunWorker {
                 ? "runtime-" + UUID.randomUUID() : configuredWorkerId;
         this.leaseTtl = Duration.ofSeconds(leaseSeconds);
         this.enabled = enabled;
+        this.workerThreads = Math.max(1, workerThreads);
+        AtomicInteger seq = new AtomicInteger();
+        this.pool = new ThreadPoolExecutor(this.workerThreads, this.workerThreads, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(Math.max(8, this.workerThreads * 4)),
+                runnable -> {
+                    Thread thread = new Thread(runnable, "runtime-worker-" + seq.incrementAndGet());
+                    thread.setDaemon(true);
+                    return thread;
+                },
+                new ThreadPoolExecutor.CallerRunsPolicy());
+    }
+
+    public int workerThreads() {
+        return workerThreads;
+    }
+
+    @Override
+    public void destroy() {
+        pool.shutdownNow();
+        try {
+            pool.awaitTermination(2, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Scheduled(fixedDelayString = "${craftpilot.runtime.poll-interval-ms:700}")
@@ -65,38 +102,90 @@ public class RunWorker {
     }
 
     public int claimAndRun(int limit) {
+        if (workerThreads <= 1) {
+            int done = 0;
+            for (int i = 0; i < limit; i++) {
+                Claim claim = tx.execute(status -> claimOne());
+                if (claim == null) {
+                    break;
+                }
+                runOnPool(claim);
+                done++;
+            }
+            return done;
+        }
         int done = 0;
-        for (int i = 0; i < limit; i++) {
-            Claim claim = tx.execute(status -> claimOne());
-            if (claim == null) {
+        while (done < limit) {
+            List<Claim> batch = new ArrayList<>();
+            int room = Math.min(workerThreads, limit - done);
+            for (int i = 0; i < room; i++) {
+                Claim claim = tx.execute(status -> claimOne());
+                if (claim == null) {
+                    break;
+                }
+                batch.add(claim);
+            }
+            if (batch.isEmpty()) {
                 break;
             }
-            // The heartbeat keeps the lease alive for the whole execution (model and tool calls can outlast the
-            // TTL); closing the handle stops it on every exit path: success, failure, cancel, HITL pause, exception.
-            try (LeaseHandle lease = heartbeat.start(claim.runId().toString(), claim.leaseEpoch(),
-                    () -> renewOutcome(claim))) {
-                renew(claim);
-                String workflowId = jdbc.sql("""
-                        SELECT workflow_id FROM agent_run WHERE merchant_id = :m AND id = :id
-                        """).param("m", claim.merchantId()).param("id", claim.runId()).query(String.class).single();
-                UUID actor = resolveActor(claim.merchantId(), claim.ticketId());
-                if ("launch-supervise-r4".equals(workflowId)) {
-                    UUID taskId = ensureSupervisorTask(claim);
-                    supervisor.execute(actor, claim.merchantId(), claim.surveyId(), claim.runId(), taskId,
-                            claim.leaseEpoch(), lease);
-                } else {
-                    UUID taskId = ensureResearchTask(claim);
-                    loop.executeResearch(actor, claim.merchantId(), claim.surveyId(), claim.runId(), taskId,
-                            claim.leaseEpoch(), lease);
-                }
-            } catch (Exception ex) {
-                LOG.warn("runtime_run_failed run={} type={} msg={}", claim.runId(), ex.getClass().getSimpleName(),
-                        ex.getMessage());
-                tx.executeWithoutResult(status -> markFailed(claim, failureReason(ex)));
+            List<Future<?>> futures = new ArrayList<>();
+            for (Claim claim : batch) {
+                futures.add(pool.submit(() -> executeClaim(claim)));
             }
-            done++;
+            for (Future<?> future : futures) {
+                await(future);
+            }
+            done += batch.size();
+            if (batch.size() < room) {
+                break;
+            }
         }
         return done;
+    }
+
+    private void runOnPool(Claim claim) {
+        await(pool.submit(() -> executeClaim(claim)));
+    }
+
+    private void await(Future<?> future) {
+        try {
+            future.get();
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(ex);
+        } catch (ExecutionException ex) {
+            Throwable cause = ex.getCause() == null ? ex : ex.getCause();
+            if (cause instanceof RuntimeException runtime) {
+                throw runtime;
+            }
+            throw new IllegalStateException(cause);
+        }
+    }
+
+    private void executeClaim(Claim claim) {
+        // The heartbeat keeps the lease alive for the whole execution (model and tool calls can outlast the
+        // TTL); closing the handle stops it on every exit path: success, failure, cancel, HITL pause, exception.
+        try (LeaseHandle lease = heartbeat.start(claim.runId().toString(), claim.leaseEpoch(),
+                () -> renewOutcome(claim))) {
+            renew(claim);
+            String workflowId = jdbc.sql("""
+                    SELECT workflow_id FROM agent_run WHERE merchant_id = :m AND id = :id
+                    """).param("m", claim.merchantId()).param("id", claim.runId()).query(String.class).single();
+            UUID actor = resolveActor(claim.merchantId(), claim.ticketId());
+            if ("launch-supervise-r4".equals(workflowId)) {
+                UUID taskId = ensureSupervisorTask(claim);
+                supervisor.execute(actor, claim.merchantId(), claim.surveyId(), claim.runId(), taskId,
+                        claim.leaseEpoch(), lease);
+            } else {
+                UUID taskId = ensureResearchTask(claim);
+                loop.executeResearch(actor, claim.merchantId(), claim.surveyId(), claim.runId(), taskId,
+                        claim.leaseEpoch(), lease);
+            }
+        } catch (Exception ex) {
+            LOG.warn("runtime_run_failed run={} type={} msg={}", claim.runId(), ex.getClass().getSimpleName(),
+                    ex.getMessage());
+            tx.executeWithoutResult(status -> markFailed(claim, failureReason(ex)));
+        }
     }
 
     public Claim claimOnePublic() {

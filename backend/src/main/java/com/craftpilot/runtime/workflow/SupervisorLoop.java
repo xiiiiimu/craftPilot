@@ -27,11 +27,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.beans.factory.DisposableBean;
+import org.springframework.beans.factory.annotation.Value;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -43,7 +47,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
-public class SupervisorLoop {
+public class SupervisorLoop implements DisposableBean {
     private static final Logger LOG = LoggerFactory.getLogger(SupervisorLoop.class);
     private static final Pattern UUID_RE = Pattern.compile(
             "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
@@ -65,12 +69,15 @@ public class SupervisorLoop {
     private final MerchantDecisionService decisions;
     private final MemoryService memory;
     private final RuntimeMetrics metrics;
+    private final ThreadPoolExecutor pool;
 
     public SupervisorLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                           ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                           CheckpointService checkpoints, EvidenceService evidence, SkillRegistry skills,
                           HandoffService handoffs, JoinService joins, ApprovalService approvals,
-                          MerchantDecisionService decisions, MemoryService memory, RuntimeMetrics metrics) {
+                          MerchantDecisionService decisions, MemoryService memory, RuntimeMetrics metrics,
+                          @Value("${craftpilot.runtime.supervisor-pool-size:4}") int poolSize,
+                          @Value("${craftpilot.runtime.supervisor-pool-queue:32}") int queueCapacity) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -87,6 +94,51 @@ public class SupervisorLoop {
         this.decisions = decisions;
         this.memory = memory;
         this.metrics = metrics;
+        int size = Math.max(2, poolSize);
+        int capacity = Math.max(1, queueCapacity);
+        AtomicInteger seq = new AtomicInteger();
+        this.pool = new ThreadPoolExecutor(size, size, 0L, TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(capacity),
+                runnable -> {
+                    Thread thread = new Thread(runnable, "supervisor-worker-" + seq.incrementAndGet());
+                    thread.setDaemon(true);
+                    return thread;
+                },
+                new ThreadPoolExecutor.CallerRunsPolicy());
+        // Queue full: CallerRunsPolicy runs the rejected task on the submitting thread.
+        // The fan-out caller therefore executes the worker itself instead of waiting on a rejected task.
+        // After shutdown, submit throws RejectedExecutionException and planAndFanout fails the run.
+    }
+
+    public int supervisorPoolSize() {
+        return pool.getCorePoolSize();
+    }
+
+    public boolean supervisorPoolBounded() {
+        return pool.getQueue() instanceof ArrayBlockingQueue<?>;
+    }
+
+    public ExecutorService supervisorPool() {
+        return pool;
+    }
+
+    public ThreadPoolExecutor supervisorExecutor() {
+        return pool;
+    }
+
+    /** Queue-full rejection runs the task on the caller thread, so a supervisor run does not wait forever. */
+    public boolean supervisorCallerRunsWhenSaturated() {
+        return pool.getRejectedExecutionHandler() instanceof ThreadPoolExecutor.CallerRunsPolicy;
+    }
+
+    @Override
+    public void destroy() {
+        pool.shutdownNow();
+        try {
+            pool.awaitTermination(2, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public void execute(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId, long leaseEpoch,
@@ -155,7 +207,6 @@ public class SupervisorLoop {
                 "skillHash", supervisorSkill.get("contentHash"),
                 "workers", List.of("EVIDENCE_WORKER", "MATERIAL_WORKER")));
 
-        ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
             Future<Map<String, Object>> evidenceFuture = pool.submit(() -> runWorker(
                     actor, merchant, surveyId, runId, evidenceHandoff.id(), leaseEpoch, lease, revisionId));
@@ -188,8 +239,6 @@ public class SupervisorLoop {
                     ? af.code() : cause.getClass().getSimpleName();
             fail(merchant, surveyId, runId, "SUPERVISOR_" + code);
             return false;
-        } finally {
-            pool.shutdownNow();
         }
     }
 

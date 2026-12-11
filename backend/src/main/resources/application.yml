@@ -122,6 +122,11 @@ craftpilot:
     publish-research-report: ${CRAFTPILOT_RUNTIME_PUBLISH_RESEARCH_REPORT:true}
     # U0-6: SSE run event stream with Last-Event-ID. On by default; set false to disable.
     run-event-stream: ${CRAFTPILOT_RUNTIME_RUN_EVENT_STREAM:true}
+    # U1-5: runs executed concurrently by one worker process. Default 1 keeps the previous single-run behavior.
+    worker-threads: ${CRAFTPILOT_RUNTIME_WORKER_THREADS:1}
+    # U1-5: shared bounded pool for supervisor fan-out.
+    supervisor-pool-size: ${CRAFTPILOT_RUNTIME_SUPERVISOR_POOL_SIZE:4}
+    supervisor-pool-queue: ${CRAFTPILOT_RUNTIME_SUPERVISOR_POOL_QUEUE:32}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

@@ -419,6 +419,17 @@ class U1BusinessLoopTest {
     }
 
     @Test
+    @Order(8)
+    void workerPoolDefaultsToOneAndSupervisorUsesASharedBoundedPool() {
+        assertThat(worker.workerThreads()).isEqualTo(1);
+        assertThat(supervisor.supervisorPoolSize()).isGreaterThanOrEqualTo(2);
+        assertThat(supervisor.supervisorPoolBounded()).isTrue();
+        assertThat(supervisor.supervisorPool()).isSameAs(supervisor.supervisorPool());
+        assertThat(supervisor.supervisorPool().isShutdown()).isFalse();
+        assertThat(supervisor.supervisorCallerRunsWhenSaturated()).isTrue();
+    }
+
+    @Test
     @Order(9)
     void rejectedOrFailedClosingTriggerLeavesSurveyClosingAndCommitted() {
         UUID rejectedGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1RejectCommit")));
@@ -464,6 +475,50 @@ class U1BusinessLoopTest {
         }
     }
 
+    @Test
+    @Order(10)
+    void saturatedSupervisorPoolRunsTheRejectedTaskOnTheCallerThread() throws Exception {
+        ThreadPoolExecutor pool = supervisor.supervisorExecutor();
+        int size = pool.getCorePoolSize();
+        int capacity = pool.getQueue().remainingCapacity() + pool.getQueue().size();
+        CountDownLatch started = new CountDownLatch(size);
+        CountDownLatch release = new CountDownLatch(1);
+        try {
+            for (int i = 0; i < size; i++) {
+                pool.execute(() -> {
+                    started.countDown();
+                    await(release);
+                });
+            }
+            assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+            for (int i = 0; i < capacity; i++) {
+                pool.execute(() -> await(release));
+            }
+            assertThat(pool.getQueue().remainingCapacity()).isZero();
+            AtomicReference<String> runner = new AtomicReference<>();
+            String caller = Thread.currentThread().getName();
+            Future<?> overflow = pool.submit(() -> runner.set(Thread.currentThread().getName()));
+            assertThat(overflow.isDone()).isTrue();
+            assertThat(runner.get()).isEqualTo(caller);
+            assertThat(overflow.get(1, TimeUnit.SECONDS)).isNull();
+        } finally {
+            release.countDown();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+            while ((pool.getActiveCount() > 0 || !pool.getQueue().isEmpty()) && System.nanoTime() < deadline) {
+                Thread.sleep(20);
+            }
+        }
+        assertThat(pool.isShutdown()).isFalse();
+        assertThat(pool.getQueue()).isEmpty();
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            latch.await(10, TimeUnit.SECONDS);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+    }
 
     private UUID startRun(String objective) {
         HttpHeaders headers = headers();
