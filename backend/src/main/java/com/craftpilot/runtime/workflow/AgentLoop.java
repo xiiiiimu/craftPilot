@@ -89,10 +89,10 @@ public class AgentLoop {
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
-                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
-                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory,
-                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
-                     @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
+                     @Value("${craftpilot.runtime.final-parse-repair:true}") boolean finalParseRepair,
+                     @Value("${craftpilot.runtime.research-memory:true}") boolean researchMemory,
+                     @Value("${craftpilot.runtime.publish-research-report:true}") boolean publishResearchReport,
+                     @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;

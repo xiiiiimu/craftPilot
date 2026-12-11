@@ -43,7 +43,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 
-/** Default configuration keeps U0 behavior switches off. */
+/** Default configuration keeps the accepted U0 behavior switches on. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
 @ActiveProfiles("dev")
@@ -160,7 +160,7 @@ class U0SprintDefaultOffTest {
     @Autowired MinioClient minio;
 
     @Test
-    void defaultOffDoesNotPublishAReportAndHidesTheStream() throws Exception {
+    void defaultsPublishAReportAndOpenTheStream() throws Exception {
         minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
         UUID owner = UUID.randomUUID();
         UUID merchant = UUID.randomUUID();
@@ -216,15 +216,18 @@ class U0SprintDefaultOffTest {
                 .getForEntity("/api/v1/merchants/" + merchant + "/runtime/runs/" + runId, JsonNode.class)
                 .getBody().path("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(jdbc.sql("SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :r")
-                .param("m", merchant).param("r", runId).query(Long.class).single()).isZero();
-        assertThat(rest.withBasicAuth("u0-off", PASSWORD)
-                .getForEntity("/api/v1/merchants/" + merchant + "/runtime/runs/" + runId + "/stream", String.class)
-                .getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                .param("m", merchant).param("r", runId).query(Long.class).single()).isEqualTo(1L);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM merchant_decision WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", runId).query(Long.class).single()).isEqualTo(1L);
+        ResponseEntity<String> stream = rest.withBasicAuth("u0-off", PASSWORD)
+                .getForEntity("/api/v1/merchants/" + merchant + "/runtime/runs/" + runId + "/stream", String.class);
+        assertThat(stream.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(stream.getBody() == null ? "" : stream.getBody()).contains("FINAL_ANSWER");
         String snapshot = jdbc.sql("""
                 SELECT messages_json::text FROM context_snapshot
                 WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
                 """).param("m", merchant).param("r", runId).query(String.class).single();
-        assertThat(snapshot).doesNotContain("Background and preferences");
+        assertThat(snapshot).contains("Background and preferences");
     }
 
     private JsonNode post(HttpHeaders headers, String path, Object body) {

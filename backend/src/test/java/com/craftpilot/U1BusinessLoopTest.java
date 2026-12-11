@@ -1,0 +1,410 @@
+package com.craftpilot;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.craftpilot.runtime.decision.MerchantDecisionService;
+import com.craftpilot.runtime.memory.MemoryService;
+import com.craftpilot.runtime.trigger.TriggerService;
+import com.craftpilot.runtime.worker.RunWorker;
+import com.craftpilot.runtime.workflow.SupervisorLoop;
+import com.craftpilot.survey.SurveyService;
+import com.sun.net.httpserver.HttpServer;
+import io.minio.MakeBucketArgs;
+import io.minio.MinioClient;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Future;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.LinkedMultiValueMap;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
+import tools.jackson.databind.JsonNode;
+
+/** U1 acceptance: report and decision, memory proposal, research memory, survey-close trigger, worker pools. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
+@ActiveProfiles("dev")
+@Testcontainers
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+class U1BusinessLoopTest {
+    private static final String MINIO_USER = "test-" + UUID.randomUUID();
+    private static final String MINIO_PASSWORD = UUID.randomUUID().toString();
+    private static final String BUCKET = "craftpilot-u1";
+    private static final String PASSWORD = UUID.randomUUID().toString();
+    private static HttpServer openaiStub;
+    private static HttpServer chatStub;
+    private static final AtomicInteger chatMode = new AtomicInteger();
+    private static final AtomicInteger chatCalls = new AtomicInteger();
+    private static final AtomicReference<String> activeRevision = new AtomicReference<>();
+    private static final AtomicReference<String> activeEvidence = new AtomicReference<>();
+    private static final AtomicReference<String> citedMemory = new AtomicReference<>();
+
+    @Container
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
+            DockerImageName.parse("pgvector/pgvector:0.8.7-pg16-trixie@sha256:9cf8b511f0e9a2c209b61430fc139f1ab9c75edbb31fb1751db6617b246a897a")
+                    .asCompatibleSubstituteFor("postgres"));
+    @Container
+    static final GenericContainer<?> REDIS = new GenericContainer<>(
+            "redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe")
+            .withExposedPorts(6379);
+    @Container
+    static final GenericContainer<?> MINIO = new GenericContainer<>(
+            "cgr.dev/chainguard/minio@sha256:786cb11d340b1a657de8dc899560e36e1d1fb371d3d6f3eb6c903a0bb0cec714")
+            .withEnv("MINIO_ROOT_USER", MINIO_USER).withEnv("MINIO_ROOT_PASSWORD", MINIO_PASSWORD)
+            .withCommand("server", "/data").withExposedPorts(9000)
+            .waitingFor(Wait.forHttp("/minio/health/ready").forStatusCode(200));
+
+    @DynamicPropertySource
+    static void configuration(DynamicPropertyRegistry config) throws IOException {
+        openaiStub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        openaiStub.createContext("/v1/embeddings", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            byte[] body = ("{\"data\":[{\"embedding\":" + vectorJson()
+                    + "}],\"usage\":{\"total_tokens\":8}}").getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, body.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(body);
+            }
+        });
+        openaiStub.start();
+        chatStub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        chatStub.createContext("/v1/chat/completions", exchange -> {
+            exchange.getRequestBody().readAllBytes();
+            int call = chatCalls.incrementAndGet();
+            int mode = chatMode.get();
+            String body;
+            if (call % 2 == 1) {
+                body = toolCallBody(activeRevision.get());
+            } else if (mode == 2) {
+                body = finalBody(UUID.randomUUID().toString(), "REVISE");
+            } else if (mode == 3) {
+                body = finalBody(citedMemory.get(), "HOLD");
+            } else {
+                body = finalBody(activeEvidence.get(), "REVISE");
+            }
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        chatStub.start();
+        config.add("CRAFTPILOT_JDBC_URL", U1BusinessLoopTest::jdbcUrl);
+        config.add("CRAFTPILOT_POSTGRES_USER", POSTGRES::getUsername);
+        config.add("CRAFTPILOT_POSTGRES_PASSWORD", POSTGRES::getPassword);
+        config.add("CRAFTPILOT_REDIS_HOST", REDIS::getHost);
+        config.add("CRAFTPILOT_REDIS_PORT", () -> REDIS.getMappedPort(6379).toString());
+        config.add("CRAFTPILOT_MINIO_ENDPOINT", () -> "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000));
+        config.add("CRAFTPILOT_MINIO_ACCESS_KEY", () -> MINIO_USER);
+        config.add("CRAFTPILOT_MINIO_SECRET_KEY", () -> MINIO_PASSWORD);
+        config.add("CRAFTPILOT_MINIO_BUCKET", () -> BUCKET);
+        config.add("craftpilot.auth.dev-enabled", () -> "true");
+        config.add("craftpilot.openai.base-url", () -> "http://127.0.0.1:" + openaiStub.getAddress().getPort());
+        config.add("craftpilot.openai.api-key", () -> "test-key");
+        config.add("craftpilot.chat.base-url", () -> "http://127.0.0.1:" + chatStub.getAddress().getPort());
+        config.add("craftpilot.chat.api-key", () -> "test-chat-key");
+        config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
+        config.add("craftpilot.runtime.worker-enabled", () -> "false");
+    }
+
+    @AfterAll
+    static void stopStubs() {
+        if (openaiStub != null) {
+            openaiStub.stop(0);
+        }
+        if (chatStub != null) {
+            chatStub.stop(0);
+        }
+    }
+
+    @Autowired TestRestTemplate rest;
+    @Autowired JdbcClient jdbc;
+    @Autowired PasswordEncoder encoder;
+    @Autowired RunWorker worker;
+    @Autowired MinioClient minio;
+    @Autowired MerchantDecisionService decisions;
+    @Autowired TriggerService triggers;
+    @Autowired SurveyService surveys;
+    @Autowired SupervisorLoop supervisor;
+    @Autowired MemoryService memory;
+
+    static UUID owner;
+    static UUID merchant;
+    static UUID groupId;
+    static UUID surveyId;
+    static UUID revisionId;
+    static UUID evidenceId;
+    static UUID confirmedRun;
+    static UUID activeMemory;
+
+    @BeforeAll
+    static void fixtures(@Autowired JdbcClient jdbc, @Autowired PasswordEncoder encoder, @Autowired MinioClient minio,
+                         @Autowired TestRestTemplate rest) throws Exception {
+        minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
+        owner = UUID.randomUUID();
+        merchant = UUID.randomUUID();
+        jdbc.sql("INSERT INTO principal(id,login,display_name) VALUES (:id,'u1-owner','U1')").param("id", owner).update();
+        jdbc.sql("INSERT INTO merchant(id,name) VALUES (:id,'U1 Merchant')").param("id", merchant).update();
+        jdbc.sql("INSERT INTO merchant_member(merchant_id,principal_id,role_code) VALUES (:m,:p,'OWNER')")
+                .param("m", merchant).param("p", owner).update();
+        jdbc.sql("""
+                INSERT INTO dev_credential(principal_id,password_hash,created_at,expires_at)
+                VALUES (:p,:hash,clock_timestamp()-interval '1 day', clock_timestamp() + interval '1 day')
+                """).param("p", owner).param("hash", encoder.encode(PASSWORD)).update();
+        HttpHeaders headers = headers();
+        groupId = id(post(rest, headers, "/merchants/" + merchant + "/groups", Map.of("name", "U1Room")));
+        UUID campaign = id(post(rest, headers, "/merchants/" + merchant + "/campaigns", Map.of("name", "U1Camp")));
+        UUID style = id(post(rest, headers, "/merchants/" + merchant + "/campaigns/" + campaign + "/styles",
+                Map.of("name", "Shirt", "category", "wear")));
+        UUID asset = upload(rest, merchant);
+        revisionId = id(post(rest, headers, "/merchants/" + merchant + "/styles/" + style + "/revisions", Map.of(
+                "assetIds", List.of(asset),
+                "bomItems", List.of(Map.of("lineNo", 1, "materialCode", "FAB-9", "materialName", "Cotton",
+                        "quantity", 1, "unit", "m", "costGap", true)),
+                "notes", "v1")));
+        surveyId = id(post(rest, headers, "/merchants/" + merchant + "/groups/" + groupId + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        post(rest, headers, "/merchants/" + merchant + "/groups/" + groupId + "/messages", Map.of(
+                "clientMsgId", UUID.randomUUID(), "text", "喜欢面料 FAB-9", "card", Map.of("revisionId", revisionId)));
+        evidenceId = jdbc.sql("""
+                SELECT id FROM evidence_ref WHERE merchant_id = :m AND survey_id = :s ORDER BY seq LIMIT 1
+                """).param("m", merchant).param("s", surveyId).query(UUID.class).single();
+        activeRevision.set(revisionId.toString());
+        activeEvidence.set(evidenceId.toString());
+    }
+
+    @Test
+    @Order(1)
+    void successfulRunPublishesOneReportAndDecisionMatchingFinalOutput() {
+        chatMode.set(0);
+        chatCalls.set(0);
+        confirmedRun = startRun("u1 success");
+        worker.claimAndRun(1);
+        assertThat(status(confirmedRun)).isEqualTo("SUCCEEDED");
+        assertThat(reportCount(confirmedRun)).isEqualTo(1L);
+        assertThat(decisionCount(confirmedRun)).isEqualTo(1L);
+        String recommendation = jdbc.sql("""
+                SELECT final_output_json ->> 'recommendation' FROM agent_run
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", confirmedRun).query(String.class).single();
+        assertThat(recommendation).isEqualTo("REVISE");
+        assertThat(jdbc.sql("""
+                SELECT recommendation FROM merchant_decision WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(String.class).single()).isEqualTo(recommendation);
+        assertThat(jdbc.sql("""
+                SELECT content_json ->> 'recommendation' FROM research_report WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(String.class).single()).isEqualTo(recommendation);
+
+        decisions.publishReport(merchant, surveyId, confirmedRun, Map.of("recommendation", "REVISE"), List.of(evidenceId));
+        assertThat(reportCount(confirmedRun)).isEqualTo(1L);
+        UUID reportId = jdbc.sql("SELECT id FROM research_report WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", confirmedRun).query(UUID.class).single();
+        decisions.requestDecision(owner, merchant, surveyId, confirmedRun, reportId, revisionId, "REVISE");
+        assertThat(decisionCount(confirmedRun)).isEqualTo(1L);
+    }
+
+    @Test
+    @Order(2)
+    void failedRunPublishesNoReport() {
+        chatMode.set(2);
+        chatCalls.set(0);
+        UUID failed = startRun("u1 failed");
+        worker.claimAndRun(1);
+        assertThat(status(failed)).isEqualTo("FAILED");
+        assertThat(reportCount(failed)).isZero();
+        assertThat(decisionCount(failed)).isZero();
+    }
+
+
+
+    private UUID startRun(String objective) {
+        HttpHeaders headers = headers();
+        headers.set("Idempotency-Key", UUID.randomUUID().toString());
+        ResponseEntity<JsonNode> created = rest.exchange(
+                "/api/v1/merchants/" + merchant + "/surveys/" + surveyId + "/tickets", HttpMethod.POST,
+                new HttpEntity<>(Map.of("revisionIds", List.of(revisionId), "objective", objective), headers),
+                JsonNode.class);
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        return UUID.fromString(created.getBody().path("runId").asText());
+    }
+
+    private void closeSurvey(UUID survey) {
+        HttpHeaders headers = headers();
+        headers.set("Idempotency-Key", UUID.randomUUID().toString());
+        ResponseEntity<JsonNode> closed = rest.exchange(
+                "/api/v1/merchants/" + merchant + "/surveys/" + survey + "/close", HttpMethod.POST,
+                new HttpEntity<>(null, headers), JsonNode.class);
+        assertThat(closed.getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    private ResponseEntity<JsonNode> decide(UUID decisionId, String choice, String note, long version) {
+        return rest.exchange("/api/v1/merchants/" + merchant + "/runtime/decisions/" + decisionId + "/decide",
+                HttpMethod.POST, new HttpEntity<>(Map.of("choice", choice, "note", note, "expectedVersion", version),
+                        headers()), JsonNode.class);
+    }
+
+    private String status(UUID runId) {
+        return jdbc.sql("SELECT status FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", runId).query(String.class).single();
+    }
+
+    private long reportCount(UUID runId) {
+        return jdbc.sql("SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", runId).query(Long.class).single();
+    }
+
+    private long decisionCount(UUID runId) {
+        return jdbc.sql("SELECT COUNT(*) FROM merchant_decision WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", runId).query(Long.class).single();
+    }
+
+    private long proposalCount(UUID runId) {
+        return jdbc.sql("SELECT COUNT(*) FROM memory_proposal WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", runId).query(Long.class).single();
+    }
+
+    private UUID decisionId(UUID runId) {
+        return jdbc.sql("SELECT id FROM merchant_decision WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", runId).query(UUID.class).single();
+    }
+
+    private long closingTicketCount(UUID survey) {
+        return jdbc.sql("""
+                SELECT COUNT(*) FROM ticket t
+                JOIN source_event e ON e.merchant_id = t.merchant_id AND e.id = t.source_event_id
+                WHERE t.merchant_id = :m AND t.survey_id = :s AND e.source_type = 'SURVEY_CLOSING'
+                """).param("m", merchant).param("s", survey).query(Long.class).single();
+    }
+
+    private String latestReason(UUID survey) {
+        return jdbc.sql("""
+                SELECT reason_code FROM trigger_evaluation
+                WHERE merchant_id = :m AND survey_id = :s
+                ORDER BY created_at DESC LIMIT 1
+                """).param("m", merchant).param("s", survey).query(String.class).single();
+    }
+
+    private UUID insertMemory(UUID merchantId, UUID actor, String status, String summary) {
+        UUID proposal = UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO memory_proposal
+                (merchant_id, id, scope_type, scope_key, summary, content_hash, evidence_ids, status, created_by)
+                VALUES (:m, :id, 'MERCHANT', :key, :summary, 'hash', '[]'::jsonb, 'PUBLISHED', :actor)
+                """).param("m", merchantId).param("id", proposal).param("key", merchantId.toString())
+                .param("summary", summary).param("actor", actor).update();
+        UUID entry = UUID.randomUUID();
+        jdbc.sql("""
+                INSERT INTO memory_entry
+                (merchant_id, id, proposal_id, scope_type, scope_key, summary, content_hash, evidence_ids,
+                 version, status, published_by)
+                VALUES (:m, :id, :proposal, 'MERCHANT', :key, :summary, 'hash', '[]'::jsonb, 1, :status, :actor)
+                """).param("m", merchantId).param("id", entry).param("proposal", proposal)
+                .param("key", merchantId.toString()).param("summary", summary).param("status", status)
+                .param("actor", actor).update();
+        return entry;
+    }
+
+    private static HttpHeaders headers() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("u1-owner", PASSWORD);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return headers;
+    }
+
+    private static JsonNode post(TestRestTemplate rest, HttpHeaders headers, String path, Object body) {
+        ResponseEntity<JsonNode> response = rest.exchange("/api/v1" + path, HttpMethod.POST,
+                new HttpEntity<>(body, headers), JsonNode.class);
+        assertThat(response.getStatusCode().is2xxSuccessful()).as(path + " " + response.getStatusCode()).isTrue();
+        return response.getBody();
+    }
+
+    private static UUID upload(TestRestTemplate rest, UUID merchantId) {
+        var body = new LinkedMultiValueMap<String, Object>();
+        body.add("kind", "image");
+        body.add("file", new ByteArrayResource("u1".getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public String getFilename() {
+                return "u1.png";
+            }
+        });
+        HttpHeaders headers = new HttpHeaders();
+        headers.setBasicAuth("u1-owner", PASSWORD);
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        ResponseEntity<JsonNode> response = rest.exchange("/api/v1/merchants/" + merchantId + "/assets", HttpMethod.POST,
+                new HttpEntity<>(body, headers), JsonNode.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return UUID.fromString(response.getBody().path("id").asText());
+    }
+
+    private static UUID id(JsonNode body) {
+        return UUID.fromString(body.path("id").asText());
+    }
+
+    private static String toolCallBody(String revision) {
+        String args = "{\"revisionId\":\"" + revision + "\",\"query\":\"fabric FAB-9\",\"topK\":5}";
+        String escaped = args.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "{\"id\":\"chatcmpl-tool\",\"choices\":[{\"finish_reason\":\"tool_calls\",\"message\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"evidence_search\",\"arguments\":\""
+                + escaped + "\"}}]}}],\"usage\":{\"prompt_tokens\":20,\"completion_tokens\":15}}";
+    }
+
+    private static String finalBody(String evidence, String recommendation) {
+        String content = "{\"recommendation\":\"" + recommendation
+                + "\",\"summary\":\"Fabric feedback supports revise\",\"evidenceIds\":[\"" + evidence + "\"]}";
+        String escaped = content.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "{\"id\":\"chatcmpl-final\",\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"role\":\"assistant\",\"content\":\""
+                + escaped + "\"}}],\"usage\":{\"prompt_tokens\":30,\"completion_tokens\":40}}";
+    }
+
+    private static String vectorJson() {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < 1536; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append("0.5");
+        }
+        return sb.append(']').toString();
+    }
+
+    private static String jdbcUrl() {
+        String url = POSTGRES.getJdbcUrl();
+        return url + (url.contains("?") ? "&" : "?") + "currentSchema=craftpilot_app,public";
+    }
+}

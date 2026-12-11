@@ -28,7 +28,7 @@ public class RunEventStreamService {
     private final boolean enabled;
 
     public RunEventStreamService(JdbcClient jdbc, RuntimeQueryService queries, ObjectMapper mapper,
-                                 @Value("${craftpilot.runtime.run-event-stream:false}") boolean enabled) {
+                                 @Value("${craftpilot.runtime.run-event-stream:true}") boolean enabled) {
         this.jdbc = jdbc;
         this.queries = queries;
         this.mapper = mapper;

@@ -53,9 +53,9 @@ public class ToolBroker {
                       RetrievalService retrieval, McpClient mcp, RuntimeMetrics metrics, RuntimeVersions versions,
                       TransactionTemplate tx,
                       com.craftpilot.runtime.checkpoint.CheckpointService checkpoints,
-                      @Value("${craftpilot.runtime.parallel-readonly-tools:false}") boolean parallelReadonly,
+                      @Value("${craftpilot.runtime.parallel-readonly-tools:true}") boolean parallelReadonly,
                       @Value("${craftpilot.runtime.parallel-readonly-tools-limit:4}") int parallelLimit,
-                      @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
+                      @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.budget = budget;
