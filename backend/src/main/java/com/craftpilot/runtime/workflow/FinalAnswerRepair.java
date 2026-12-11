@@ -87,26 +87,34 @@ public final class FinalAnswerRepair {
         return hasTextualRecommendation(node) ? node.path("recommendation").asText() : null;
     }
 
-    /** Conclusion tokens present as whole words in the original answer. */
-    public boolean conclusionPreserved(String original, String repaired) {
-        String next = recommendationOf(repaired);
-        if (next == null) {
+    /** True when the original text contains PRODUCE, REVISE, TRIAL, or HOLD as a whole word. */
+    public boolean hasConclusionWord(String original) {
+        if (original == null) {
             return false;
         }
-        if (original == null) {
-            return true;
-        }
-        boolean any = false;
-        boolean matched = false;
         for (String value : FinalAnswerValidator.RECOMMENDATIONS) {
             if (containsWord(original, value)) {
-                any = true;
-                if (value.equals(next)) {
-                    matched = true;
-                }
+                return true;
             }
         }
-        return !any || matched;
+        return false;
+    }
+
+    /**
+     * The repaired recommendation must be a conclusion word that appears in the original text.
+     * An original with none of PRODUCE, REVISE, TRIAL, or HOLD cannot be repaired.
+     */
+    public boolean conclusionPreserved(String original, String repaired) {
+        String next = recommendationOf(repaired);
+        if (next == null || !hasConclusionWord(original)) {
+            return false;
+        }
+        for (String value : FinalAnswerValidator.RECOMMENDATIONS) {
+            if (value.equals(next) && containsWord(original, value)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public Map<String, Object> repairPrompt(String original) {

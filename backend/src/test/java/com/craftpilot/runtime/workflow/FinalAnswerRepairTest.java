@@ -48,6 +48,21 @@ class FinalAnswerRepairTest {
     }
 
     @Test
+    void markdownWithoutConclusionWordCannotBeModelRepaired() {
+        String markdown = "## Findings 0\n\nThe sample should be revised. No JSON object.";
+        assertThat(repair.repairLocally(markdown).parsed()).isFalse();
+        assertThat(repair.hasConclusionWord(markdown)).isFalse();
+        String invented = "{\"recommendation\":\"REVISE\",\"summary\":\"revised\",\"evidenceIds\":[]}";
+        assertThat(repair.conclusionPreserved(markdown, invented)).isFalse();
+        String truncated = "{\"recommendation\":\"TRIAL\",\"summary\":\"cut-0";
+        assertThat(repair.hasConclusionWord(truncated)).isTrue();
+        assertThat(repair.conclusionPreserved(truncated,
+                "{\"recommendation\":\"TRIAL\",\"summary\":\"cut-0\",\"evidenceIds\":[]}")).isTrue();
+        assertThat(repair.conclusionPreserved(truncated,
+                "{\"recommendation\":\"HOLD\",\"summary\":\"cut-0\",\"evidenceIds\":[]}")).isFalse();
+    }
+
+    @Test
     void offlineChainCountsEachStage() throws Exception {
         List<Map<String, Object>> rows = new ArrayList<>();
         int history = 0;

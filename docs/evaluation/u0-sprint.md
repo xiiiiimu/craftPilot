@@ -2,7 +2,7 @@
 
 2026-12-11，分支 `feat/u0-sprint`。规则见 [roadmap-v3.md](../roadmap-v3.md) 的 U0 一节。
 
-第一段先完成实现、离线测量和 U0-1 检索消融。第二段在线评测（12 个 dev 案例 × 3，全部开关关闭 vs 全部打开）在确认后再跑。
+第一段完成实现、离线测量和 U0-1 检索消融。第二段在线评测已按确认后的方案跑完，结果见下文。
 
 ## U0-1 检索基线消融
 
@@ -136,7 +136,39 @@
 
 「显胖」的字面匹配第一条是 O142，按标签规则不算 size 相关，Precision@5 为 0，MRR 为 0。纯向量和混合的第一条相关结果排在第 3 位，MRR 为 0.333。
 
-## 第二段在线评测方案（待确认，尚未运行）
+## U0-2 第四级模型修复（离线）
+
+对第一段离线测量中本地阶段仍为 `unrepaired` 的 17 条样本调用第四级模型修复。样本为 5 条历史输出（C19、C27、C11、C29、T11）和 12 条构造样本（6 条 markdown、6 条截断 JSON）。请求与运行时修复一致：工具列表为空、`tool_choice=none`、严格 JSON Schema、temperature 0.1、`max_tokens` 800，系统提示要求保留原建议。模型为 `gpt-4o-mini`。花费上限 $0.02。
+
+「修好」指模型输出能解析出带文本 `recommendation` 的 JSON 对象。结论词按整词匹配原文中的 PRODUCE、REVISE、TRIAL、HOLD。修复后的建议必须是原文出现过的结论词。原文不含其中任一结论词时，不做模型修复，按 `FINAL_PARSE_FAILED` 处理。
+
+原始记录：`runs/u0/u0-model-repair.json`。合计输入 4434 token、输出 941 token，按 gpt-4o-mini 单价估算 $0.001227，低于 $0.02。当时的结论保留检查在原文没有结论词时仍接受修复结果，因此 17 条都被记为修好。按上面的规则重算后，6 条 markdown 样本按失败处理。这 6 条在新规则下不会再调用模型，因此没有重跑；已记录的输出仍是 REVISE，即使调用也会被拒绝。重算记录：`runs/u0/u0-model-repair-recount.json`。
+
+| 样本 | 原文结论词 | 修复后建议 | 与原文结论词 | 输入 token | 输出 token | 时延 ms |
+|---|---|---|---|---:|---:|---:|
+| C19 | HOLD | HOLD | 一致 | 391 | 102 | 3995 |
+| C27 | REVISE | REVISE | 一致 | 600 | 103 | 3315 |
+| C11 | HOLD | HOLD | 一致 | 607 | 166 | 4224 |
+| C29 | REVISE | REVISE | 一致 | 605 | 144 | 4137 |
+| T11 | TRIAL | TRIAL | 一致 | 638 | 138 | 4954 |
+| markdown-0 | 无 | REVISE | 按失败处理 | 133 | 31 | 2074 |
+| markdown-1 | 无 | REVISE | 按失败处理 | 133 | 26 | 1695 |
+| markdown-2 | 无 | REVISE | 按失败处理 | 133 | 31 | 1939 |
+| markdown-3 | 无 | REVISE | 按失败处理 | 133 | 31 | 1912 |
+| markdown-4 | 无 | REVISE | 按失败处理 | 133 | 31 | 1677 |
+| markdown-5 | 无 | REVISE | 按失败处理 | 133 | 30 | 1937 |
+| truncated-0 | TRIAL | TRIAL | 一致 | 130 | 18 | 1460 |
+| truncated-1 | TRIAL | TRIAL | 一致 | 130 | 18 | 1549 |
+| truncated-2 | TRIAL | TRIAL | 一致 | 130 | 18 | 2019 |
+| truncated-3 | TRIAL | TRIAL | 一致 | 130 | 18 | 1573 |
+| truncated-4 | TRIAL | TRIAL | 一致 | 130 | 18 | 1518 |
+| truncated-5 | TRIAL | TRIAL | 一致 | 130 | 18 | 1594 |
+
+有结论词的 11 条，修复后的建议都与原文结论词一致，没有不一致。6 条 markdown 原文是 “The sample should be revised. No JSON object.”，不含上述结论词。已记录的模型输出是 REVISE，按新规则拒绝，记为解析失败。时延为单次 HTTP 调用的墙钟时间，最短 1460 ms，最长 4954 ms。
+
+离线 37 条按新规则合计：本地修好 20 条，模型修好且结论一致 11 条，共 31 条修好且结论一致；6 条 markdown 按失败处理。第二段在线评测的 FINAL_PARSE_FAILED 为 0，这次规则修正不影响那组在线数字，也没有重跑在线评测。
+
+## 第二段在线评测方案（已确认）
 
 同一时段、同一提交上跑两组。数据是 research-cases-v3 的 12 个 dev 案例：C01、C02、C06、C07、C11、C12、C16、C17、C21、C22、C26、C27。每组 repeats=3，共 36 个 Run。不跑对抗案例。模型为当前配置的对话模型（默认 gpt-4o-mini，temperature 0.1），提示词为当前默认版本。全部为模拟数据。
 

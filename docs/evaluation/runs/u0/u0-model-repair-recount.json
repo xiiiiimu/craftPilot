@@ -1,0 +1,171 @@
+{
+  "rule": "model repair is skipped or rejected when the original text contains none of PRODUCE, REVISE, TRIAL, HOLD",
+  "localParsed": 20,
+  "modelCandidates": 17,
+  "modelAcceptedConsistent": 11,
+  "treatedAsParseFailure": 6,
+  "repairedAndConsistent": 31,
+  "samples": 37,
+  "modelRerun": false,
+  "modelRerunReason": "new rule skips the model call when the original has no conclusion word; the previous outputs are enough to recount",
+  "rows": [
+    {
+      "id": "C19",
+      "source": "history",
+      "originalConclusionWords": [
+        "HOLD"
+      ],
+      "recordedRecommendation": "HOLD",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "C27",
+      "source": "history",
+      "originalConclusionWords": [
+        "REVISE"
+      ],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "C11",
+      "source": "history",
+      "originalConclusionWords": [
+        "HOLD"
+      ],
+      "recordedRecommendation": "HOLD",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "C29",
+      "source": "history",
+      "originalConclusionWords": [
+        "REVISE"
+      ],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "T11",
+      "source": "history",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "markdown-0",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "markdown-1",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "markdown-2",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "markdown-3",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "markdown-4",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "markdown-5",
+      "source": "constructed:markdown",
+      "originalConclusionWords": [],
+      "recordedRecommendation": "REVISE",
+      "acceptedUnderNewRule": false,
+      "outcome": "FINAL_PARSE_FAILED"
+    },
+    {
+      "id": "truncated-0",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "truncated-1",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "truncated-2",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "truncated-3",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "truncated-4",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    },
+    {
+      "id": "truncated-5",
+      "source": "constructed:truncated",
+      "originalConclusionWords": [
+        "TRIAL"
+      ],
+      "recordedRecommendation": "TRIAL",
+      "acceptedUnderNewRule": true,
+      "outcome": "repaired_consistent"
+    }
+  ]
+}

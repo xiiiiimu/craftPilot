@@ -100,7 +100,9 @@ class U0SprintFeaturesTest {
             if (request.contains("Do not change the conclusion")) {
                 body = finalBody(activeEvidence.get(), "REVISE");
             } else if (mode == 1) {
-                body = rawFinalBody("\"not-json\"");
+                body = rawFinalBody(quote("## Findings 0\n\nThe sample should be revised. No JSON object."));
+            } else if (mode == 5) {
+                body = rawFinalBody(quote("{\"recommendation\":\"REVISE\",\"summary\":\"cut"));
             } else if (mode == 2 && call % 2 == 0) {
                 String content = "```json\n{\"recommendation\":\"REVISE\",\"summary\":\"repaired\","
                         + "\"evidenceIds\":[\"" + activeEvidence.get() + "\"],}\n```";
@@ -109,7 +111,7 @@ class U0SprintFeaturesTest {
                 body = sixToolBody(activeRevision.get());
             } else if (mode == 4 && call % 2 == 0) {
                 body = finalBody(citedMemory.get(), "HOLD");
-            } else if (call % 2 == 1 && mode != 1) {
+            } else if (call % 2 == 1 && mode != 1 && mode != 5) {
                 body = toolCallBody(activeRevision.get());
             } else {
                 body = finalBody(activeEvidence.get(), "REVISE");
@@ -288,6 +290,23 @@ class U0SprintFeaturesTest {
                 .isEqualTo("SUCCEEDED");
 
         chatMode.set(1);
+        chatCalls.set(0);
+        UUID noConclusion = startRun("markdown without conclusion word");
+        worker.claimAndRun(1);
+        assertThat(jdbc.sql("SELECT status FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", noConclusion).query(String.class).single())
+                .isEqualTo("FAILED");
+        assertThat(jdbc.sql("SELECT terminal_reason FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", noConclusion).query(String.class).single())
+                .isEqualTo("FINAL_PARSE_FAILED");
+        assertThat(jdbc.sql("""
+                SELECT COUNT(*) FROM runtime_event WHERE merchant_id = :m AND run_id = :r
+                  AND event_type = 'FINAL_PARSE_REPAIR'
+                """).param("m", merchant).param("r", noConclusion).query(Long.class).single()).isZero();
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :r")
+                .param("m", merchant).param("r", noConclusion).query(Long.class).single()).isZero();
+
+        chatMode.set(5);
         chatCalls.set(0);
         UUID repairedByModel = startRun("model repair");
         worker.claimAndRun(1);

@@ -422,6 +422,10 @@ public class AgentLoop {
                 || isCancelRequested(merchant, runId)) {
             return null;
         }
+        if (!repair.hasConclusionWord(content)) {
+            // No conclusion word to preserve: do not invent one. The validator then fails the parse.
+            return content;
+        }
         int turnNo = jdbc.sql("""
                 SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn
                 WHERE merchant_id = :m AND run_id = :run
