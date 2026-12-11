@@ -227,7 +227,7 @@ cd backend
 - 全开：`final-parse-repair`、`parallel-readonly-tools`（上限 4）、`research-memory`、`publish-research-report`、`run-event-stream` 同时打开。2026-12-11 07:36–07:45（UTC+8）。
 - 原始记录：`runs/u0/online-baseline`、`runs/u0/online-all-on`。
 - 分位数用最近秩：排序后取第 `ceil(p/100 × n)` 个值。1 个 Run 约占 2.8 个百分点。
-- 两组都跑完 36 个 Run，没有因花费上限跳过。基线花费 $0.052436，全开花费 $0.050330，合计 $0.102766，低于 $0.60。基线最坏情况预估 $0.233280，上限 $0.60。全开上限为 $0.547564。
+- 两组都执行了计划中的 36 个 Run，没有因花费上限跳过，也没有 `SKIPPED_BUDGET`。这里的“执行完”只表示 36 条记录都写进了 `eval-runs.csv`，不等于全部 `SUCCEEDED`。完成率按 `status=SUCCEEDED` 计：基线 35/36，全开 36/36。基线花费 $0.052436，全开花费 $0.050330，合计 $0.102766，低于 $0.60。基线最坏情况预估 $0.233280，上限 $0.60。全开上限为 $0.547564。
 
 ### 记忆检查
 
@@ -254,9 +254,11 @@ cd backend
 | 成功 Run 的报告数 | 0 | 36 |
 | HELD 预留 | 0 | 0 |
 
-基线未通过的 4 个 Run：C11 第 3 次给出 HOLD（期望 TRIAL），C12 第 1 次和第 3 次给出 HOLD（期望 TRIAL），C26 第 2 次失败，原因为 `EVIDENCE_VALIDATION_FAILED`。
+口径以 `runs/u0/online-baseline/eval-runs.csv` 和 `runs/u0/online-all-on/eval-runs.csv` 为准。失败指 `status=FAILED`。建议不可接受但状态为 `SUCCEEDED` 的 Run 计入未通过，不计入失败。
 
-全开未通过的 2 个 Run：C12 第 2 次和第 3 次给出 HOLD（期望 TRIAL）。其中 C12 第 2 次是本次唯一走到模型修复的 Run，修复后仍为 HOLD，建议不可接受。
+基线 36 条记录中，`SUCCEEDED` 35 条，`FAILED` 1 条。失败的是 C26 第 2 次（run `5d5a3010-475b-43d4-bc53-5f0b054c4c9b`），`terminal_reason` 为 `EVIDENCE_VALIDATION_FAILED`，没有最终建议。另外 3 条基线 Run 状态为 `SUCCEEDED`，但建议不可接受：C11 第 3 次给出 HOLD（期望 TRIAL），C12 第 1 次和第 3 次给出 HOLD（期望 TRIAL）。因此基线通过 32/36，完成 35/36。
+
+全开 36 条记录全部为 `SUCCEEDED`，没有失败 Run。其中 2 条建议不可接受：C12 第 2 次和第 3 次给出 HOLD（期望 TRIAL）。C12 第 2 次是本次唯一走到模型修复的 Run，修复后仍为 HOLD，建议不可接受。因此全开通过 34/36，完成 36/36。
 
 成功 Run 的引用数与本调查内有效引用数一致，`foreign_citations` 合计为 0。
 
@@ -314,3 +316,18 @@ cd backend
 - 结构化输出：四级解析修复链在离线 37 条样本上，按结论词规则有 31 条修好且结论一致，6 条因原文没有结论词按解析失败处理；12 案例子集上解析失败均为 0，基线没有出现解析失败。
 - 只读工具并行：同一 12 案例子集、repeats=3 的合并开关对比中，全部 Run 的工具阶段耗时 p50 从 3326 ms 降到 1017 ms；同一轮至少 2 个只读调用的 turn，基线 40 个、全开 39 个，p50 从 3290 ms 降到 1007 ms。
 - 研究记忆：本次评测商家没有 ACTIVE 记忆，记忆读取没有生效，不写效果数字。
+
+## 待查
+
+现在不处理。
+
+C12（`trial_low_intent`，期望 TRIAL，可接受建议只有 TRIAL）在两组里都出现了 HOLD。状态都是 `SUCCEEDED`，建议不可接受。
+
+| 组 | 重复 | run_id | 建议 | 期望 | final_parse_repair |
+|---|---:|---|---|---|---:|
+| 基线 | 1 | a84129dd-21fd-4442-a2b6-7f6e004a4828 | HOLD | TRIAL | 0 |
+| 基线 | 3 | 65df072d-0436-43aa-ade1-cbb79fc12bc6 | HOLD | TRIAL | 0 |
+| 全开 | 2 | 2208f4b9-9936-40bc-a1c1-085e722b8cc8 | HOLD | TRIAL | 1 |
+| 全开 | 3 | 568cb738-1827-4943-a4b1-223f9817f946 | HOLD | TRIAL | 0 |
+
+基线第 2 次和全开第 1 次给出 TRIAL，建议可接受。全开第 2 次走到了模型修复，修复后仍为 HOLD。原因未查。
