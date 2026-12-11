@@ -252,6 +252,61 @@ class U1BusinessLoopTest {
         assertThat(decisionCount(failed)).isZero();
     }
 
+    @Test
+    @Order(3)
+    void confirmationProposesMemoryFromThePublishedReportOnly() {
+        assertThat(proposalCount(confirmedRun)).isZero();
+        UUID decisionId = decisionId(confirmedRun);
+        var confirmed = decide(decisionId, "CONFIRMED", "merchant-note-must-not-enter-memory", 0);
+        assertThat(confirmed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(proposalCount(confirmedRun)).isEqualTo(1L);
+        String summary = jdbc.sql("""
+                SELECT summary FROM memory_proposal WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(String.class).single();
+        String reportSummary = jdbc.sql("""
+                SELECT content_json ->> 'summary' FROM research_report WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(String.class).single();
+        assertThat(summary).contains("REVISE").contains(reportSummary).contains("CONFIRMED");
+        assertThat(summary).doesNotContain("merchant-note-must-not-enter-memory");
+        assertThat(jdbc.sql("""
+                SELECT status FROM memory_proposal WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(String.class).single()).isEqualTo("PROPOSED");
+        assertThat(jdbc.sql("""
+                SELECT decision_id FROM memory_proposal WHERE merchant_id = :m AND run_id = :r
+                """).param("m", merchant).param("r", confirmedRun).query(UUID.class).single()).isEqualTo(decisionId);
+        memory.proposeFromPublishedReport(owner, merchant, surveyId, confirmedRun, decisionId,
+                "HOLD", "a different summary must not create a second proposal", List.of(evidenceId));
+        assertThat(proposalCount(confirmedRun)).isEqualTo(1L);
+        assertThat(jdbc.sql("""
+                SELECT COUNT(*) FROM memory_proposal WHERE merchant_id = :m AND decision_id = :d
+                """).param("m", merchant).param("d", decisionId).query(Long.class).single()).isEqualTo(1L);
+    }
+
+    @Test
+    @Order(4)
+    void rejectedAndExpiredDecisionsProposeNothing() {
+        chatMode.set(0);
+        chatCalls.set(0);
+        UUID rejectedRun = startRun("u1 reject");
+        worker.claimAndRun(1);
+        assertThat(status(rejectedRun)).isEqualTo("SUCCEEDED");
+        assertThat(proposalCount(rejectedRun)).isZero();
+        var rejected = decide(decisionId(rejectedRun), "REJECTED", "no", 0);
+        assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(proposalCount(rejectedRun)).isZero();
+
+        chatCalls.set(0);
+        UUID expiredRun = startRun("u1 expire");
+        worker.claimAndRun(1);
+        UUID expiredDecision = decisionId(expiredRun);
+        jdbc.sql("""
+                UPDATE merchant_decision SET status = 'EXPIRED'
+                WHERE merchant_id = :m AND id = :id AND status = 'PENDING'
+                """).param("m", merchant).param("id", expiredDecision).update();
+        var late = decide(expiredDecision, "CONFIRMED", "late", 0);
+        assertThat(late.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(proposalCount(expiredRun)).isZero();
+    }
 
 
     private UUID startRun(String objective) {

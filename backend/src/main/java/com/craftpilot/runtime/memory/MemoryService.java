@@ -149,6 +149,64 @@ public class MemoryService {
                 .list();
     }
 
+    /**
+     * U1-2: after the merchant confirms a decision, propose memory whose text comes only from the published report
+     * and the confirmation itself. The existing approval and publish flow stays unchanged.
+     */
+    @Transactional
+    public ProposalView proposeFromPublishedReport(UUID actor, UUID merchant, UUID surveyId, UUID runId,
+                                                   UUID decisionId, String recommendation, String reportSummary,
+                                                   List<UUID> evidenceIds) {
+        if (decisionId == null) {
+            return null;
+        }
+        var existing = proposalForDecision(merchant, decisionId);
+        if (existing != null) {
+            return existing;
+        }
+        if (evidenceIds == null || evidenceIds.isEmpty()) {
+            return null;
+        }
+        tenant.requireOwner(actor, merchant);
+        if (surveyId != null) {
+            var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(evidenceIds));
+            if (!verified.invalidIds().isEmpty() || verified.validIds().isEmpty()) {
+                throw ApiFailure.conflict("EVIDENCE_INVALID", "Memory evidence failed verification");
+            }
+        }
+        String summary = "调研结论：" + nullToEmpty(recommendation) + "。" + nullToEmpty(reportSummary)
+                + "。商家决策：CONFIRMED。";
+        UUID id = UUID.randomUUID();
+        String scopeKey = surveyId == null ? merchant.toString() : surveyId.toString();
+        String hash = sha("SURVEY|" + scopeKey + "|" + summary + "|" + evidenceIds);
+        jdbc.sql("""
+                INSERT INTO memory_proposal
+                (merchant_id, id, survey_id, run_id, decision_id, scope_type, scope_key, summary, content_hash,
+                 evidence_ids, status, created_by)
+                VALUES (:m, :id, :survey, :run, :decision, 'SURVEY', :skey, :summary, :hash, CAST(:ev AS jsonb),
+                        'PROPOSED', :actor)
+                ON CONFLICT (merchant_id, decision_id) WHERE decision_id IS NOT NULL DO NOTHING
+                """).param("m", merchant).param("id", id).param("survey", surveyId).param("run", runId)
+                .param("decision", decisionId).param("skey", scopeKey).param("summary", summary)
+                .param("hash", hash).param("ev", write(evidenceIds)).param("actor", actor).update();
+        return proposalForDecision(merchant, decisionId);
+    }
+
+    private ProposalView proposalForDecision(UUID merchant, UUID decisionId) {
+        return jdbc.sql("""
+                SELECT id, status, scope_type, scope_key, summary FROM memory_proposal
+                WHERE merchant_id = :m AND decision_id = :d
+                """).param("m", merchant).param("d", decisionId)
+                .query((rs, i) -> new ProposalView(
+                        rs.getObject("id", UUID.class), rs.getString("status"), rs.getString("scope_type"),
+                        rs.getString("scope_key"), rs.getString("summary")))
+                .optional().orElse(null);
+    }
+
+    private static String nullToEmpty(String value) {
+        return value == null ? "" : value;
+    }
+
     public List<EntryView> searchActive(UUID actor, UUID merchant, String scopeType, String scopeKey) {
         tenant.requireMember(actor, merchant);
         return jdbc.sql("""
