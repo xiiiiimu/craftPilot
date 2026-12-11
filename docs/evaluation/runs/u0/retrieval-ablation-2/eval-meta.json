@@ -1,0 +1,28 @@
+{
+  "suite" : "retrieval-ablation",
+  "mode" : "live",
+  "startedAt" : "2026-12-10T22:48:43.136676700Z",
+  "finishedAt" : "2026-12-10T22:53:15.728737800Z",
+  "dataset" : {
+    "opinions" : "v3",
+    "split" : "dev"
+  },
+  "corpus" : {
+    "itemsWithEvidence" : 200,
+    "items" : 200,
+    "evidence" : 203
+  },
+  "embeddingTokens" : 2914,
+  "estimatedCostUsd" : 5.8280000000000004E-5,
+  "git" : {
+    "commit" : "e8da689",
+    "dirty" : true
+  },
+  "machine" : {
+    "os" : "Windows 11 10.0",
+    "arch" : "amd64",
+    "cpus" : 16,
+    "maxHeapMb" : 4022,
+    "java" : "21.0.11"
+  }
+}

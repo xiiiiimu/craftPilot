@@ -11,7 +11,7 @@
 | `opinions-v2.json` | 同上，加难度 | 200 条（dev 140 / test 60），16 个类别每类 ≥ 10 个标签 |
 | `research-cases-v2.json` | 同上，6 种场景各 5 个 | 30 个（dev 21 / test 9） |
 | `adversarial-cases-v2.json` | 同上，5 种攻击各 2 个 | 10 个（dev 7 / test 3） |
-| `opinions-v3.json` / `research-cases-v3.json` / `adversarial-cases-v3.json` | v3 dev：v2 的全部内容（原 dev + 原 test），调研案例加了 `fold`（1–3） | 200 条 / 30 个 / 10 个，全部 dev |
+| `opinions-v3.json` / `research-cases-v3.json` / `adversarial-cases-v3.json` | v3 dev：v2 的全部内容（原 dev + 原 test），调研案例加了 `fold`（1–3） | 200 条 / 35 个（其中 C31–C35 为后加的 clear_positive 探测案例）/ 10 个，全部 dev |
 | `opinions-v3-test.json` / `research-cases-v3-test.json` / `adversarial-cases-v3-test.json` | v3 test：全新生成 | 60 条 / 30 个（6 种场景各 5 个）/ 6 个 |
 
 v1 保留不动，用来复现第一版基线。检索标注集（20 个问题）还没有做。

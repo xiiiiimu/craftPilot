@@ -1,0 +1,199 @@
+{
+  "history" : 5,
+  "constructed" : 32,
+  "samples" : 37,
+  "byStage" : {
+    "unrepaired" : 17,
+    "extract" : 12,
+    "local" : 6,
+    "strict" : 2
+  },
+  "locallyParsed" : 20,
+  "needsModelRepair" : 17,
+  "rows" : [ {
+    "source" : "history",
+    "id" : "C19",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "history",
+    "id" : "C27",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "history",
+    "id" : "C11",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "history",
+    "id" : "C29",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "history",
+    "id" : "T11",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:markdown",
+    "id" : "markdown",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:fence",
+    "id" : "fence",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:trailing-comma",
+    "id" : "trailing-comma",
+    "stage" : "local",
+    "parsed" : true
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:truncated",
+    "id" : "truncated",
+    "stage" : "unrepaired",
+    "parsed" : false
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:extra-text",
+    "id" : "extra-text",
+    "stage" : "extract",
+    "parsed" : true
+  }, {
+    "source" : "constructed:strict",
+    "id" : "strict",
+    "stage" : "strict",
+    "parsed" : true
+  }, {
+    "source" : "constructed:strict",
+    "id" : "strict",
+    "stage" : "strict",
+    "parsed" : true
+  } ]
+}

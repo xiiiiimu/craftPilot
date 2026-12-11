@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.UUID;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,14 +32,17 @@ public class RuntimeController {
     private final ApprovalService approvals;
     private final MerchantDecisionService decisions;
     private final MemoryService memory;
+    private final RunEventStreamService streams;
 
     public RuntimeController(TicketService tickets, RuntimeQueryService queries, ApprovalService approvals,
-                             MerchantDecisionService decisions, MemoryService memory) {
+                             MerchantDecisionService decisions, MemoryService memory,
+                             RunEventStreamService streams) {
         this.tickets = tickets;
         this.queries = queries;
         this.approvals = approvals;
         this.decisions = decisions;
         this.memory = memory;
+        this.streams = streams;
     }
 
     @PostMapping("/merchants/{merchantId}/surveys/{surveyId}/tickets")
@@ -64,6 +69,13 @@ public class RuntimeController {
     @GetMapping("/merchants/{merchantId}/runtime/runs/{runId}")
     RunView getRun(Principal principal, @PathVariable UUID merchantId, @PathVariable UUID runId) {
         return queries.getRun(actor(principal), merchantId, runId);
+    }
+
+    @GetMapping(value = "/merchants/{merchantId}/runtime/runs/{runId}/stream",
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    SseEmitter streamRun(Principal principal, @PathVariable UUID merchantId, @PathVariable UUID runId,
+                         @RequestHeader(value = "Last-Event-ID", required = false) String lastEventId) {
+        return streams.open(actor(principal), merchantId, runId, lastEventId);
     }
 
     @GetMapping("/merchants/{merchantId}/runtime/runs/{runId}/tasks")

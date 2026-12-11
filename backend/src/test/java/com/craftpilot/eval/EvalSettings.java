@@ -31,7 +31,7 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
      * {@code eval.suite}: {@code runs} (default, the research and adversarial cases), {@code retrieval} (S5-1,
      * Recall@k and MRR of evidence search) or {@code load} (S5-5, concurrent runs against the stub model).
      */
-    static final Set<String> SUITES = Set.of("runs", "retrieval", "load");
+    static final Set<String> SUITES = Set.of("runs", "retrieval", "load", "retrieval-ablation");
 
     boolean lg() {
         return LG.equals(path);

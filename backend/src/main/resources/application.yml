@@ -111,6 +111,17 @@ craftpilot:
     # S4-6: tell the research model how many turns are left; the last allowed turn has tool_choice none
     # (CONTROLLED_FINAL_TURN event). Changes behaviour, so off by default.
     turn-awareness: ${CRAFTPILOT_RUNTIME_TURN_AWARENESS:false}
+    # U0-2: four-stage final-answer repair. Off by default.
+    final-parse-repair: ${CRAFTPILOT_RUNTIME_FINAL_PARSE_REPAIR:false}
+    # U0-3: parallel read-only tools in one turn, bounded concurrency. Off by default.
+    parallel-readonly-tools: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS:false}
+    parallel-readonly-tools-limit: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS_LIMIT:4}
+    # U0-4: inject active merchant memory as background, not evidence. Off by default.
+    research-memory: ${CRAFTPILOT_RUNTIME_RESEARCH_MEMORY:false}
+    # U0-5: publish a report and request a merchant decision after successful research. Off by default.
+    publish-research-report: ${CRAFTPILOT_RUNTIME_PUBLISH_RESEARCH_REPORT:false}
+    # U0-6: SSE run event stream with Last-Event-ID. Off by default.
+    run-event-stream: ${CRAFTPILOT_RUNTIME_RUN_EVENT_STREAM:false}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

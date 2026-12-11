@@ -5,8 +5,10 @@ import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.LayeredContext;
 import com.craftpilot.runtime.context.TokenEstimator;
+import com.craftpilot.runtime.decision.MerchantDecisionService;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
+import com.craftpilot.runtime.memory.MemoryService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.model.ChatModelGateway;
@@ -15,6 +17,7 @@ import com.craftpilot.runtime.model.ChatModelGateway.ToolCall;
 import com.craftpilot.runtime.tool.ToolBroker;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -61,7 +64,14 @@ public class AgentLoop {
     private final RuntimeMetrics metrics;
     private final AgentSpecResolver specs;
     private final FinalAnswerValidator validator;
+    private final FinalAnswerRepair repair;
+    private final MemoryService memory;
+    private final MerchantDecisionService decisions;
     private final boolean structuredFinalOutput;
+    private final boolean finalParseRepair;
+    private final boolean researchMemory;
+    private final boolean publishResearchReport;
+    private final boolean eventStream;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
     private String contextMode;
     /**
@@ -74,10 +84,15 @@ public class AgentLoop {
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
-                     AgentSpecResolver specs,
+                     AgentSpecResolver specs, FinalAnswerRepair repair, MemoryService memory,
+                     MerchantDecisionService decisions,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
-                     @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness) {
+                     @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
+                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
+                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory,
+                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
+                     @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -89,9 +104,16 @@ public class AgentLoop {
         this.validator = validator;
         this.metrics = metrics;
         this.specs = specs;
+        this.repair = repair;
+        this.memory = memory;
+        this.decisions = decisions;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
         this.turnAwareness = turnAwareness;
+        this.finalParseRepair = finalParseRepair;
+        this.researchMemory = researchMemory;
+        this.publishResearchReport = publishResearchReport;
+        this.eventStream = eventStream;
     }
 
     /** The closing notice of a turn under turn awareness; {@code turn} counts from 1 up to {@code maxTurns}. */
@@ -118,6 +140,21 @@ public class AgentLoop {
                 .single();
         UUID ticketId = ticket.getKey();
         String objective = ticket.getValue();
+        List<UUID> memoryIds = List.of();
+        if (researchMemory) {
+            List<MemoryService.EntryView> active = memory.listActive(merchant);
+            memoryIds = active.stream().map(MemoryService.EntryView::id).toList();
+            StringBuilder background = new StringBuilder(objective);
+            background.append("\nBackground and preferences (not evidence; do not cite these memory IDs):");
+            if (active.isEmpty()) {
+                background.append(" none.");
+            }
+            for (MemoryService.EntryView entry : active) {
+                background.append("\n- ").append(entry.id()).append(": ").append(entry.summary());
+            }
+            objective = background.toString();
+        }
+        List<UUID> recordedMemoryIds = memoryIds;
         List<Map<String, Object>> toolSchemas = tools.toolSchemas();
 
         while (true) {
@@ -174,8 +211,16 @@ public class AgentLoop {
                 messages.add(Map.of("role", "user", "content", notice));
             }
             int inputEstimate = TokenEstimator.estimate(mapper, messages, toolSchemas);
+            ContextBuilder.SnapshotMeta meta = context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS);
+            if (researchMemory) {
+                Map<String, Object> layers = meta.layers() == null ? new LinkedHashMap<>()
+                        : new LinkedHashMap<>(meta.layers());
+                layers.put("memoryIds", recordedMemoryIds);
+                meta = new ContextBuilder.SnapshotMeta(meta.instructionVersion(), meta.modelName(),
+                        meta.maxOutputTokens(), meta.contextMode(), meta.evidenceRefs(), meta.omitted(), layers);
+            }
             UUID contextId = contexts.persist(merchant, surveyId, runId, taskId, messages, toolSchemas,
-                    inputEstimate, context.meta(instructionVersion, chat.modelName(), MAX_OUTPUT_TOKENS));
+                    inputEstimate, meta);
             long contextNanos = System.nanoTime() - contextStart;
             metrics.contextBuild("research", contextNanos);
 
@@ -214,6 +259,10 @@ public class AgentLoop {
                         .update();
                 checkpoints.append(merchant, surveyId, runId, "turn-" + turnNo + "-requested", "research",
                         "REQUESTED", Map.of("turnId", turnId, "turnNo", turnNo));
+                if (eventStream) {
+                    checkpoints.appendEvent(merchant, surveyId, runId, "TURN_STARTED",
+                            Map.of("turnId", turnId, "turnNo", turnNo));
+                }
                 if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-model-call")
                         || isCancelRequested(merchant, runId)) {
                     return; // the finally block releases the reservation
@@ -287,6 +336,25 @@ public class AgentLoop {
                     "RESPONSE_COMMITTED", Map.of("turnId", turnId, "toolCalls", toolBatch.size()));
 
             if (!infer.toolCalls().isEmpty()) {
+                if (tools.parallelReadonly() && infer.toolCalls().size() > 1) {
+                    if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-tool")
+                            || isCancelRequested(merchant, runId)) {
+                        return;
+                    }
+                    List<ToolBroker.BatchCall> batch = new ArrayList<>();
+                    for (ToolCall call : infer.toolCalls()) {
+                        batch.add(new ToolBroker.BatchCall(call.ordinal(), call.toolName(), call.argumentsJson(),
+                                call.providerCallId()));
+                    }
+                    List<Map<String, Object>> results = tools.dispatchParallel(actor, merchant, surveyId, runId,
+                            taskId, turnId, leaseEpoch, batch);
+                    for (int i = 0; i < batch.size(); i++) {
+                        checkpoints.appendEvent(merchant, surveyId, runId, "TOOL_RESULT", Map.of(
+                                "tool", batch.get(i).toolName(), "ordinal", batch.get(i).ordinal(),
+                                "keys", results.get(i).keySet()));
+                    }
+                    continue;
+                }
                 for (ToolCall call : infer.toolCalls()) {
                     if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-tool")
                             || isCancelRequested(merchant, runId)) {
@@ -302,11 +370,24 @@ public class AgentLoop {
                 continue;
             }
 
+            String answer = infer.content();
+            if (finalParseRepair) {
+                answer = repairAnswer(actor, merchant, surveyId, runId, taskId, ticketId, leaseEpoch, lease, answer);
+                if (answer == null) {
+                    return;
+                }
+            }
+
             // final answer path: the checks live in FinalAnswerValidator (shared with the external worker)
             switch (validator.validate("research", actor, merchant, surveyId, runId, ticketId, turnId,
-                    infer.content())) {
+                    answer)) {
                 case FinalAnswerValidator.Outcome.Accepted accepted -> {
                     succeed(merchant, surveyId, runId, ticketId, taskId, accepted.finalOutput());
+                    if (eventStream) {
+                        checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_ANSWER",
+                                Map.of("recommendation", String.valueOf(accepted.finalOutput().get("recommendation"))));
+                    }
+                    publishIfEnabled(actor, merchant, surveyId, runId, ticketId, accepted.finalOutput());
                     return;
                 }
                 case FinalAnswerValidator.Outcome.Retry retry -> {
@@ -324,6 +405,128 @@ public class AgentLoop {
                 }
             }
         }
+    }
+
+    /**
+     * Local repair first. If the answer is still not parseable, one model call with tools disabled and the strict
+     * final schema converts the existing answer. The call is billed and counted as a turn. Returns {@code null}
+     * when the run was already failed or stopped.
+     */
+    private String repairAnswer(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId, UUID ticketId,
+                                long leaseEpoch, LeaseHandle lease, String content) {
+        FinalAnswerRepair.Result local = repair.repairLocally(content);
+        if (local.parsed()) {
+            return local.content();
+        }
+        if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-parse-repair")
+                || isCancelRequested(merchant, runId)) {
+            return null;
+        }
+        if (!repair.hasConclusionWord(content)) {
+            // No conclusion word to preserve: do not invent one. The validator then fails the parse.
+            return content;
+        }
+        int turnNo = jdbc.sql("""
+                SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn
+                WHERE merchant_id = :m AND run_id = :run
+                """).param("m", merchant).param("run", runId).query(Integer.class).single();
+        List<Map<String, Object>> messages = new ArrayList<>();
+        messages.add(Map.of("role", "system", "content",
+                "Convert the existing research answer into the required JSON object. Do not change the conclusion. "
+                        + "Keep the same recommendation. Return only the JSON object."));
+        messages.add(Map.of("role", "user", "content", content == null ? "" : content));
+        int inputEstimate = TokenEstimator.estimate(mapper, messages, List.of());
+        UUID reservationId;
+        try {
+            reservationId = tx.execute(status ->
+                    budget.reserveTurn(merchant, surveyId, runId, inputEstimate + MAX_OUTPUT_TOKENS,
+                            chat.estimateCost(inputEstimate, MAX_OUTPUT_TOKENS)));
+        } catch (ApiFailure ex) {
+            if (!BUDGET_CODES.contains(ex.code())) {
+                throw ex;
+            }
+            fail(merchant, surveyId, runId, ticketId, leaseEpoch, ex.code());
+            return null;
+        }
+        UUID turnId = UUID.randomUUID();
+        boolean settled = false;
+        try {
+            jdbc.sql("""
+                    INSERT INTO agent_turn
+                    (merchant_id, id, survey_id, run_id, task_id, turn_no, status, request_summary)
+                    VALUES (:m, :id, :survey, :run, :task, :n, 'REQUESTED', 'parse-repair')
+                    """).param("m", merchant).param("id", turnId).param("survey", surveyId).param("run", runId)
+                    .param("task", taskId).param("n", turnNo).update();
+            InferResult repaired;
+            long modelStart = System.nanoTime();
+            try {
+                repaired = chat.infer(merchant, messages, List.of(), MAX_OUTPUT_TOKENS, FINAL_FORMAT, "none");
+                metrics.modelCall("research", true, System.nanoTime() - modelStart);
+            } catch (RuntimeException ex) {
+                metrics.modelCall("research", false, System.nanoTime() - modelStart);
+                return content;
+            }
+            tx.executeWithoutResult(status -> budget.settleModel(
+                    merchant, reservationId, runId, repaired.modelCallId(), repaired.inputTokens(),
+                    repaired.outputTokens(), repaired.estimatedCostUsd(), repaired.usageAccuracy(),
+                    repaired.providerRequestId()));
+            settled = true;
+            jdbc.sql("""
+                    UPDATE agent_turn SET status = 'RESPONSE_COMMITTED', model_call_id = :call,
+                           response_summary = :summary, response_content = :content,
+                           tool_batch_json = CAST('[]' AS jsonb), completed_at = clock_timestamp()
+                    WHERE merchant_id = :m AND id = :id
+                    """).param("m", merchant).param("id", turnId).param("call", repaired.modelCallId())
+                    .param("summary", truncate(repaired.content(), 900)).param("content", repaired.content())
+                    .update();
+            checkpoints.appendEvent(merchant, surveyId, runId, "FINAL_PARSE_REPAIR",
+                    Map.of("stage", "model", "turnNo", turnNo));
+            String converted = repaired.content();
+            FinalAnswerRepair.Result after = repair.repairLocally(converted);
+            String candidate = after.parsed() ? after.content() : converted;
+            if (!repair.conclusionPreserved(content, candidate)) {
+                return content;
+            }
+            return candidate;
+        } finally {
+            if (!settled) {
+                tx.executeWithoutResult(status -> budget.release(merchant, reservationId, runId));
+            }
+        }
+    }
+
+    private void publishIfEnabled(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID ticketId,
+                                  Map<String, Object> output) {
+        if (!publishResearchReport) {
+            return;
+        }
+        List<UUID> evidenceIds = new ArrayList<>();
+        Object raw = output.get("evidenceIds");
+        if (raw instanceof List<?> list) {
+            for (Object item : list) {
+                if (item instanceof UUID id) {
+                    evidenceIds.add(id);
+                } else if (item != null) {
+                    try {
+                        evidenceIds.add(UUID.fromString(item.toString()));
+                    } catch (IllegalArgumentException ignored) {
+                        // verified output should already be UUIDs
+                    }
+                }
+            }
+        }
+        Map<String, Object> report = new LinkedHashMap<>();
+        report.put("recommendation", output.get("recommendation"));
+        report.put("summary", output.get("summary"));
+        report.put("evidenceIds", evidenceIds);
+        report.put("promptVersion", specs.research().version());
+        UUID reportId = decisions.publishReport(merchant, surveyId, runId, report, evidenceIds);
+        UUID revisionId = jdbc.sql("""
+                SELECT revision_id FROM ticket_revision
+                WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id LIMIT 1
+                """).param("m", merchant).param("t", ticketId).query(UUID.class).single();
+        decisions.requestDecision(actor, merchant, surveyId, runId, reportId, revisionId,
+                String.valueOf(output.get("recommendation")));
     }
 
     private boolean isTerminal(UUID merchant, UUID runId) {
