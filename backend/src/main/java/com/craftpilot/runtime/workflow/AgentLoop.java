@@ -89,10 +89,10 @@ public class AgentLoop {
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
-                     @Value("${craftpilot.runtime.final-parse-repair:false}") boolean finalParseRepair,
-                     @Value("${craftpilot.runtime.research-memory:false}") boolean researchMemory,
-                     @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
-                     @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
+                     @Value("${craftpilot.runtime.final-parse-repair:true}") boolean finalParseRepair,
+                     @Value("${craftpilot.runtime.research-memory:true}") boolean researchMemory,
+                     @Value("${craftpilot.runtime.publish-research-report:true}") boolean publishResearchReport,
+                     @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;
@@ -424,7 +424,8 @@ public class AgentLoop {
         }
         if (!repair.hasConclusionWord(content)) {
             // No conclusion word to preserve: do not invent one. The validator then fails the parse.
-            return content;
+            // A null model content is an unparseable answer, not a stopped run; null is reserved for that stop.
+            return content == null ? "" : content;
         }
         int turnNo = jdbc.sql("""
                 SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn
@@ -464,7 +465,7 @@ public class AgentLoop {
                 metrics.modelCall("research", true, System.nanoTime() - modelStart);
             } catch (RuntimeException ex) {
                 metrics.modelCall("research", false, System.nanoTime() - modelStart);
-                return content;
+                return content == null ? "" : content;
             }
             tx.executeWithoutResult(status -> budget.settleModel(
                     merchant, reservationId, runId, repaired.modelCallId(), repaired.inputTokens(),
@@ -485,7 +486,7 @@ public class AgentLoop {
             FinalAnswerRepair.Result after = repair.repairLocally(converted);
             String candidate = after.parsed() ? after.content() : converted;
             if (!repair.conclusionPreserved(content, candidate)) {
-                return content;
+                return content == null ? "" : content;
             }
             return candidate;
         } finally {

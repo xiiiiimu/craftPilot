@@ -49,8 +49,8 @@ public class ExternalFinalService {
     public ExternalFinalService(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ExternalRunService runs,
                                 FinalAnswerValidator validator, CheckpointService checkpoints,
                                 MerchantDecisionService decisions, AgentSpecResolver specs,
-                                @Value("${craftpilot.runtime.publish-research-report:false}") boolean publishResearchReport,
-                                @Value("${craftpilot.runtime.run-event-stream:false}") boolean eventStream) {
+                                @Value("${craftpilot.runtime.publish-research-report:true}") boolean publishResearchReport,
+                                @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tx = tx;

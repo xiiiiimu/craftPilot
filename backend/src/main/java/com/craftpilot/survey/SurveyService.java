@@ -4,6 +4,7 @@ import static com.craftpilot.survey.SurveyDtos.*;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.trigger.TriggerService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,6 +16,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
@@ -23,12 +26,15 @@ public class SurveyService {
     private final TenantAccess tenant;
     private final OutboxWriter outbox;
     private final ObjectMapper mapper;
+    private final TriggerService triggers;
 
-    public SurveyService(JdbcClient jdbc, TenantAccess tenant, OutboxWriter outbox, ObjectMapper mapper) {
+    public SurveyService(JdbcClient jdbc, TenantAccess tenant, OutboxWriter outbox, ObjectMapper mapper,
+                         TriggerService triggers) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.outbox = outbox;
         this.mapper = mapper;
+        this.triggers = triggers;
     }
 
     @Transactional
@@ -143,7 +149,7 @@ public class SurveyService {
                     updated_at = clock_timestamp()
                 WHERE merchant_id = :merchant AND id = :id AND status = 'ACTIVE'
                 """).param("merchant", merchant).param("id", surveyId).update();
-        revokeSubscriptions(merchant, surveyId, "REVOKED");
+        scheduleClosingTrigger(merchant, surveyId, actor, "REVOKED");
         maybeClose(merchant, surveyId);
         SurveyView closed = getSurvey(actor, merchant, surveyId);
         outbox.enqueue(merchant, "survey_session", surveyId, "SURVEY_CLOSED", Map.of(
@@ -326,8 +332,12 @@ public class SurveyService {
                     """).param("merchant", merchant).param("id", surveyId).update();
             String status = jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
                     .param("m", merchant).param("id", surveyId).query(String.class).single();
-            if ("CLOSING".equals(status) || "CLOSED".equals(status)) {
-                revokeSubscriptions(merchant, surveyId, "CLOSED".equals(status) ? "EXPIRED" : "REVOKED");
+            if ("CLOSING".equals(status)) {
+                scheduleClosingTrigger(merchant, surveyId, null, "REVOKED");
+            } else if ("CLOSED".equals(status)) {
+                // A survey that jumped to CLOSED, or a late observation after close, must not create a ticket.
+                // triggerSurveyClosing records the rejection when the survey is outside the closing window.
+                scheduleClosingTrigger(merchant, surveyId, null, "EXPIRED");
             }
             maybeClose(merchant, surveyId);
         }
@@ -354,6 +364,26 @@ public class SurveyService {
         if (!ok) {
             throw ApiFailure.conflict("SURVEY_WINDOW_CLOSED", "Survey intake window is closed");
         }
+    }
+
+    /**
+     * Run the closing trigger after the survey status change commits, then revoke subscriptions.
+     * The trigger uses its own transaction, so a rejection or SQL failure cannot abort this one,
+     * and the committed CLOSING row is visible to that transaction.
+     */
+    private void scheduleClosingTrigger(UUID merchant, UUID surveyId, UUID actor, String revokeStatus) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            triggers.triggerSurveyClosing(merchant, surveyId, actor);
+            revokeSubscriptions(merchant, surveyId, revokeStatus);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                triggers.triggerSurveyClosing(merchant, surveyId, actor);
+                revokeSubscriptions(merchant, surveyId, revokeStatus);
+            }
+        });
     }
 
     private void revokeSubscriptions(UUID merchant, UUID surveyId, String status) {

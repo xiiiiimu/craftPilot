@@ -1,6 +1,7 @@
 package com.craftpilot.runtime.decision;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.runtime.memory.MemoryService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -18,11 +19,13 @@ public class MerchantDecisionService {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final TenantAccess tenant;
+    private final MemoryService memory;
 
-    public MerchantDecisionService(JdbcClient jdbc, ObjectMapper mapper, TenantAccess tenant) {
+    public MerchantDecisionService(JdbcClient jdbc, ObjectMapper mapper, TenantAccess tenant, MemoryService memory) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tenant = tenant;
+        this.memory = memory;
     }
 
     public record DecisionView(UUID id, String status, String recommendation, String reportHash, long version) {}
@@ -96,6 +99,9 @@ public class MerchantDecisionService {
         if (updated == 0) {
             throw ApiFailure.conflict("VERSION_CONFLICT", "Decision version mismatch");
         }
+        if ("CONFIRMED".equals(choice)) {
+            proposeMemoryFromReport(actor, merchant, decisionId);
+        }
         return jdbc.sql("""
                 SELECT id, status, recommendation, report_hash, version FROM merchant_decision
                 WHERE merchant_id = :m AND id = :id
@@ -104,6 +110,53 @@ public class MerchantDecisionService {
                         rs.getObject("id", UUID.class), rs.getString("status"), rs.getString("recommendation"),
                         rs.getString("report_hash"), rs.getLong("version")))
                 .single();
+    }
+
+    private void proposeMemoryFromReport(UUID actor, UUID merchant, UUID decisionId) {
+        var decision = jdbc.sql("""
+                SELECT survey_id, run_id, report_id, status FROM merchant_decision
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", decisionId)
+                .query((rs, i) -> Map.of(
+                        "surveyId", rs.getObject("survey_id", UUID.class),
+                        "runId", rs.getObject("run_id", UUID.class),
+                        "reportId", rs.getObject("report_id", UUID.class),
+                        "status", rs.getString("status")))
+                .single();
+        if (!"CONFIRMED".equals(decision.get("status"))) {
+            return;
+        }
+        var report = jdbc.sql("""
+                SELECT content_json::text AS body, evidence_ids::text AS ev
+                FROM research_report WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", decision.get("reportId"))
+                .query((rs, i) -> Map.of("body", rs.getString("body"), "ev", rs.getString("ev")))
+                .optional().orElse(null);
+        if (report == null) {
+            return;
+        }
+        String recommendation = "";
+        String summary = "";
+        try {
+            var node = mapper.readTree(String.valueOf(report.get("body")));
+            recommendation = node.path("recommendation").asText("");
+            summary = node.path("summary").asText("");
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
+        }
+        memory.proposeFromPublishedReport(actor, merchant, (UUID) decision.get("surveyId"),
+                (UUID) decision.get("runId"), decisionId, recommendation, summary,
+                readUuidList(String.valueOf(report.get("ev"))));
+    }
+
+    private List<UUID> readUuidList(String json) {
+        try {
+            @SuppressWarnings("unchecked")
+            List<String> raw = mapper.readValue(json == null ? "[]" : json, List.class);
+            return raw.stream().map(UUID::fromString).toList();
+        } catch (Exception ex) {
+            return List.of();
+        }
     }
 
     private String write(Object value) {
