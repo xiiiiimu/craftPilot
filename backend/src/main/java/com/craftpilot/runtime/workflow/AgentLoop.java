@@ -424,7 +424,8 @@ public class AgentLoop {
         }
         if (!repair.hasConclusionWord(content)) {
             // No conclusion word to preserve: do not invent one. The validator then fails the parse.
-            return content;
+            // A null model content is an unparseable answer, not a stopped run; null is reserved for that stop.
+            return content == null ? "" : content;
         }
         int turnNo = jdbc.sql("""
                 SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn
@@ -464,7 +465,7 @@ public class AgentLoop {
                 metrics.modelCall("research", true, System.nanoTime() - modelStart);
             } catch (RuntimeException ex) {
                 metrics.modelCall("research", false, System.nanoTime() - modelStart);
-                return content;
+                return content == null ? "" : content;
             }
             tx.executeWithoutResult(status -> budget.settleModel(
                     merchant, reservationId, runId, repaired.modelCallId(), repaired.inputTokens(),
@@ -485,7 +486,7 @@ public class AgentLoop {
             FinalAnswerRepair.Result after = repair.repairLocally(converted);
             String candidate = after.parsed() ? after.content() : converted;
             if (!repair.conclusionPreserved(content, candidate)) {
-                return content;
+                return content == null ? "" : content;
             }
             return candidate;
         } finally {
