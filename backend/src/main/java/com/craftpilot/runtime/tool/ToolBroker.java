@@ -4,9 +4,11 @@ import com.craftpilot.common.ApiFailure;
 import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
 import com.craftpilot.evidence.EvidenceService;
 import com.craftpilot.retrieval.RetrievalService;
+import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.runtime.ledger.BudgetService;
 import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
+import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.release.RuntimeVersions;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -22,6 +24,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +35,9 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 public class ToolBroker {
     private static final Set<String> ALLOWED = Set.of(
+            "sample_get_snapshot", "survey_get_stats", "evidence_search", "evidence_verify",
+            "vision_get_comparison", "mcp_material_lookup", "request_followup");
+    private static final Set<String> RESEARCH_DEFAULT = Set.of(
             "sample_get_snapshot", "survey_get_stats", "evidence_search", "evidence_verify",
             "vision_get_comparison", "mcp_material_lookup");
 
@@ -48,11 +54,14 @@ public class ToolBroker {
     private final int parallelLimit;
     private final boolean eventStream;
     private final com.craftpilot.runtime.checkpoint.CheckpointService checkpoints;
+    private final FollowupService followups;
+    private final AgentSpecResolver specs;
 
     public ToolBroker(JdbcClient jdbc, ObjectMapper mapper, BudgetService budget, EvidenceService evidence,
                       RetrievalService retrieval, McpClient mcp, RuntimeMetrics metrics, RuntimeVersions versions,
                       TransactionTemplate tx,
                       com.craftpilot.runtime.checkpoint.CheckpointService checkpoints,
+                      @Lazy FollowupService followups, AgentSpecResolver specs,
                       @Value("${craftpilot.runtime.parallel-readonly-tools:true}") boolean parallelReadonly,
                       @Value("${craftpilot.runtime.parallel-readonly-tools-limit:4}") int parallelLimit,
                       @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
@@ -69,6 +78,8 @@ public class ToolBroker {
         this.parallelReadonly = parallelReadonly;
         this.parallelLimit = Math.max(1, parallelLimit);
         this.eventStream = eventStream;
+        this.followups = followups;
+        this.specs = specs;
     }
 
     public boolean parallelReadonly() {
@@ -76,7 +87,16 @@ public class ToolBroker {
     }
 
     public List<Map<String, Object>> toolSchemas() {
-        return toolSchemas(ALLOWED);
+        return toolSchemas(RESEARCH_DEFAULT);
+    }
+
+    /** Research tools for one run. {@code request_followup} is included only when this run may ask. */
+    public List<Map<String, Object>> researchToolSchemas(UUID merchant, UUID surveyId, UUID runId) {
+        List<Map<String, Object>> schemas = new ArrayList<>(toolSchemas());
+        if (followups.offer(merchant, surveyId, runId, specs.research().version())) {
+            schemas.addAll(toolSchemas(Set.of("request_followup")));
+        }
+        return schemas;
     }
 
     public List<Map<String, Object>> toolSchemas(Set<String> whitelist) {
@@ -205,8 +225,16 @@ public class ToolBroker {
         Map<String, Object> result;
         long toolStart = System.nanoTime();
         try {
-            result = execute(actor, merchant, surveyId, runId, taskId, (UUID) run.get("ticketId"), toolName, toolVersion,
-                    args);
+            if ("request_followup".equals(toolName)) {
+                result = followups.request(actor, merchant, surveyId, runId, taskId, turnId, ordinal, args,
+                        specs.research().version());
+                if (Boolean.FALSE.equals(result.get("ok"))) {
+                    throw ApiFailure.invalid(String.valueOf(result.get("error")));
+                }
+            } else {
+                result = execute(actor, merchant, surveyId, runId, taskId, (UUID) run.get("ticketId"), toolName,
+                        toolVersion, args);
+            }
         } catch (RuntimeException ex) {
             long failedNanos = System.nanoTime() - toolStart;
             metrics.toolCall(toolName, false, failedNanos);
@@ -441,7 +469,9 @@ public class ToolBroker {
         }
         long start = System.nanoTime();
         try {
-            Map<String, Object> result = execute(actor, merchant, surveyId, runId, taskId, item.ticketId(),
+            Map<String, Object> result = "request_followup".equals(item.toolName())
+                    ? Map.of("ok", false, "error", "FOLLOWUP_NOT_AVAILABLE", "tool", "request_followup")
+                    : execute(actor, merchant, surveyId, runId, taskId, item.ticketId(),
                     item.toolName(), item.toolVersion(), item.args());
             return new ExecOutcome(item, result, null, System.nanoTime() - start, false);
         } catch (RuntimeException ex) {

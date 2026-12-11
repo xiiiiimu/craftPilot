@@ -4,8 +4,10 @@ import static com.craftpilot.survey.SurveyDtos.*;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.runtime.trigger.TriggerService;
 import com.craftpilot.tenant.TenantAccess;
+import org.springframework.context.annotation.Lazy;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -27,14 +29,16 @@ public class SurveyService {
     private final OutboxWriter outbox;
     private final ObjectMapper mapper;
     private final TriggerService triggers;
+    private final FollowupService followups;
 
     public SurveyService(JdbcClient jdbc, TenantAccess tenant, OutboxWriter outbox, ObjectMapper mapper,
-                         TriggerService triggers) {
+                         TriggerService triggers, @Lazy FollowupService followups) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.outbox = outbox;
         this.mapper = mapper;
         this.triggers = triggers;
+        this.followups = followups;
     }
 
     @Transactional
@@ -150,6 +154,7 @@ public class SurveyService {
                 WHERE merchant_id = :merchant AND id = :id AND status = 'ACTIVE'
                 """).param("merchant", merchant).param("id", surveyId).update();
         scheduleClosingTrigger(merchant, surveyId, actor, "REVOKED");
+        followups.onSurveyClosed(merchant, surveyId);
         maybeClose(merchant, surveyId);
         SurveyView closed = getSurvey(actor, merchant, surveyId);
         outbox.enqueue(merchant, "survey_session", surveyId, "SURVEY_CLOSED", Map.of(
@@ -244,6 +249,7 @@ public class SurveyService {
                 return vote(actor, merchant, surveyId, pollId, request);
             }
         }
+        followups.onSurveyFeedback(merchant, surveyId);
         return jdbc.sql("""
                 SELECT poll_id, option_id, version FROM survey_vote
                 WHERE merchant_id = :merchant AND survey_id = :survey AND poll_id = :poll AND member_id = :member
@@ -332,6 +338,9 @@ public class SurveyService {
                     """).param("merchant", merchant).param("id", surveyId).update();
             String status = jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
                     .param("m", merchant).param("id", surveyId).query(String.class).single();
+            if ("CLOSING".equals(status) || "CLOSED".equals(status)) {
+                followups.onSurveyClosed(merchant, surveyId);
+            }
             if ("CLOSING".equals(status)) {
                 scheduleClosingTrigger(merchant, surveyId, null, "REVOKED");
             } else if ("CLOSED".equals(status)) {

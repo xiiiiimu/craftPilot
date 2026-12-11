@@ -5,7 +5,9 @@ import static com.craftpilot.groupchat.GroupDtos.*;
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
 import com.craftpilot.feedback.FeedbackService;
+import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.tenant.TenantAccess;
+import org.springframework.context.annotation.Lazy;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -23,12 +25,15 @@ public class GroupService {
     private final TenantAccess tenant;
     private final OutboxWriter outbox;
     private final FeedbackService feedback;
+    private final FollowupService followups;
 
-    public GroupService(JdbcClient jdbc, TenantAccess tenant, OutboxWriter outbox, FeedbackService feedback) {
+    public GroupService(JdbcClient jdbc, TenantAccess tenant, OutboxWriter outbox, FeedbackService feedback,
+                        @Lazy FollowupService followups) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.outbox = outbox;
         this.feedback = feedback;
+        this.followups = followups;
     }
 
     @Transactional
@@ -221,6 +226,7 @@ public class GroupService {
                 "senderId", saved.senderId()));
         if (surveyId != null) {
             feedback.processMessage(actor, merchant, messageId);
+            followups.onSurveyFeedback(merchant, surveyId);
         }
         return saved;
     }

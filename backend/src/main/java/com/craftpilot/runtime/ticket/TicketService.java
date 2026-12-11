@@ -26,15 +26,19 @@ public class TicketService {
     private final AssignmentService assignments;
     private final OutboxWriter outbox;
     private final ObjectMapper mapper;
+    private final com.craftpilot.runtime.followup.FollowupService followups;
 
     public TicketService(JdbcClient jdbc, TenantAccess tenant, TriggerService triggers,
-                         AssignmentService assignments, OutboxWriter outbox, ObjectMapper mapper) {
+                         AssignmentService assignments, OutboxWriter outbox, ObjectMapper mapper,
+                         @org.springframework.context.annotation.Lazy
+                         com.craftpilot.runtime.followup.FollowupService followups) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.triggers = triggers;
         this.assignments = assignments;
         this.outbox = outbox;
         this.mapper = mapper;
+        this.followups = followups;
     }
 
     @Transactional
@@ -129,8 +133,12 @@ public class TicketService {
                 UPDATE agent_run SET status = 'CANCEL_REQUESTED', lease_epoch = lease_epoch + 1,
                        terminal_reason = :reason, version = version + 1, updated_at = clock_timestamp()
                 WHERE merchant_id = :m AND ticket_id = :t
-                  AND status IN ('QUEUED','RUNNING','RECOVERING','WAITING_APPROVAL','PAUSED')
+                  AND status IN ('QUEUED','RUNNING','RECOVERING','WAITING_APPROVAL','WAITING_FOLLOWUP','PAUSED')
                 """).param("m", merchant).param("t", ticketId).param("reason", request.reason()).update();
+        for (UUID runId : jdbc.sql("SELECT id FROM agent_run WHERE merchant_id = :m AND ticket_id = :t")
+                .param("m", merchant).param("t", ticketId).query(UUID.class).list()) {
+            followups.onCancelled(merchant, runId);
+        }
         outbox.enqueue(merchant, "ticket", ticketId, "TICKET_CANCELLED",
                 Map.of("ticketId", ticketId, "reason", request.reason()));
         TicketView view = get(actor, merchant, ticketId);

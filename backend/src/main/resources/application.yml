@@ -127,6 +127,11 @@ craftpilot:
     # U1-5: shared bounded pool for supervisor fan-out.
     supervisor-pool-size: ${CRAFTPILOT_RUNTIME_SUPERVISOR_POOL_SIZE:4}
     supervisor-pool-queue: ${CRAFTPILOT_RUNTIME_SUPERVISOR_POOL_QUEUE:32}
+    # U2: group follow-up. Off by default. Prompt version stays v2 unless research-prompt-version is pinned.
+    followup-enabled: ${CRAFTPILOT_RUNTIME_FOLLOWUP_ENABLED:false}
+    followup-feedback-threshold: ${CRAFTPILOT_RUNTIME_FOLLOWUP_FEEDBACK_THRESHOLD:1}
+    followup-wait-minutes: ${CRAFTPILOT_RUNTIME_FOLLOWUP_WAIT_MINUTES:30}
+    followup-scan-interval-ms: ${CRAFTPILOT_RUNTIME_FOLLOWUP_SCAN_INTERVAL_MS:2000}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"
