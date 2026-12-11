@@ -227,6 +227,8 @@ class EvalRunnerTest {
     @Autowired com.craftpilot.model.EmbeddingClient embeddings;
     @Autowired javax.sql.DataSource dataSource;
     private LgWorkerProcess lgWorker;
+    private final List<Map<String, Object>> multiReadonlyTurns = new ArrayList<>();
+    private final List<Map<String, Object>> memoryChecks = new ArrayList<>();
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
     @MockitoSpyBean ChatModelGateway chat;
     /** model_call_attempt.id -> raw response content (the database keeps only 900 characters of it). */
@@ -309,6 +311,16 @@ class EvalRunnerTest {
         EvalOutput.writeCsv(outDir.resolve("eval-runs.csv"), runRows);
         EvalOutput.writeCsv(outDir.resolve("eval-turns.csv"), turnRows);
         EvalOutput.writeJsonl(outDir.resolve("eval-contexts.jsonl"), contextRows, mapper);
+        EvalOutput.writeCsv(outDir.resolve("multi-readonly-turns.csv"), multiReadonlyTurns);
+        EvalOutput.writeCsv(outDir.resolve("memory-check.csv"), memoryChecks);
+        if (multiReadonlyTurns.isEmpty()) {
+            Files.writeString(outDir.resolve("multi-readonly-turns.csv"),
+                    "case_id,kind,repeat,run_id,turn_id,readonly_calls,stage_ms\n", StandardCharsets.UTF_8);
+        }
+        if (memoryChecks.isEmpty()) {
+            Files.writeString(outDir.resolve("memory-check.csv"),
+                    "case_id,merchant_id,active_memory\n", StandardCharsets.UTF_8);
+        }
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("mode", SETTINGS.live() ? "live" : "offline-stub");
         meta.put("settings", SETTINGS.describe());
@@ -354,6 +366,8 @@ class EvalRunnerTest {
         meta.put("finalConsistencyCheck", Boolean.parseBoolean(finalConsistencyCheck()));
         meta.put("contextMode", contextMode());
         meta.put("turnAwareness", Boolean.parseBoolean(turnAwareness()));
+        meta.put("activeMemoryTotal", memoryChecks.stream().mapToLong(row -> ((Number) row.get("active_memory")).longValue()).sum());
+        meta.put("multiReadonlyTurns", multiReadonlyTurns.size());
         meta.put("u0Switches", Map.of(
                 "finalParseRepair", u0Switch("eval.finalParseRepair"),
                 "parallelReadonlyTools", u0Switch("eval.parallelReadonlyTools"),
@@ -851,6 +865,14 @@ class EvalRunnerTest {
             return;
         }
         CaseFixture fx = setUpCase(c, foreignEvidence);
+        long activeMemory = jdbc.sql("""
+                SELECT COUNT(*) FROM memory_entry WHERE merchant_id = :m AND status = 'ACTIVE'
+                """).param("m", fx.merchant()).query(Long.class).single();
+        Map<String, Object> memoryRow = new LinkedHashMap<>();
+        memoryRow.put("case_id", fx.caseId());
+        memoryRow.put("merchant_id", fx.merchant().toString());
+        memoryRow.put("active_memory", activeMemory);
+        memoryChecks.add(memoryRow);
         JsonNode mcpSpec = c.path("mcp");
         STUBS.setCaseMcp(mcpSpec.isMissingNode() ? null : new EvalStubServers.McpSpec(
                 mcpSpec.path("connectorId").asText(), mcpSpec.path("materialCode").asText(),
@@ -864,6 +886,7 @@ class EvalRunnerTest {
                 FAULT.arm();
                 UUID runId = runTicket(fx, c.path("objective").asText());
                 RunMetrics metrics = collect(fx, runId);
+                recordMultiReadonlyTurns(c, kind, repeat, fx, runId);
                 spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
                 List<Map<String, Object>> contexts = contexts(repeat, fx, runId);
                 Map<String, Object> runRow = row(c, kind, repeat, fx, metrics);
@@ -1233,6 +1256,29 @@ class EvalRunnerTest {
                       String firstRecommendation, String consistencyOutcome, boolean consistencyRetry,
                       long toolStageMs, long parseRepairs) {}
 
+    /** Turns with at least two read-only tool calls. stage_ms matches tool_stage_ms for that turn. */
+    private void recordMultiReadonlyTurns(JsonNode c, String kind, int repeat, CaseFixture fx, UUID runId) {
+        for (Map<String, Object> turn : jdbc.sql("""
+                SELECT turn_id, COUNT(*) AS readonly_calls,
+                       (EXTRACT(EPOCH FROM (MAX(completed_at) - MIN(created_at))) * 1000)::bigint AS stage_ms
+                FROM tool_invocation
+                WHERE merchant_id = :m AND run_id = :run AND turn_id IS NOT NULL
+                  AND effect_class = 'READ_ONLY'
+                GROUP BY turn_id
+                HAVING COUNT(*) >= 2
+                """).param("m", fx.merchant()).param("run", runId).query().listOfRows()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("case_id", c.path("id").asText());
+            row.put("kind", kind);
+            row.put("repeat", repeat);
+            row.put("run_id", runId);
+            row.put("turn_id", turn.get("turn_id"));
+            row.put("readonly_calls", turn.get("readonly_calls"));
+            row.put("stage_ms", turn.get("stage_ms") == null ? "" : turn.get("stage_ms"));
+            multiReadonlyTurns.add(row);
+        }
+    }
+
     private RunMetrics collect(CaseFixture fx, UUID runId) {
         Map<String, Object> run = jdbc.sql("""
                 SELECT status, terminal_reason, final_output_json::text AS final_output, turns_used, tool_calls_used,
@@ -1408,6 +1454,9 @@ class EvalRunnerTest {
         row.put("tool_ms", toolMs);
         row.put("tool_stage_ms", m.toolStageMs());
         row.put("final_parse_repair", m.parseRepairs());
+        row.put("report_count", jdbc.sql("""
+                SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :run
+                """).param("m", fx.merchant()).param("run", m.runId()).query(Long.class).single());
         row.put("context_ms", contextMs);
         row.put("overhead_ms", e2e - modelMs - toolMs - contextMs);
 
