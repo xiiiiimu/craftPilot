@@ -346,6 +346,123 @@ class U1BusinessLoopTest {
         assertThat(reportCount(cited)).isZero();
     }
 
+    @Test
+    @Order(6)
+    void closingASurveyCreatesOneNonManualTicketAndLateTriggerIsRecorded() {
+        closeSurvey(surveyId);
+        assertThat(closingTicketCount(surveyId)).isEqualTo(1L);
+        assertThat(jdbc.sql("""
+                SELECT e.source_type FROM ticket t
+                JOIN source_event e ON e.merchant_id = t.merchant_id AND e.id = t.source_event_id
+                WHERE t.merchant_id = :m AND t.survey_id = :s AND e.source_type <> 'MANUAL'
+                """).param("m", merchant).param("s", surveyId).query(String.class).list())
+                .containsExactly("SURVEY_CLOSING");
+        closeSurvey(surveyId);
+        triggers.triggerSurveyClosing(merchant, surveyId, owner);
+        assertThat(closingTicketCount(surveyId)).isEqualTo(1L);
+
+        jdbc.sql("""
+                UPDATE survey_session SET status = 'CLOSED', closed_at = clock_timestamp()
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", surveyId).update();
+        assertThat(triggers.triggerSurveyClosing(merchant, surveyId, owner)).isNull();
+        assertThat(closingTicketCount(surveyId)).isEqualTo(1L);
+        assertThat(jdbc.sql("""
+                SELECT reason_code FROM trigger_evaluation
+                WHERE merchant_id = :m AND survey_id = :s
+                ORDER BY created_at DESC LIMIT 1
+                """).param("m", merchant).param("s", surveyId).query(String.class).single())
+                .isEqualTo("SURVEY_WINDOW_CLOSED");
+    }
+
+    @Test
+    @Order(7)
+    void missingSubscriptionAndClosedWindowAreRejectedAndRecorded() {
+        UUID group = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1NoSub")));
+        UUID survey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + group + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        jdbc.sql("""
+                UPDATE subscription SET status = 'REVOKED'
+                WHERE merchant_id = :m AND survey_id = :s
+                """).param("m", merchant).param("s", survey).update();
+        closeSurvey(survey);
+        assertThat(closingTicketCount(survey)).isZero();
+        assertThat(latestReason(survey)).isEqualTo("NO_ACTIVE_SUBSCRIPTION");
+        assertThat(jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", survey).query(String.class).single()).isEqualTo("CLOSING");
+        assertThat(jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", survey).query(String.class).single()).isEqualTo("CLOSING");
+
+        UUID windowGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1Window")));
+        UUID windowSurvey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + windowGroup + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        jdbc.sql("""
+                UPDATE survey_session
+                SET status = 'CLOSING', closing_deadline_at = clock_timestamp() - interval '1 second'
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", windowSurvey).update();
+        assertThat(triggers.triggerSurveyClosing(merchant, windowSurvey, owner)).isNull();
+        assertThat(closingTicketCount(windowSurvey)).isZero();
+        assertThat(latestReason(windowSurvey)).isEqualTo("SURVEY_WINDOW_CLOSED");
+
+        UUID dueGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1Due")));
+        UUID dueSurvey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + dueGroup + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        jdbc.sql("""
+                UPDATE survey_session SET intake_until = clock_timestamp() - interval '1 second'
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", dueSurvey).update();
+        surveys.advanceDueSurveys(merchant, dueGroup);
+        assertThat(closingTicketCount(dueSurvey)).isEqualTo(1L);
+        surveys.advanceDueSurveys(merchant, dueGroup);
+        assertThat(closingTicketCount(dueSurvey)).isEqualTo(1L);
+    }
+
+    @Test
+    @Order(9)
+    void rejectedOrFailedClosingTriggerLeavesSurveyClosingAndCommitted() {
+        UUID rejectedGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1RejectCommit")));
+        UUID rejectedSurvey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + rejectedGroup + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        jdbc.sql("""
+                UPDATE subscription SET status = 'REVOKED'
+                WHERE merchant_id = :m AND survey_id = :s
+                """).param("m", merchant).param("s", rejectedSurvey).update();
+        closeSurvey(rejectedSurvey);
+        assertThat(jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", rejectedSurvey).query(String.class).single()).isEqualTo("CLOSING");
+        assertThat(closingTicketCount(rejectedSurvey)).isZero();
+        assertThat(latestReason(rejectedSurvey)).isEqualTo("NO_ACTIVE_SUBSCRIPTION");
+
+        UUID failedGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1FailCommit")));
+        UUID failedSurvey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + failedGroup + "/surveys",
+                Map.of("revisionIds", List.of(revisionId))));
+        jdbc.sql("""
+                CREATE OR REPLACE FUNCTION u1_fail_closing_ticket() RETURNS trigger AS $$
+                BEGIN
+                  RAISE EXCEPTION 'forced closing trigger failure';
+                END;
+                $$ LANGUAGE plpgsql
+                """).update();
+        jdbc.sql("""
+                CREATE TRIGGER u1_fail_closing_ticket
+                BEFORE INSERT ON ticket
+                FOR EACH ROW
+                WHEN (NEW.objective = 'Research survey feedback')
+                EXECUTE FUNCTION u1_fail_closing_ticket()
+                """).update();
+        try {
+            closeSurvey(failedSurvey);
+            assertThat(jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
+                    .param("m", merchant).param("id", failedSurvey).query(String.class).single()).isEqualTo("CLOSING");
+            assertThat(closingTicketCount(failedSurvey)).isZero();
+            assertThat(jdbc.sql("SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id")
+                    .param("m", merchant).param("id", failedSurvey).query(String.class).single()).isEqualTo("CLOSING");
+        } finally {
+            jdbc.sql("DROP TRIGGER IF EXISTS u1_fail_closing_ticket ON ticket").update();
+            jdbc.sql("DROP FUNCTION IF EXISTS u1_fail_closing_ticket()").update();
+        }
+    }
 
 
     private UUID startRun(String objective) {
