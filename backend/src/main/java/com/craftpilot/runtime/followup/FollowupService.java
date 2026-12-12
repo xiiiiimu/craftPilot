@@ -333,6 +333,9 @@ public class FollowupService {
 
     @Transactional
     public int scanDue() {
+        if (!enabled) {
+            return 0;
+        }
         int resumed = 0;
         List<UUID[]> due = jdbc.sql("""
                 SELECT merchant_id, id FROM followup_request

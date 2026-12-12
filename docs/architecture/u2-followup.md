@@ -378,3 +378,8 @@ U2-2 使用桩模型，开关打开并固定提示词版本 5：
 - 反馈等待 30 分钟。单次暂停的截止时间顺延上限为 30 分钟，并加回暂停时剩下的执行时间，再以调查的 `intake_until` 或 `closing_deadline_at` 封顶。
 - 追问投票使用新种类 `FOLLOWUP`，避免改动偏好和购买意愿统计。
 - 批准后直接发布并等待，不要求商家再调用现有的审批 `resume` 接口。
+
+## 已知局限
+
+- 冒烟中追问问题偏泛化（未针对缺失属性），恢复后仍为 HOLD，追问质量待 U6 评估。
+- 完整 `clean verify` 中曾偶发 `R5SecurityAcceptanceTest.crossTenantDeniedAndUnauthorizedHitl` 找不到待审批记录。单独连跑 main 与本分支各 10 次均未复现；完整套件失败时日志里有已销毁上下文的 `FollowupScanner` 仍在扫库。扫描器在开关关闭时改为直接返回，并吞掉销毁期的连接异常。

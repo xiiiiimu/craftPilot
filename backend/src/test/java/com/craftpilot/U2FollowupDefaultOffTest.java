@@ -2,6 +2,7 @@ package com.craftpilot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.runtime.worker.RunWorker;
 import com.sun.net.httpserver.HttpServer;
 import io.minio.MakeBucketArgs;
@@ -134,9 +135,12 @@ class U2FollowupDefaultOffTest {
     @Autowired PasswordEncoder encoder;
     @Autowired RunWorker worker;
     @Autowired MinioClient minio;
+    @Autowired FollowupService followups;
 
     @Test
     void defaultOffOmitsFollowupToolAndKeepsPromptV2() throws Exception {
+        assertThat(followups.enabled()).isFalse();
+        assertThat(followups.scanDue()).isZero();
         minio.makeBucket(MakeBucketArgs.builder().bucket(BUCKET).build());
         UUID owner = UUID.randomUUID();
         UUID merchant = UUID.randomUUID();
