@@ -8,9 +8,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyResult;
-import com.craftpilot.evidence.EvidenceService;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessPort.EvidenceCheck;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import com.craftpilot.runtime.workflow.FinalAnswerValidator.Outcome;
@@ -39,13 +39,15 @@ class FinalAnswerValidatorTest {
     private static final UUID E1 = UUID.randomUUID();
     private static final UUID E2 = UUID.randomUUID();
 
-    private EvidenceService evidence;
+    private static final BusinessScope SCOPE = new BusinessScope(MERCHANT, SURVEY, TICKET, RUN, List.of(), ACTOR);
+
+    private BusinessPort evidence;
     private SimpleMeterRegistry registry;
     private FinalAnswerValidator validator;
 
     @BeforeEach
     void setUp() {
-        evidence = mock(EvidenceService.class);
+        evidence = mock(BusinessPort.class);
         registry = new SimpleMeterRegistry();
         validator = new FinalAnswerValidator(mock(JdbcClient.class), new ObjectMapper(),
                 mock(CheckpointService.class), evidence, new RuntimeMetrics(registry), false);
@@ -56,12 +58,12 @@ class FinalAnswerValidatorTest {
     }
 
     private void evidenceValid(UUID... ids) {
-        when(evidence.verifyForTicket(eq(ACTOR), eq(MERCHANT), eq(SURVEY), eq(TICKET), any()))
+        when(evidence.verifyEvidenceBatch(eq(SCOPE), any()))
                 .thenAnswer(inv -> {
-                    List<UUID> asked = inv.<EvidenceVerifyRequest>getArgument(4).evidenceIds();
+                    List<UUID> asked = inv.<List<UUID>>getArgument(1);
                     List<UUID> valid = asked.stream().filter(List.of(ids)::contains).toList();
                     List<UUID> invalid = asked.stream().filter(id -> !List.of(ids).contains(id)).toList();
-                    return new EvidenceVerifyResult(valid, invalid);
+                    return new EvidenceCheck(valid, invalid);
                 });
     }
 
@@ -74,7 +76,7 @@ class FinalAnswerValidatorTest {
         assertThat(validate("I think we should produce it.")).isEqualTo(new Outcome.Rejected("FINAL_PARSE_FAILED"));
         assertThat(validate(null)).isEqualTo(new Outcome.Rejected("FINAL_PARSE_FAILED"));
         assertThat(parseCount("fallback")).isEqualTo(2);
-        verify(evidence, never()).verifyForTicket(any(), any(), any(), any(), any());
+        verify(evidence, never()).verifyEvidenceBatch(any(), any());
     }
 
     @Test
@@ -88,7 +90,7 @@ class FinalAnswerValidatorTest {
         assertThat(validate("{\"recommendation\": \"MAYBE\", \"evidenceIds\": [\"" + E1 + "\"]}"))
                 .isEqualTo(new Outcome.Rejected("INVALID_RECOMMENDATION"));
         assertThat(parseCount("parsed")).isEqualTo(1);
-        verify(evidence, never()).verifyForTicket(any(), any(), any(), any(), any());
+        verify(evidence, never()).verifyEvidenceBatch(any(), any());
     }
 
     @Test
@@ -131,9 +133,10 @@ class FinalAnswerValidatorTest {
         assertThat(out.get("summary")).isEqualTo("fabric too stiff");
         assertThat(out.get("evidenceIds")).isEqualTo(List.of(E1, E2));
         assertThat(out).containsKeys("pollReadings", "concerns").doesNotContainKey("malformedEvidenceIds");
-        ArgumentCaptor<EvidenceVerifyRequest> asked = ArgumentCaptor.forClass(EvidenceVerifyRequest.class);
-        verify(evidence).verifyForTicket(eq(ACTOR), eq(MERCHANT), eq(SURVEY), eq(TICKET), asked.capture());
-        assertThat(asked.getValue().evidenceIds()).containsExactly(E1, E2); // duplicates removed before verifying
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> asked = ArgumentCaptor.forClass(List.class);
+        verify(evidence).verifyEvidenceBatch(eq(SCOPE), asked.capture());
+        assertThat(asked.getValue()).containsExactly(E1, E2); // duplicates removed before verifying
     }
 
     @Test

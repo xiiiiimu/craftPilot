@@ -1,4 +1,4 @@
-package com.craftpilot.runtime.memory;
+package com.craftpilot.memory;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
@@ -31,13 +31,44 @@ public class MemoryService {
 
     public record ProposalView(UUID id, String status, String scopeType, String scopeKey, String summary) {}
     public record EntryView(UUID id, String status, long version, String summary) {}
+    /** {@code created} is false when an idempotency key returned an existing proposal. */
+    public record ProposeResult(ProposalView proposal, boolean created) {}
 
     @Transactional
     public ProposalView propose(UUID actor, UUID merchant, UUID surveyId, UUID runId, String scopeType,
                                 String scopeKey, String summary, List<UUID> evidenceIds) {
+        return propose(actor, merchant, surveyId, runId, scopeType, scopeKey, summary, evidenceIds, null).proposal();
+    }
+
+    /**
+     * Without {@code idempotencyKey} every call creates a proposal. With one, the proposal id is derived from the
+     * merchant and the key: a retry with the same content returns it, different content is IDEMPOTENCY_CONFLICT.
+     */
+    @Transactional
+    public ProposeResult propose(UUID actor, UUID merchant, UUID surveyId, UUID runId, String scopeType,
+                                 String scopeKey, String summary, List<UUID> evidenceIds, String idempotencyKey) {
         tenant.requireOwner(actor, merchant);
         if (evidenceIds == null || evidenceIds.isEmpty()) {
             throw ApiFailure.invalid("Memory requires evidence");
+        }
+        String hash = sha(scopeType + "|" + scopeKey + "|" + summary + "|" + evidenceIds);
+        UUID id = idempotencyKey == null ? UUID.randomUUID() : UUID.nameUUIDFromBytes(
+                ("memory-proposal:" + merchant + ":" + idempotencyKey).getBytes(StandardCharsets.UTF_8));
+        if (idempotencyKey != null) {
+            var existing = jdbc.sql("""
+                    SELECT id, status, scope_type, scope_key, summary, content_hash FROM memory_proposal
+                    WHERE merchant_id = :m AND id = :id
+                    """).param("m", merchant).param("id", id)
+                    .query((rs, i) -> Map.entry(rs.getString("content_hash"), new ProposalView(
+                            rs.getObject("id", UUID.class), rs.getString("status"), rs.getString("scope_type"),
+                            rs.getString("scope_key"), rs.getString("summary"))))
+                    .optional().orElse(null);
+            if (existing != null) {
+                if (!hash.equals(existing.getKey())) {
+                    throw ApiFailure.idempotencyConflict();
+                }
+                return new ProposeResult(existing.getValue(), false);
+            }
         }
         if (surveyId != null) {
             var verified = evidence.verify(actor, merchant, surveyId, new EvidenceVerifyRequest(evidenceIds));
@@ -45,8 +76,6 @@ public class MemoryService {
                 throw ApiFailure.conflict("EVIDENCE_INVALID", "Memory evidence failed verification");
             }
         }
-        UUID id = UUID.randomUUID();
-        String hash = sha(scopeType + "|" + scopeKey + "|" + summary + "|" + evidenceIds);
         jdbc.sql("""
                 INSERT INTO memory_proposal
                 (merchant_id, id, survey_id, run_id, scope_type, scope_key, summary, content_hash,
@@ -56,7 +85,7 @@ public class MemoryService {
                 """).param("m", merchant).param("id", id).param("survey", surveyId).param("run", runId)
                 .param("stype", scopeType).param("skey", scopeKey).param("summary", summary)
                 .param("hash", hash).param("ev", write(evidenceIds)).param("actor", actor).update();
-        return new ProposalView(id, "PROPOSED", scopeType, scopeKey, summary);
+        return new ProposeResult(new ProposalView(id, "PROPOSED", scopeType, scopeKey, summary), true);
     }
 
     @Transactional

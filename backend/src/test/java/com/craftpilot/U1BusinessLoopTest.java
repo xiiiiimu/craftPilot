@@ -2,8 +2,8 @@ package com.craftpilot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.craftpilot.runtime.decision.MerchantDecisionService;
-import com.craftpilot.runtime.memory.MemoryService;
+import com.craftpilot.decision.MerchantDecisionService;
+import com.craftpilot.memory.MemoryService;
 import com.craftpilot.runtime.trigger.TriggerService;
 import com.craftpilot.runtime.worker.RunWorker;
 import com.craftpilot.runtime.workflow.SupervisorLoop;

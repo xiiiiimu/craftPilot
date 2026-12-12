@@ -125,10 +125,10 @@
 
 | # | 内容 | 状态 |
 |---|---|---|
-| U3-0 | **边界契约文档**（`docs/architecture/agent-platform-contract.md`，确认后才写代码），参照 S1-0 的写法：<br>• 业务 → Agent 平台：研究请求（工单、授权版本、目标、截止时间）、取消<br>• Agent 平台 → 业务：只读工具接口（样品快照、调查统计、证据检索、证据详情、视觉对比）、证据批量校验、报告提交、决策请求、追问提交、记忆提议、记忆读取<br>• 认证：服务凭据 + 按 Run 签发的令牌，令牌里限定商家、调查、工单和授权版本<br>• 写接口一律带幂等键；错误码沿用 `ApiFailure`<br>• Agent 平台自己的数据模型：从现在的 Runtime 表里划出哪些归它 | ⬜ |
-| U3-1 | 在 Java 内新建 `BusinessPort` 接口（按契约），把 `ToolBroker` 里的工具实现、`FinalAnswerValidator` 的证据校验、报告和决策的写回，改为只通过 `BusinessPort` 访问业务数据 | ⬜ |
-| U3-2 | 加一个架构测试：`runtime/` 包下除 `BusinessPort` 的实现外，不允许直接引用业务表或业务包（可用 ArchUnit 或简单的源码扫描测试） | ⬜ |
-| U3-3 | 按契约在 Java 上实现对外的 HTTP 接口（内部管理端口，沿用 S1 的端口隔离和服务凭据），供 U4 使用；`BusinessPort` 的进程内实现和 HTTP 接口共用同一套业务代码 | ⬜ |
+| U3-0 | **边界契约文档**（`docs/architecture/agent-platform-contract.md`，确认后才写代码），参照 S1-0 的写法：<br>• 业务 → Agent 平台：研究请求（工单、授权版本、目标、截止时间）、取消<br>• Agent 平台 → 业务：只读工具接口（样品快照、调查统计、证据检索、证据详情、视觉对比）、证据批量校验、报告提交、决策请求、追问提交、记忆提议、记忆读取<br>• 认证：服务凭据 + 按 Run 签发的令牌，令牌里限定商家、调查、工单和授权版本<br>• 写接口一律带幂等键；错误码沿用 `ApiFailure`<br>• Agent 平台自己的数据模型：从现在的 Runtime 表里划出哪些归它 | ✅ |
+| U3-1 | 在 Java 内新建 `BusinessPort` 接口（按契约），把 `ToolBroker` 里的工具实现、`FinalAnswerValidator` 的证据校验、报告和决策的写回，改为只通过 `BusinessPort` 访问业务数据 | ✅ |
+| U3-2 | 加一个架构测试：`runtime/` 包下除 `BusinessPort` 的实现外，不允许直接引用业务表或业务包（可用 ArchUnit 或简单的源码扫描测试） | ✅ |
+| U3-3 | 按契约在 Java 上实现对外的 HTTP 接口（内部管理端口，沿用 S1 的端口隔离和服务凭据），供 U4 使用；`BusinessPort` 的进程内实现和 HTTP 接口共用同一套业务代码 | ✅ |
 
 **验收**：已有测试全部通过；架构测试通过；HTTP 接口每个都有测试（授权范围、幂等、跨租户拒绝）。
 

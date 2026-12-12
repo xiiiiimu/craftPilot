@@ -1,16 +1,14 @@
 package com.craftpilot.runtime.workflow;
 
 import com.craftpilot.common.ApiFailure;
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
-import com.craftpilot.evidence.EvidenceService;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.TokenEstimator;
-import com.craftpilot.runtime.decision.MerchantDecisionService;
 import com.craftpilot.runtime.hitl.ApprovalService;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
-import com.craftpilot.runtime.memory.MemoryService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import com.craftpilot.runtime.model.ChatModelGateway;
 import com.craftpilot.runtime.model.ChatModelGateway.InferResult;
@@ -61,21 +59,19 @@ public class SupervisorLoop implements DisposableBean {
     private final ToolBroker tools;
     private final BudgetService budget;
     private final CheckpointService checkpoints;
-    private final EvidenceService evidence;
+    private final BusinessPort business;
     private final SkillRegistry skills;
     private final HandoffService handoffs;
     private final JoinService joins;
     private final ApprovalService approvals;
-    private final MerchantDecisionService decisions;
-    private final MemoryService memory;
     private final RuntimeMetrics metrics;
     private final ThreadPoolExecutor pool;
 
     public SupervisorLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                           ContextBuilder contexts, ToolBroker tools, BudgetService budget,
-                          CheckpointService checkpoints, EvidenceService evidence, SkillRegistry skills,
+                          CheckpointService checkpoints, BusinessPort business, SkillRegistry skills,
                           HandoffService handoffs, JoinService joins, ApprovalService approvals,
-                          MerchantDecisionService decisions, MemoryService memory, RuntimeMetrics metrics,
+                          RuntimeMetrics metrics,
                           @Value("${craftpilot.runtime.supervisor-pool-size:4}") int poolSize,
                           @Value("${craftpilot.runtime.supervisor-pool-queue:32}") int queueCapacity) {
         this.jdbc = jdbc;
@@ -86,13 +82,11 @@ public class SupervisorLoop implements DisposableBean {
         this.tools = tools;
         this.budget = budget;
         this.checkpoints = checkpoints;
-        this.evidence = evidence;
+        this.business = business;
         this.skills = skills;
         this.handoffs = handoffs;
         this.joins = joins;
         this.approvals = approvals;
-        this.decisions = decisions;
-        this.memory = memory;
         this.metrics = metrics;
         int size = Math.max(2, poolSize);
         int capacity = Math.max(1, queueCapacity);
@@ -393,8 +387,8 @@ public class SupervisorLoop implements DisposableBean {
             Map<String, Object> parsed = parseWorkerFinal(infer.content());
             List<UUID> claimed = extractEvidenceIds(parsed, infer.content());
             if (!claimed.isEmpty()) {
-                var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
-                        new EvidenceVerifyRequest(claimed));
+                var verified = business.verifyEvidenceBatch(
+                        new BusinessScope(merchant, surveyId, ticketId, runId, List.of(), actor), claimed);
                 if ("EVIDENCE_WORKER".equals(role)
                         && (verified.validIds().isEmpty() || !verified.invalidIds().isEmpty())) {
                     return Map.of("ok", false, "error", "EVIDENCE_VALIDATION_FAILED", "role", role);
@@ -465,28 +459,27 @@ public class SupervisorLoop implements DisposableBean {
                 """).param("m", merchant).param("run", runId).query(String.class).optional().orElse("{}");
         List<UUID> claimed = extractEvidenceIds(Map.of(), joinBody);
         List<UUID> evidenceIds = List.of();
+        UUID ticketId = jdbc.sql("SELECT ticket_id FROM agent_run WHERE merchant_id = :m AND id = :id")
+                .param("m", merchant).param("id", runId).query(UUID.class).single();
+        BusinessScope scope = BusinessScope.forRun(jdbc, merchant, surveyId, ticketId, runId, actor);
         if (!claimed.isEmpty()) {
-            UUID ticketId = jdbc.sql("SELECT ticket_id FROM agent_run WHERE merchant_id = :m AND id = :id")
-                    .param("m", merchant).param("id", runId).query(UUID.class).single();
-            var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
-                    new EvidenceVerifyRequest(claimed));
-            evidenceIds = verified.validIds();
+            evidenceIds = business.verifyEvidenceBatch(scope, claimed).validIds();
         }
         Map<String, Object> report = new LinkedHashMap<>();
         report.put("summary", "Supervisor joined worker results");
         report.put("recommendation", "REVISE");
         report.put("join", joinBody);
         report.put("evidenceIds", evidenceIds);
-        UUID reportId = decisions.publishReport(merchant, surveyId, runId, report, evidenceIds);
+        UUID reportId = business.publishResearchReport(scope, report, evidenceIds).reportId();
         UUID revisionId = jdbc.sql("""
                 SELECT revision_id FROM ticket_revision tr
                 JOIN agent_run r ON r.merchant_id = tr.merchant_id AND r.ticket_id = tr.ticket_id
                 WHERE r.merchant_id = :m AND r.id = :run ORDER BY revision_id LIMIT 1
                 """).param("m", merchant).param("run", runId).query(UUID.class).single();
-        decisions.requestDecision(actor, merchant, surveyId, runId, reportId, revisionId, "REVISE");
+        business.requestMerchantDecision(scope, reportId, revisionId, "REVISE");
         if (!evidenceIds.isEmpty()) {
-            memory.propose(actor, merchant, surveyId, runId, "SURVEY", surveyId.toString(),
-                    "Survey memory from supervised research", evidenceIds);
+            business.proposeMemory(scope, "SURVEY", surveyId.toString(),
+                    "Survey memory from supervised research", evidenceIds, null);
         }
         setNode(merchant, runId, "publish");
         succeed(merchant, surveyId, runId, taskId, report);

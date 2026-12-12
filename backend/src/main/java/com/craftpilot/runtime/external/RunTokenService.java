@@ -4,8 +4,10 @@ import com.craftpilot.common.ApiFailure;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.crypto.Mac;
@@ -49,6 +51,7 @@ public class RunTokenService {
         payload.put("leaseEpoch", claims.leaseEpoch());
         payload.put("workerId", claims.workerId());
         payload.put("exp", claims.exp());
+        payload.put("revisionIds", claims.revisionIds().stream().map(UUID::toString).toList());
         String body = VERSION + "." + B64.encodeToString(JSON.writeValueAsBytes(payload));
         return body + "." + B64.encodeToString(sign(body));
     }
@@ -78,6 +81,10 @@ public class RunTokenService {
         RunTokenClaims claims;
         try {
             JsonNode node = JSON.readTree(B64D.decode(parts[1]));
+            List<UUID> revisionIds = new ArrayList<>();
+            for (JsonNode revision : node.path("revisionIds")) {
+                revisionIds.add(UUID.fromString(revision.asText()));
+            }
             claims = new RunTokenClaims(
                     UUID.fromString(node.path("merchantId").asText()),
                     UUID.fromString(node.path("runId").asText()),
@@ -86,7 +93,8 @@ public class RunTokenService {
                     UUID.fromString(node.path("taskId").asText()),
                     node.path("leaseEpoch").asLong(),
                     node.path("workerId").asText(),
-                    node.path("exp").asLong());
+                    node.path("exp").asLong(),
+                    revisionIds);
         } catch (RuntimeException ex) {
             throw invalid();
         }

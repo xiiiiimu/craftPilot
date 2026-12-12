@@ -1,9 +1,8 @@
 package com.craftpilot.runtime.tool;
 
 import com.craftpilot.common.ApiFailure;
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
-import com.craftpilot.evidence.EvidenceService;
-import com.craftpilot.retrieval.RetrievalService;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.runtime.ledger.BudgetService;
 import com.craftpilot.runtime.mcp.McpClient;
@@ -44,8 +43,7 @@ public class ToolBroker {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final BudgetService budget;
-    private final EvidenceService evidence;
-    private final RetrievalService retrieval;
+    private final BusinessPort business;
     private final McpClient mcp;
     private final RuntimeMetrics metrics;
     private final RuntimeVersions versions;
@@ -57,8 +55,8 @@ public class ToolBroker {
     private final FollowupService followups;
     private final AgentSpecResolver specs;
 
-    public ToolBroker(JdbcClient jdbc, ObjectMapper mapper, BudgetService budget, EvidenceService evidence,
-                      RetrievalService retrieval, McpClient mcp, RuntimeMetrics metrics, RuntimeVersions versions,
+    public ToolBroker(JdbcClient jdbc, ObjectMapper mapper, BudgetService budget, BusinessPort business,
+                      McpClient mcp, RuntimeMetrics metrics, RuntimeVersions versions,
                       TransactionTemplate tx,
                       com.craftpilot.runtime.checkpoint.CheckpointService checkpoints,
                       @Lazy FollowupService followups, AgentSpecResolver specs,
@@ -68,8 +66,7 @@ public class ToolBroker {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.budget = budget;
-        this.evidence = evidence;
-        this.retrieval = retrieval;
+        this.business = business;
         this.mcp = mcp;
         this.metrics = metrics;
         this.versions = versions;
@@ -564,14 +561,17 @@ public class ToolBroker {
 
     private Map<String, Object> execute(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID taskId,
                                      UUID ticketId, String toolName, String toolVersion, JsonNode args) {
+        if ("mcp_material_lookup".equals(toolName)) {
+            return mcpMaterialLookup(merchant, surveyId, runId, taskId, args);
+        }
+        BusinessScope scope = BusinessScope.forRun(jdbc, merchant, surveyId, ticketId, runId, actor);
         return switch (toolName) {
-            case "sample_get_snapshot" -> sampleSnapshot(merchant, surveyId, ticketId, uuid(args, "revisionId"));
-            case "survey_get_stats" -> surveyStats(merchant, surveyId, ticketId, uuid(args, "revisionId"), toolVersion);
-            case "evidence_search" -> evidenceSearch(actor, merchant, surveyId, ticketId,
-                    uuid(args, "revisionId"), text(args, "query"), args.path("topK").asInt(5));
-            case "evidence_verify" -> evidenceVerify(actor, merchant, surveyId, ticketId, uuid(args, "evidenceId"));
-            case "vision_get_comparison" -> visionComparison(merchant, surveyId, uuid(args, "comparisonId"));
-            case "mcp_material_lookup" -> mcpMaterialLookup(merchant, surveyId, runId, taskId, args);
+            case "sample_get_snapshot" -> business.getSampleSnapshot(scope, uuid(args, "revisionId"));
+            case "survey_get_stats" -> business.getSurveyStats(scope, uuid(args, "revisionId"), toolVersion);
+            case "evidence_search" -> business.searchEvidence(scope, uuid(args, "revisionId"), text(args, "query"),
+                    args.path("topK").asInt(5));
+            case "evidence_verify" -> evidenceVerify(scope, uuid(args, "evidenceId"));
+            case "vision_get_comparison" -> business.getVisionComparison(scope, uuid(args, "comparisonId"));
             default -> throw ApiFailure.forbidden();
         };
     }
@@ -606,148 +606,13 @@ public class ToolBroker {
         return out;
     }
 
-    private Map<String, Object> sampleSnapshot(UUID merchant, UUID surveyId, UUID ticketId, UUID revisionId) {
-        requireTicketRevision(merchant, ticketId, revisionId);
-        var rev = jdbc.sql("""
-                SELECT r.id, r.revision_no, r.notes, s.name AS style_name
-                FROM sample_revision r
-                JOIN candidate_style s ON s.merchant_id = r.merchant_id AND s.id = r.style_id
-                WHERE r.merchant_id = :m AND r.id = :id
-                """).param("m", merchant).param("id", revisionId)
-                .query((rs, i) -> Map.<String, Object>of(
-                        "revisionId", rs.getObject("id", UUID.class),
-                        "revisionNo", rs.getInt("revision_no"),
-                        "styleName", rs.getString("style_name"),
-                        "notes", rs.getString("notes") == null ? "" : rs.getString("notes")))
-                .optional().orElseThrow(ApiFailure::notFound);
-        List<Map<String, Object>> bom = jdbc.sql("""
-                SELECT line_no, material_code, material_name, quantity, unit
-                FROM bom_item WHERE merchant_id = :m AND revision_id = :r ORDER BY line_no
-                """).param("m", merchant).param("r", revisionId)
-                .query((rs, i) -> Map.<String, Object>of(
-                        "lineNo", rs.getInt("line_no"),
-                        "materialCode", rs.getString("material_code"),
-                        "materialName", rs.getString("material_name"),
-                        "quantity", rs.getBigDecimal("quantity"),
-                        "unit", rs.getString("unit"))).list();
-        Map<String, Object> out = new LinkedHashMap<>(rev);
-        out.put("bom", bom);
-        out.put("surveyId", surveyId);
-        return out;
-    }
-
-    private Map<String, Object> surveyStats(UUID merchant, UUID surveyId, UUID ticketId, UUID revisionId,
-                                            String toolVersion) {
-        requireTicketRevision(merchant, ticketId, revisionId);
-        long issues = jdbc.sql("""
-                SELECT COUNT(*) FROM feedback_issue
-                WHERE merchant_id = :m AND survey_id = :survey AND revision_id = :r AND status = 'OPEN'
-                """).param("m", merchant).param("survey", surveyId).param("r", revisionId)
-                .query(Long.class).single();
-        long evidence = jdbc.sql("""
-                SELECT COUNT(*) FROM evidence_ref
-                WHERE merchant_id = :m AND survey_id = :survey AND revision_id = :r AND visibility = 'ACTIVE'
-                """).param("m", merchant).param("survey", surveyId).param("r", revisionId)
-                .query(Long.class).single();
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("revisionId", revisionId);
-        out.put("openIssues", issues);
-        out.put("activeEvidence", evidence);
-        if (!"1".equals(toolVersion)) {
-            out.put("polls", pollResults(merchant, surveyId, revisionId));
-        }
-        return out;
-    }
-
-    /** v2: vote counts per option for every poll on this revision (aggregates, not citable evidence). */
-    private List<Map<String, Object>> pollResults(UUID merchant, UUID surveyId, UUID revisionId) {
-        record Row(UUID pollId, String kind, String question, String label, long votes) {}
-        List<Row> rows = jdbc.sql("""
-                SELECT p.id AS poll_id, p.kind, p.question, o.label, COUNT(v.member_id) AS votes
-                FROM survey_poll p
-                JOIN survey_poll_option o ON o.merchant_id = p.merchant_id AND o.poll_id = p.id
-                LEFT JOIN survey_vote v ON v.merchant_id = o.merchant_id AND v.survey_id = p.survey_id
-                                       AND v.poll_id = o.poll_id AND v.option_id = o.id
-                WHERE p.merchant_id = :m AND p.survey_id = :survey AND p.revision_id = :r
-                GROUP BY p.id, p.kind, p.question, p.created_at, o.id, o.label, o.position
-                ORDER BY p.created_at, p.id, o.position
-                """).param("m", merchant).param("survey", surveyId).param("r", revisionId)
-                .query((rs, i) -> new Row(rs.getObject("poll_id", UUID.class), rs.getString("kind"),
-                        rs.getString("question"), rs.getString("label"), rs.getLong("votes")))
-                .list();
-        Map<UUID, Map<String, Object>> polls = new LinkedHashMap<>();
-        for (Row row : rows) {
-            Map<String, Object> poll = polls.computeIfAbsent(row.pollId(), id -> {
-                Map<String, Object> p = new LinkedHashMap<>();
-                p.put("pollId", id);
-                p.put("kind", row.kind());
-                p.put("question", row.question());
-                p.put("totalVotes", 0L);
-                p.put("options", new ArrayList<Map<String, Object>>());
-                return p;
-            });
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> options = (List<Map<String, Object>>) poll.get("options");
-            options.add(Map.of("label", row.label(), "votes", row.votes()));
-            poll.put("totalVotes", (Long) poll.get("totalVotes") + row.votes());
-        }
-        return new ArrayList<>(polls.values());
-    }
-
-    private Map<String, Object> evidenceSearch(UUID actor, UUID merchant, UUID surveyId, UUID ticketId,
-                                              UUID revisionId, String query, int topK) {
-        requireTicketRevision(merchant, ticketId, revisionId);
-        var result = retrieval.search(actor, merchant, surveyId, revisionId, query, topK);
-        List<Map<String, Object>> hits = result.hits().stream()
-                .map(h -> Map.<String, Object>of(
-                        "evidenceId", h.evidenceId(),
-                        "chunkId", h.chunkId(),
-                        "score", h.score(),
-                        "summary", h.summary() == null ? "" : h.summary()))
-                .toList();
-        return Map.of("retrievalMode", result.retrievalMode(), "hits", hits);
-    }
-
-    private Map<String, Object> evidenceVerify(UUID actor, UUID merchant, UUID surveyId, UUID ticketId,
-                                               UUID evidenceId) {
-        var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
-                new EvidenceVerifyRequest(List.of(evidenceId)));
+    private Map<String, Object> evidenceVerify(BusinessScope scope, UUID evidenceId) {
+        var verified = business.verifyEvidenceBatch(scope, List.of(evidenceId));
         return Map.of(
                 "evidenceId", evidenceId,
                 "valid", verified.validIds().contains(evidenceId),
                 "validIds", verified.validIds(),
                 "invalidIds", verified.invalidIds());
-    }
-
-    private Map<String, Object> visionComparison(UUID merchant, UUID surveyId, UUID comparisonId) {
-        return jdbc.sql("""
-                SELECT id, status, left_revision_id, right_revision_id, evidence_id, gap_code,
-                       visible_differences::text AS diffs
-                FROM vision_comparison
-                WHERE merchant_id = :m AND id = :id AND (survey_id IS NULL OR survey_id = :survey)
-                """).param("m", merchant).param("id", comparisonId).param("survey", surveyId)
-                .query((rs, i) -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("comparisonId", rs.getObject("id", UUID.class));
-                    m.put("status", rs.getString("status"));
-                    m.put("leftRevisionId", rs.getObject("left_revision_id", UUID.class));
-                    m.put("rightRevisionId", rs.getObject("right_revision_id", UUID.class));
-                    m.put("evidenceId", rs.getObject("evidence_id", UUID.class));
-                    m.put("gapCode", rs.getString("gap_code"));
-                    m.put("visibleDifferences", rs.getString("diffs"));
-                    return m;
-                }).optional().orElseThrow(ApiFailure::notFound);
-    }
-
-    private void requireTicketRevision(UUID merchant, UUID ticketId, UUID revisionId) {
-        boolean ok = jdbc.sql("""
-                SELECT 1 FROM ticket_revision
-                WHERE merchant_id = :m AND ticket_id = :t AND revision_id = :r
-                """).param("m", merchant).param("t", ticketId).param("r", revisionId)
-                .query(Integer.class).optional().isPresent();
-        if (!ok) {
-            throw ApiFailure.forbidden();
-        }
     }
 
     private JsonNode parseArgs(String argumentsJson) {

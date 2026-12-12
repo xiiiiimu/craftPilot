@@ -1,8 +1,9 @@
 package com.craftpilot.runtime.external;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
-import com.craftpilot.runtime.decision.MerchantDecisionService;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.workflow.FinalAnswerValidator;
 import java.util.ArrayList;
@@ -41,14 +42,14 @@ public class ExternalFinalService {
     private final ExternalRunService runs;
     private final FinalAnswerValidator validator;
     private final CheckpointService checkpoints;
-    private final MerchantDecisionService decisions;
+    private final BusinessPort business;
     private final AgentSpecResolver specs;
     private final boolean publishResearchReport;
     private final boolean eventStream;
 
     public ExternalFinalService(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ExternalRunService runs,
                                 FinalAnswerValidator validator, CheckpointService checkpoints,
-                                MerchantDecisionService decisions, AgentSpecResolver specs,
+                                BusinessPort business, AgentSpecResolver specs,
                                 @Value("${craftpilot.runtime.publish-research-report:true}") boolean publishResearchReport,
                                 @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
@@ -57,7 +58,7 @@ public class ExternalFinalService {
         this.runs = runs;
         this.validator = validator;
         this.checkpoints = checkpoints;
-        this.decisions = decisions;
+        this.business = business;
         this.specs = specs;
         this.publishResearchReport = publishResearchReport;
         this.eventStream = eventStream;
@@ -167,13 +168,14 @@ public class ExternalFinalService {
         report.put("summary", output.get("summary"));
         report.put("evidenceIds", evidenceIds);
         report.put("promptVersion", specs.research().version());
-        UUID reportId = decisions.publishReport(merchant, claims.surveyId(), claims.runId(), report, evidenceIds);
+        BusinessScope scope = BusinessScope.forRun(jdbc, merchant, claims.surveyId(), claims.ticketId(),
+                claims.runId(), runs.actor(claims));
+        UUID reportId = business.publishResearchReport(scope, report, evidenceIds).reportId();
         UUID revisionId = jdbc.sql("""
                 SELECT revision_id FROM ticket_revision
                 WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id LIMIT 1
                 """).param("m", merchant).param("t", claims.ticketId()).query(UUID.class).single();
-        decisions.requestDecision(runs.actor(claims), merchant, claims.surveyId(), claims.runId(), reportId,
-                revisionId, String.valueOf(output.get("recommendation")));
+        business.requestMerchantDecision(scope, reportId, revisionId, String.valueOf(output.get("recommendation")));
     }
 
     /** The stored outcome of {@code turnId}, if any and if the run is still at this token's epoch and worker. */

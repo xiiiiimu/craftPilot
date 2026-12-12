@@ -277,7 +277,8 @@ class ExternalWorkerClaimTest {
         UUID run = fixture.createRun(LG);
         RunTokenClaims claims = tokens.verify(claim("lg-a").body().path("runToken").asText());
         String staleEpoch = tokens.issue(new RunTokenClaims(claims.merchantId(), claims.runId(), claims.surveyId(),
-                claims.ticketId(), claims.taskId(), claims.leaseEpoch() - 1, claims.workerId(), claims.exp()));
+                claims.ticketId(), claims.taskId(), claims.leaseEpoch() - 1, claims.workerId(), claims.exp(),
+                claims.revisionIds()));
 
         Reply reply = heartbeat(run, staleEpoch);
 
@@ -292,9 +293,12 @@ class ExternalWorkerClaimTest {
         RunTokenClaims claims = tokens.verify(token);
         String expired = tokens.issue(new RunTokenClaims(claims.merchantId(), claims.runId(), claims.surveyId(),
                 claims.ticketId(), claims.taskId(), claims.leaseEpoch(), claims.workerId(),
-                Instant.now().minusSeconds(1).toEpochMilli()));
-        char last = token.charAt(token.length() - 1);
-        String tampered = token.substring(0, token.length() - 1) + (last == 'A' ? 'B' : 'A');
+                Instant.now().minusSeconds(1).toEpochMilli(), claims.revisionIds()));
+        // Flip a signature character that always changes the decoded HMAC. The final base64url digit can leave
+        // unused bits; flipping only that digit sometimes leaves the same 32 bytes and the token still verifies.
+        int sigStart = token.lastIndexOf('.') + 1;
+        char firstSig = token.charAt(sigStart);
+        String tampered = token.substring(0, sigStart) + (firstSig == 'A' ? 'B' : 'A') + token.substring(sigStart + 1);
         String foreignKey = new RunTokenService("another-key-" + UUID.randomUUID() + UUID.randomUUID())
                 .issue(claims);
 

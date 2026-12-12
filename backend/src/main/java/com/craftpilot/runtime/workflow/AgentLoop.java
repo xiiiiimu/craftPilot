@@ -1,14 +1,14 @@
 package com.craftpilot.runtime.workflow;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.LayeredContext;
 import com.craftpilot.runtime.context.TokenEstimator;
-import com.craftpilot.runtime.decision.MerchantDecisionService;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
-import com.craftpilot.runtime.memory.MemoryService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import com.craftpilot.runtime.model.ChatModelGateway;
@@ -65,8 +65,7 @@ public class AgentLoop {
     private final AgentSpecResolver specs;
     private final FinalAnswerValidator validator;
     private final FinalAnswerRepair repair;
-    private final MemoryService memory;
-    private final MerchantDecisionService decisions;
+    private final BusinessPort business;
     private final com.craftpilot.runtime.followup.FollowupService followups;
     private final boolean structuredFinalOutput;
     private final boolean finalParseRepair;
@@ -85,8 +84,7 @@ public class AgentLoop {
     public AgentLoop(JdbcClient jdbc, ObjectMapper mapper, TransactionTemplate tx, ChatModelGateway chat,
                      ContextBuilder contexts, ToolBroker tools, BudgetService budget,
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
-                     AgentSpecResolver specs, FinalAnswerRepair repair, MemoryService memory,
-                     MerchantDecisionService decisions,
+                     AgentSpecResolver specs, FinalAnswerRepair repair, BusinessPort business,
                      com.craftpilot.runtime.followup.FollowupService followups,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
@@ -107,8 +105,7 @@ public class AgentLoop {
         this.metrics = metrics;
         this.specs = specs;
         this.repair = repair;
-        this.memory = memory;
-        this.decisions = decisions;
+        this.business = business;
         this.followups = followups;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
@@ -145,14 +142,14 @@ public class AgentLoop {
         String objective = ticket.getValue();
         List<UUID> memoryIds = List.of();
         if (researchMemory) {
-            List<MemoryService.EntryView> active = memory.listActive(merchant);
-            memoryIds = active.stream().map(MemoryService.EntryView::id).toList();
+            List<BusinessPort.MemoryItem> active = business.listActiveMemory(merchant);
+            memoryIds = active.stream().map(BusinessPort.MemoryItem::id).toList();
             StringBuilder background = new StringBuilder(objective);
             background.append("\nBackground and preferences (not evidence; do not cite these memory IDs):");
             if (active.isEmpty()) {
                 background.append(" none.");
             }
-            for (MemoryService.EntryView entry : active) {
+            for (BusinessPort.MemoryItem entry : active) {
                 background.append("\n- ").append(entry.id()).append(": ").append(entry.summary());
             }
             objective = background.toString();
@@ -537,13 +534,13 @@ public class AgentLoop {
         report.put("summary", output.get("summary"));
         report.put("evidenceIds", evidenceIds);
         report.put("promptVersion", specs.research().version());
-        UUID reportId = decisions.publishReport(merchant, surveyId, runId, report, evidenceIds);
+        BusinessScope scope = BusinessScope.forRun(jdbc, merchant, surveyId, ticketId, runId, actor);
+        UUID reportId = business.publishResearchReport(scope, report, evidenceIds).reportId();
         UUID revisionId = jdbc.sql("""
                 SELECT revision_id FROM ticket_revision
                 WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id LIMIT 1
                 """).param("m", merchant).param("t", ticketId).query(UUID.class).single();
-        decisions.requestDecision(actor, merchant, surveyId, runId, reportId, revisionId,
-                String.valueOf(output.get("recommendation")));
+        business.requestMerchantDecision(scope, reportId, revisionId, String.valueOf(output.get("recommendation")));
     }
 
     private boolean paused(UUID merchant, UUID runId) {
