@@ -213,6 +213,8 @@ public class RunWorker implements DisposableBean {
                     )
                     -- launch-research-lg runs belong to external workers; Java only finishes their cancellation
                     AND (workflow_id <> 'launch-research-lg' OR status = 'CANCEL_REQUESTED')
+                    -- agent-platform runs are owned by the agent platform; the row here is only a pointer
+                    AND workflow_id <> 'agent-platform'
                     ORDER BY created_at
                     FOR UPDATE SKIP LOCKED
                     LIMIT 1

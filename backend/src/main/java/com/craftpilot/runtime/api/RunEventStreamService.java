@@ -1,6 +1,8 @@
 package com.craftpilot.runtime.api;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.runtime.platform.AgentPlatformClient;
+import com.craftpilot.runtime.platform.AgentPlatformProperties;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -14,7 +16,9 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * U0-6 SSE of one run's events. Event id is {@code runtime_event.seq}, so {@code Last-Event-ID} resumes after that
- * sequence. Authorization is the same group-membership check as the run query.
+ * sequence. Authorization is the same group-membership check as the run query. Runs of workflow
+ * {@code agent-platform} keep their events in the Agent DB: the stream polls the platform's
+ * {@code GET /v1/runs/{runId}/events} instead (same seq, type and payload), and ends when the platform run is terminal.
  */
 @Service
 public class RunEventStreamService {
@@ -25,13 +29,16 @@ public class RunEventStreamService {
     private final JdbcClient jdbc;
     private final RuntimeQueryService queries;
     private final ObjectMapper mapper;
+    private final AgentPlatformClient platform;
     private final boolean enabled;
 
     public RunEventStreamService(JdbcClient jdbc, RuntimeQueryService queries, ObjectMapper mapper,
+                                 AgentPlatformClient platform,
                                  @Value("${craftpilot.runtime.run-event-stream:true}") boolean enabled) {
         this.jdbc = jdbc;
         this.queries = queries;
         this.mapper = mapper;
+        this.platform = platform;
         this.enabled = enabled;
     }
 
@@ -48,9 +55,18 @@ public class RunEventStreamService {
                 throw ApiFailure.invalid("Last-Event-ID must be a runtime event sequence");
             }
         }
+        boolean onPlatform = AgentPlatformProperties.WORKFLOW.equals(jdbc.sql("""
+                SELECT workflow_id FROM agent_run WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", runId).query(String.class).optional().orElse(null));
         SseEmitter emitter = new SseEmitter(120_000L);
         long startAfter = after;
-        Thread worker = new Thread(() -> pump(emitter, merchant, runId, startAfter), "run-stream-" + runId);
+        Thread worker = new Thread(() -> {
+            if (onPlatform) {
+                pumpPlatform(emitter, merchant, runId, startAfter);
+            } else {
+                pump(emitter, merchant, runId, startAfter);
+            }
+        }, "run-stream-" + runId);
         worker.setDaemon(true);
         worker.start();
         return emitter;
@@ -89,6 +105,46 @@ public class RunEventStreamService {
                     return;
                 }
                 Thread.sleep(100);
+            }
+            emitter.complete();
+        } catch (IOException ex) {
+            emitter.completeWithError(ex);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            emitter.complete();
+        } catch (RuntimeException ex) {
+            emitter.completeWithError(ex);
+        }
+    }
+
+    /** Same loop as {@link #pump} over the platform's event API; a platform that cannot be reached is polled again. */
+    private void pumpPlatform(SseEmitter emitter, UUID merchant, UUID runId, long after) {
+        long cursor = after;
+        long deadline = System.currentTimeMillis() + 110_000L;
+        try {
+            while (System.currentTimeMillis() < deadline) {
+                AgentPlatformClient.Events page;
+                try {
+                    page = platform.events(merchant, runId, cursor);
+                } catch (ApiFailure ex) {
+                    Thread.sleep(1_000);
+                    continue;
+                }
+                for (AgentPlatformClient.Event event : page.events()) {
+                    cursor = Math.max(cursor, event.seq());
+                    if (!STREAMED.contains(event.eventType())) {
+                        continue;
+                    }
+                    emitter.send(SseEmitter.event()
+                            .id(Long.toString(event.seq()))
+                            .name(event.eventType())
+                            .data(event.payloadJson()));
+                }
+                if (TERMINAL.contains(page.status()) && page.events().isEmpty()) {
+                    emitter.complete();
+                    return;
+                }
+                Thread.sleep(page.events().isEmpty() ? 500 : 50);
             }
             emitter.complete();
         } catch (IOException ex) {

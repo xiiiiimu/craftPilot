@@ -1,5 +1,6 @@
 package com.craftpilot.events;
 
+import com.craftpilot.runtime.platform.AgentPlatformClient;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -22,12 +23,14 @@ public class OutboxDispatcher {
     private final TransactionTemplate tx;
     private final ObjectMapper mapper;
     private final GroupRealtimeHub hub;
+    private final AgentPlatformClient platform;
     private final String workerId;
     private final Duration leaseTtl;
     private final int maxAttempts;
     private final boolean dispatchEnabled;
 
     public OutboxDispatcher(JdbcClient jdbc, TransactionTemplate tx, ObjectMapper mapper, GroupRealtimeHub hub,
+                            AgentPlatformClient platform,
                             @Value("${craftpilot.outbox.worker-id:}") String configuredWorkerId,
                             @Value("${craftpilot.outbox.lease-seconds:30}") long leaseSeconds,
                             @Value("${craftpilot.outbox.max-attempts:8}") int maxAttempts,
@@ -36,6 +39,7 @@ public class OutboxDispatcher {
         this.tx = tx;
         this.mapper = mapper;
         this.hub = hub;
+        this.platform = platform;
         this.workerId = configuredWorkerId == null || configuredWorkerId.isBlank()
                 ? "worker-" + UUID.randomUUID()
                 : configuredWorkerId;
@@ -146,6 +150,12 @@ public class OutboxDispatcher {
                     "groupId", groupId,
                     "groupSeq", groupSeq,
                     "messageId", payload.get("messageId").asText()));
+        }
+        if (AgentPlatformClient.CANCEL_EVENT.equals(claim.eventType())) {
+            // throws while the platform cannot be reached: no receipt, so the event is retried with backoff; the
+            // platform replays a cancel with the same idempotency key
+            platform.cancel(claim.merchantId(), UUID.fromString(payload.get("ticketId").asText()),
+                    payload.path("reason").asText("cancelled"), payload.get("idempotencyKey").asText());
         }
         // RUNTIME_RUN_QUEUED is durable signal for workers; receipt prevents duplicate side effects.
         if ("RUNTIME_RUN_QUEUED".equals(claim.eventType()) || "TICKET_CANCELLED".equals(claim.eventType())) {
