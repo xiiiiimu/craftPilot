@@ -1,15 +1,13 @@
 package com.craftpilot.runtime.workflow;
 
-import com.craftpilot.evidence.EvidenceDtos.EvidenceVerifyRequest;
-import com.craftpilot.evidence.EvidenceService;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.metrics.RuntimeMetrics;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -50,19 +48,19 @@ public class FinalAnswerValidator {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final CheckpointService checkpoints;
-    private final EvidenceService evidence;
+    private final BusinessPort business;
     private final RuntimeMetrics metrics;
     /** Round 3: check pollReadings / concerns against the tool results, one corrective turn (default off). */
     private final boolean finalConsistencyCheck;
 
     public FinalAnswerValidator(JdbcClient jdbc, ObjectMapper mapper, CheckpointService checkpoints,
-                                EvidenceService evidence, RuntimeMetrics metrics,
+                                BusinessPort business, RuntimeMetrics metrics,
                                 @Value("${craftpilot.runtime.final-consistency-check:false}")
                                 boolean finalConsistencyCheck) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.checkpoints = checkpoints;
-        this.evidence = evidence;
+        this.business = business;
         this.metrics = metrics;
         this.finalConsistencyCheck = finalConsistencyCheck;
     }
@@ -88,8 +86,8 @@ public class FinalAnswerValidator {
         }
         List<UUID> claimed = extractEvidenceIds(finalOutput, content);
         boolean malformedIds = Boolean.TRUE.equals(finalOutput.remove("malformedEvidenceIds"));
-        var verified = evidence.verifyForTicket(actor, merchant, surveyId, ticketId,
-                new EvidenceVerifyRequest(claimed));
+        var verified = business.verifyEvidenceBatch(
+                new BusinessScope(merchant, surveyId, ticketId, runId, List.of(), actor), claimed);
         if (malformedIds || !verified.invalidIds().isEmpty() || claimed.isEmpty()) {
             return new Outcome.Rejected("EVIDENCE_VALIDATION_FAILED");
         }
@@ -160,7 +158,7 @@ public class FinalAnswerValidator {
                                Map<String, Object> finalOutput) {
         JsonNode answer = mapper.valueToTree(finalOutput);
         List<String> problems = FinalConsistencyCheck.check(answer, seenPolls(merchant, runId),
-                concernAuthors(merchant, surveyId, FinalConsistencyCheck.concernEvidenceIds(answer)));
+                business.concernAuthors(merchant, surveyId, FinalConsistencyCheck.concernEvidenceIds(answer)));
         String recommendation = String.valueOf(finalOutput.get("recommendation"));
         String firstRecommendation = jdbc.sql("""
                 SELECT consistency_feedback ->> 'firstRecommendation' FROM agent_turn
@@ -227,23 +225,6 @@ public class FinalAnswerValidator {
             }
         }
         return new ArrayList<>(polls.values());
-    }
-
-    /** Author of each cited opinion evidence of this survey (other evidence has no author and is left out). */
-    private Map<UUID, UUID> concernAuthors(UUID merchant, UUID surveyId, List<UUID> evidenceIds) {
-        if (evidenceIds.isEmpty()) {
-            return Map.of();
-        }
-        Map<UUID, UUID> authors = new HashMap<>();
-        jdbc.sql("""
-                SELECT e.id, o.author_id FROM evidence_ref e
-                JOIN feedback_opinion o ON o.merchant_id = e.merchant_id AND o.id = e.source_id
-                WHERE e.merchant_id = :m AND e.survey_id = :survey AND e.source_type = 'FEEDBACK_OPINION'
-                  AND e.visibility = 'ACTIVE' AND e.id IN (:ids)
-                """).param("m", merchant).param("survey", surveyId).param("ids", List.copyOf(Set.copyOf(evidenceIds)))
-                .query((rs, i) -> Map.entry(rs.getObject("id", UUID.class), rs.getObject("author_id", UUID.class)))
-                .list().forEach(e -> authors.put(e.getKey(), e.getValue()));
-        return authors;
     }
 
     private List<UUID> extractEvidenceIds(Map<String, Object> finalOutput, String content) {

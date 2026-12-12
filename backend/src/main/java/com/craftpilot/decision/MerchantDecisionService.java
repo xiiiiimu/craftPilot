@@ -1,7 +1,7 @@
-package com.craftpilot.runtime.decision;
+package com.craftpilot.decision;
 
 import com.craftpilot.common.ApiFailure;
-import com.craftpilot.runtime.memory.MemoryService;
+import com.craftpilot.memory.MemoryService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -30,14 +30,25 @@ public class MerchantDecisionService {
 
     public record DecisionView(UUID id, String status, String recommendation, String reportHash, long version) {}
 
+    /** {@code created} is false when the call returned an existing row (idempotent retry). */
+    public record ReportPublication(UUID id, boolean created) {}
+
+    public record DecisionRequest(DecisionView view, boolean created) {}
+
     @Transactional
     public UUID publishReport(UUID merchant, UUID surveyId, UUID runId, Map<String, Object> content,
                               List<UUID> evidenceIds) {
+        return publishReportResult(merchant, surveyId, runId, content, evidenceIds).id();
+    }
+
+    @Transactional
+    public ReportPublication publishReportResult(UUID merchant, UUID surveyId, UUID runId, Map<String, Object> content,
+                                                 List<UUID> evidenceIds) {
         var existing = jdbc.sql("""
                 SELECT id FROM research_report WHERE merchant_id = :m AND run_id = :run
                 """).param("m", merchant).param("run", runId).query(UUID.class).optional();
         if (existing.isPresent()) {
-            return existing.get();
+            return new ReportPublication(existing.get(), false);
         }
         String body = write(content);
         String hash = sha(body);
@@ -48,12 +59,18 @@ public class MerchantDecisionService {
                 VALUES (:m, :id, :survey, :run, :hash, CAST(:body AS jsonb), CAST(:ev AS jsonb))
                 """).param("m", merchant).param("id", id).param("survey", surveyId).param("run", runId)
                 .param("hash", hash).param("body", body).param("ev", write(evidenceIds)).update();
-        return id;
+        return new ReportPublication(id, true);
     }
 
     @Transactional
     public DecisionView requestDecision(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID reportId,
                                         UUID revisionId, String recommendation) {
+        return requestDecisionResult(actor, merchant, surveyId, runId, reportId, revisionId, recommendation).view();
+    }
+
+    @Transactional
+    public DecisionRequest requestDecisionResult(UUID actor, UUID merchant, UUID surveyId, UUID runId, UUID reportId,
+                                                 UUID revisionId, String recommendation) {
         tenant.requireOwner(actor, merchant);
         String reportHash = jdbc.sql("""
                 SELECT content_hash FROM research_report WHERE merchant_id = :m AND id = :id
@@ -68,7 +85,7 @@ public class MerchantDecisionService {
                         rs.getString("report_hash"), rs.getLong("version")))
                 .optional();
         if (existing.isPresent()) {
-            return existing.get();
+            return new DecisionRequest(existing.get(), false);
         }
         UUID id = UUID.randomUUID();
         jdbc.sql("""
@@ -78,7 +95,7 @@ public class MerchantDecisionService {
                 """).param("m", merchant).param("id", id).param("survey", surveyId).param("run", runId)
                 .param("report", reportId).param("rev", revisionId).param("rec", recommendation)
                 .param("hash", reportHash).update();
-        return new DecisionView(id, "PENDING", recommendation, reportHash, 0);
+        return new DecisionRequest(new DecisionView(id, "PENDING", recommendation, reportHash, 0), true);
     }
 
     @Transactional

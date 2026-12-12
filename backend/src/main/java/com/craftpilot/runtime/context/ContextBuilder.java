@@ -1,5 +1,6 @@
 package com.craftpilot.runtime.context;
 
+import com.craftpilot.runtime.business.BusinessPort;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -18,10 +19,12 @@ import tools.jackson.databind.ObjectMapper;
 public class ContextBuilder {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
+    private final BusinessPort business;
 
-    public ContextBuilder(JdbcClient jdbc, ObjectMapper mapper) {
+    public ContextBuilder(JdbcClient jdbc, ObjectMapper mapper, BusinessPort business) {
         this.jdbc = jdbc;
         this.mapper = mapper;
+        this.business = business;
     }
 
     /**
@@ -349,14 +352,8 @@ public class ContextBuilder {
                 SELECT revision_id FROM ticket_revision
                 WHERE merchant_id = :m AND ticket_id = :t ORDER BY revision_id
                 """).param("m", merchant).param("t", ticketId).query(UUID.class).list();
-        long evidence = jdbc.sql("""
-                SELECT COUNT(*) FROM evidence_ref
-                WHERE merchant_id = :m AND survey_id = :survey AND visibility = 'ACTIVE'
-                """).param("m", merchant).param("survey", surveyId).query(Long.class).single();
-        long issues = jdbc.sql("""
-                SELECT COUNT(*) FROM feedback_issue
-                WHERE merchant_id = :m AND survey_id = :survey AND status = 'OPEN'
-                """).param("m", merchant).param("survey", surveyId).query(Long.class).single();
-        return new LayeredContext.TaskCard(surveyId, objective, revisions, evidence, issues);
+        BusinessPort.ResearchCounts counts = business.researchContextCounts(merchant, surveyId);
+        return new LayeredContext.TaskCard(surveyId, objective, revisions, counts.activeEvidence(),
+                counts.openIssues());
     }
 }

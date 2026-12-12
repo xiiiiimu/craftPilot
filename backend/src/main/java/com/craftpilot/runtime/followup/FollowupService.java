@@ -1,12 +1,11 @@
 package com.craftpilot.runtime.followup;
 
 import com.craftpilot.common.ApiFailure;
-import com.craftpilot.groupchat.GroupDtos.MessageCard;
-import com.craftpilot.groupchat.GroupDtos.PostMessageRequest;
-import com.craftpilot.groupchat.GroupService;
+import com.craftpilot.runtime.business.BusinessPort;
+import com.craftpilot.runtime.business.BusinessPort.ResearchWindow;
+import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.hitl.ApprovalService;
 import com.craftpilot.runtime.ledger.BudgetService;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,21 +25,21 @@ public class FollowupService {
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final ApprovalService approvals;
-    private final GroupService groups;
+    private final BusinessPort business;
     private final BudgetService budget;
     private final boolean enabled;
     private final int feedbackThreshold;
     private final int waitMinutes;
 
     public FollowupService(JdbcClient jdbc, ObjectMapper mapper, @Lazy ApprovalService approvals,
-                           @Lazy GroupService groups, BudgetService budget,
+                           @Lazy BusinessPort business, BudgetService budget,
                            @Value("${craftpilot.runtime.followup-enabled:false}") boolean enabled,
                            @Value("${craftpilot.runtime.followup-feedback-threshold:1}") int feedbackThreshold,
                            @Value("${craftpilot.runtime.followup-wait-minutes:30}") int waitMinutes) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.approvals = approvals;
-        this.groups = groups;
+        this.business = business;
         this.budget = budget;
         this.enabled = enabled;
         this.feedbackThreshold = Math.max(1, feedbackThreshold);
@@ -59,13 +58,8 @@ public class FollowupService {
         if (!enabled || !"5".equals(promptVersion) || alreadyAsked(merchant, runId)) {
             return false;
         }
-        return jdbc.sql("""
-                SELECT 1 FROM survey_session
-                WHERE merchant_id = :m AND id = :id AND status = 'ACTIVE'
-                  AND starts_at <= clock_timestamp() AND clock_timestamp() < intake_until
-                  AND intake_until - clock_timestamp() >= make_interval(mins => :wait)
-                """).param("m", merchant).param("id", surveyId).param("wait", waitMinutes)
-                .query(Integer.class).optional().isPresent();
+        return business.getSurveyResearchWindow(merchant, surveyId).map(ResearchWindow::acceptsFollowup)
+                .orElse(false);
     }
 
     public boolean alreadyAsked(UUID merchant, UUID runId) {
@@ -82,82 +76,51 @@ public class FollowupService {
         if (!offer(merchant, surveyId, runId, promptVersion)) {
             return Map.of("ok", false, "error", "FOLLOWUP_NOT_AVAILABLE", "tool", "request_followup");
         }
-        String question = args.path("question").asText("").trim();
-        if (question.isEmpty() || question.length() > 240) {
-            return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
-        }
-        List<String> options = new ArrayList<>();
+        String question = args.path("question").asText("");
+        List<String> options = null;
         if (args.has("options") && !args.get("options").isNull()) {
             if (!args.get("options").isArray()) {
                 return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
             }
+            options = new ArrayList<>();
             for (JsonNode option : args.get("options")) {
-                String label = option.asText("").trim();
-                if (label.isEmpty() || label.length() > 160 || options.contains(label)) {
-                    return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
-                }
-                options.add(label);
-            }
-            if (options.size() < 2 || options.size() > 6) {
-                return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
+                options.add(option.asText(""));
             }
         }
-        UUID revisionId;
+        UUID requestedRevision = null;
         if (args.hasNonNull("revisionId")) {
             try {
-                revisionId = UUID.fromString(args.get("revisionId").asText());
+                requestedRevision = UUID.fromString(args.get("revisionId").asText());
             } catch (IllegalArgumentException ex) {
                 return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
             }
-        } else {
-            revisionId = jdbc.sql("""
-                    SELECT revision_id FROM ticket_revision tr
-                    JOIN agent_run r ON r.merchant_id = tr.merchant_id AND r.ticket_id = tr.ticket_id
-                    WHERE r.merchant_id = :m AND r.id = :run
-                    ORDER BY revision_id LIMIT 1
-                    """).param("m", merchant).param("run", runId).query(UUID.class).optional().orElse(null);
         }
-        boolean allowed = revisionId != null && jdbc.sql("""
-                SELECT 1 FROM ticket_revision tr
-                JOIN agent_run r ON r.merchant_id = tr.merchant_id AND r.ticket_id = tr.ticket_id
-                WHERE r.merchant_id = :m AND r.id = :run AND tr.revision_id = :rev
-                """).param("m", merchant).param("run", runId).param("rev", revisionId)
-                .query(Integer.class).optional().isPresent();
-        if (!allowed) {
-            return Map.of("ok", false, "error", "FOLLOWUP_INVALID", "tool", "request_followup");
-        }
+        UUID ticketId = jdbc.sql("SELECT ticket_id FROM agent_run WHERE merchant_id = :m AND id = :run")
+                .param("m", merchant).param("run", runId).query(UUID.class).single();
+        BusinessScope scope = BusinessScope.forRun(jdbc, merchant, surveyId, ticketId, runId, actor);
 
         String operationKey = "followup:" + runId + ":" + turnId + ":" + ordinal;
-        var existing = jdbc.sql("""
-                SELECT id, approval_id, status FROM followup_request
-                WHERE merchant_id = :m AND operation_key = :key
-                """).param("m", merchant).param("key", operationKey)
-                .query((rs, i) -> Map.of(
-                        "id", rs.getObject("id", UUID.class),
-                        "approvalId", rs.getObject("approval_id", UUID.class),
-                        "status", rs.getString("status")))
-                .optional();
-        if (existing.isPresent()) {
+        BusinessPort.FollowupSubmission submitted;
+        try {
+            submitted = business.submitFollowup(scope, question, options, requestedRevision, operationKey);
+        } catch (ApiFailure ex) {
+            String error = "SURVEY_WINDOW_CLOSED".equals(ex.code()) ? "FOLLOWUP_NOT_AVAILABLE" : "FOLLOWUP_INVALID";
+            return Map.of("ok", false, "error", error, "tool", "request_followup");
+        }
+        UUID followupId = submitted.followupId();
+        if (!submitted.created()) {
             Map<String, Object> replay = new LinkedHashMap<>();
             replay.put("ok", true);
-            replay.put("followupId", existing.get().get("id"));
-            replay.put("approvalId", existing.get().get("approvalId"));
-            replay.put("status", existing.get().get("status"));
+            replay.put("followupId", followupId);
+            replay.put("approvalId", jdbc.sql("""
+                    SELECT approval_id FROM followup_request WHERE merchant_id = :m AND id = :id
+                    """).param("m", merchant).param("id", followupId).query(UUID.class).optional().orElse(null));
+            replay.put("status", submitted.status());
             replay.put("paused", true);
             return replay;
         }
 
         releaseHeld(merchant, runId);
-        UUID followupId = UUID.randomUUID();
-        jdbc.sql("""
-                INSERT INTO followup_request
-                (merchant_id, id, survey_id, run_id, question, options_json, revision_id, status, operation_key,
-                 deadline_remaining_ms, paused_at)
-                VALUES (:m, :id, :survey, :run, :question, CAST(:options AS jsonb), :rev, 'PENDING_APPROVAL', :key,
-                        0, clock_timestamp())
-                """).param("m", merchant).param("id", followupId).param("survey", surveyId).param("run", runId)
-                .param("question", question).param("options", options.isEmpty() ? null : write(options))
-                .param("rev", revisionId).param("key", operationKey).update();
         jdbc.sql("""
                 UPDATE followup_request SET deadline_remaining_ms = GREATEST(0,
                     (EXTRACT(EPOCH FROM (r.execution_deadline - clock_timestamp())) * 1000)::bigint)
@@ -166,18 +129,20 @@ public class FollowupService {
                   AND r.merchant_id = followup_request.merchant_id AND r.id = followup_request.run_id
                 """).param("m", merchant).param("id", followupId).update();
 
-        OffsetDateTime intakeUntil = jdbc.sql("""
-                SELECT intake_until FROM survey_session WHERE merchant_id = :m AND id = :id
-                """).param("m", merchant).param("id", surveyId).query(OffsetDateTime.class).single();
+        OffsetDateTime intakeUntil = business.getSurveyResearchWindow(merchant, surveyId)
+                .orElseThrow(ApiFailure::notFound).intakeUntil();
         OffsetDateTime expires = OffsetDateTime.now().plusHours(24);
         if (intakeUntil != null && intakeUntil.isBefore(expires)) {
             expires = intakeUntil;
         }
+        var recorded = followupById(merchant, followupId);
+        String recordedOptions = (String) recorded.get("options");
         Map<String, Object> operation = new LinkedHashMap<>();
         operation.put("followupId", followupId.toString());
-        operation.put("question", question);
-        operation.put("options", options);
-        operation.put("revisionId", revisionId.toString());
+        operation.put("question", recorded.get("question"));
+        operation.put("options", recordedOptions == null || recordedOptions.isBlank() || "null".equals(recordedOptions)
+                ? List.of() : readOptions(recordedOptions));
+        operation.put("revisionId", recorded.get("revisionId").toString());
         var approval = approvals.request(actor, merchant, surveyId, runId, taskId, "FOLLOWUP", operation, expires);
         jdbc.sql("""
                 UPDATE followup_request SET approval_id = :approval
@@ -220,11 +185,8 @@ public class FollowupService {
         if (List.of("CANCELLED", "CANCEL_REQUESTED", "FAILED", "EXPIRED", "SUCCEEDED").contains(runStatus)) {
             return;
         }
-        boolean open = jdbc.sql("""
-                SELECT 1 FROM survey_session
-                WHERE merchant_id = :m AND id = :id AND status = 'ACTIVE'
-                  AND clock_timestamp() < intake_until
-                """).param("m", merchant).param("id", surveyId).query(Integer.class).optional().isPresent();
+        boolean open = business.getSurveyResearchWindow(merchant, surveyId).map(ResearchWindow::intakeOpen)
+                .orElse(false);
         if (!open) {
             jdbc.sql("""
                     UPDATE followup_request SET status = 'CANCELLED'
@@ -234,7 +196,7 @@ public class FollowupService {
             return;
         }
         try {
-            publish(actor, merchant, surveyId, followupId, row);
+            business.publishFollowup(merchant, followupId, actor);
         } catch (RuntimeException ex) {
             jdbc.sql("""
                     UPDATE followup_request SET status = 'PUBLISH_FAILED'
@@ -388,17 +350,28 @@ public class FollowupService {
                 resumed++;
             }
         }
-        List<UUID[]> closed = jdbc.sql("""
-                SELECT f.merchant_id, f.id, f.status
-                FROM followup_request f
-                JOIN survey_session s ON s.merchant_id = f.merchant_id AND s.id = f.survey_id
-                WHERE f.status IN ('PENDING_APPROVAL', 'WAITING')
-                  AND (s.status <> 'ACTIVE' OR clock_timestamp() >= s.intake_until)
-                FOR UPDATE OF f SKIP LOCKED
+        List<UUID[]> pending = jdbc.sql("""
+                SELECT merchant_id, id, survey_id
+                FROM followup_request
+                WHERE status IN ('PENDING_APPROVAL', 'WAITING')
                 """).query((rs, i) -> new UUID[] {
                         rs.getObject("merchant_id", UUID.class),
-                        rs.getObject("id", UUID.class)
+                        rs.getObject("id", UUID.class),
+                        rs.getObject("survey_id", UUID.class)
                 }).list();
+        List<UUID[]> closed = new ArrayList<>();
+        for (UUID[] row : pending) {
+            boolean surveyClosed = business.getSurveyResearchWindow(row[0], row[2])
+                    .map(window -> !window.intakeOpen()).orElse(false);
+            boolean locked = surveyClosed && jdbc.sql("""
+                    SELECT 1 FROM followup_request
+                    WHERE merchant_id = :m AND id = :id AND status IN ('PENDING_APPROVAL', 'WAITING')
+                    FOR UPDATE SKIP LOCKED
+                    """).param("m", row[0]).param("id", row[1]).query(Integer.class).optional().isPresent();
+            if (locked) {
+                closed.add(row);
+            }
+        }
         for (UUID[] row : closed) {
             String status = jdbc.sql("SELECT status FROM followup_request WHERE merchant_id = :m AND id = :id")
                     .param("m", row[0]).param("id", row[1]).query(String.class).optional().orElse("");
@@ -464,60 +437,7 @@ public class FollowupService {
         if (publishedAt == null) {
             return List.of();
         }
-        return jdbc.sql("""
-                SELECT e.id
-                FROM evidence_ref e
-                JOIN feedback_opinion o ON o.merchant_id = e.merchant_id AND o.id = e.source_id
-                JOIN group_message m ON m.merchant_id = o.merchant_id AND m.id = o.message_id
-                WHERE e.merchant_id = :m AND e.survey_id = :survey AND e.visibility = 'ACTIVE'
-                  AND e.source_type = 'FEEDBACK_OPINION'
-                  AND m.received_at > :published
-                ORDER BY e.seq
-                """).param("m", merchant).param("survey", surveyId).param("published", publishedAt)
-                .query(UUID.class).list();
-    }
-
-    private void publish(UUID actor, UUID merchant, UUID surveyId, UUID followupId, Map<String, Object> row) {
-        String optionsJson = (String) row.get("options");
-        UUID revisionId = (UUID) row.get("revisionId");
-        String question = String.valueOf(row.get("question"));
-        if (optionsJson != null && !optionsJson.isBlank() && !"null".equals(optionsJson)) {
-            UUID existingPoll = jdbc.sql("""
-                    SELECT poll_id FROM followup_request WHERE merchant_id = :m AND id = :id
-                    """).param("m", merchant).param("id", followupId).query(UUID.class).optional().orElse(null);
-            if (existingPoll != null) {
-                return;
-            }
-            UUID pollId = UUID.randomUUID();
-            jdbc.sql("""
-                    INSERT INTO survey_poll (merchant_id, survey_id, id, revision_id, kind, question)
-                    VALUES (:m, :survey, :id, :rev, 'FOLLOWUP', :question)
-                    """).param("m", merchant).param("survey", surveyId).param("id", pollId)
-                    .param("rev", revisionId).param("question", question).update();
-            List<String> options = readOptions(optionsJson);
-            int pos = 0;
-            for (String label : options) {
-                jdbc.sql("""
-                        INSERT INTO survey_poll_option (merchant_id, poll_id, id, label, position)
-                        VALUES (:m, :poll, :id, :label, :pos)
-                        """).param("m", merchant).param("poll", pollId).param("id", UUID.randomUUID())
-                        .param("label", label).param("pos", pos++).update();
-            }
-            jdbc.sql("""
-                    UPDATE followup_request SET poll_id = :poll
-                    WHERE merchant_id = :m AND id = :id
-                    """).param("m", merchant).param("id", followupId).param("poll", pollId).update();
-            return;
-        }
-        UUID groupId = jdbc.sql("SELECT group_id FROM survey_session WHERE merchant_id = :m AND id = :id")
-                .param("m", merchant).param("id", surveyId).query(UUID.class).single();
-        UUID clientMsgId = UUID.nameUUIDFromBytes(("followup-message:" + followupId).getBytes(StandardCharsets.UTF_8));
-        var saved = groups.postMessage(actor, merchant, groupId, new PostMessageRequest(
-                clientMsgId, question, List.of(), null, new MessageCard(revisionId)));
-        jdbc.sql("""
-                UPDATE followup_request SET message_id = :message
-                WHERE merchant_id = :m AND id = :id
-                """).param("m", merchant).param("id", followupId).param("message", saved.id()).update();
+        return business.listEvidenceSince(merchant, surveyId, publishedAt);
     }
 
     private boolean resume(UUID merchant, UUID followupId, String reason, String expectedStatus) {
@@ -561,13 +481,11 @@ public class FollowupService {
                 """).param("m", merchant).param("id", UUID.randomUUID()).param("survey", surveyId)
                 .param("run", runId).param("key", commandKey).update();
 
-        String surveyStatus = jdbc.sql("""
-                SELECT status FROM survey_session WHERE merchant_id = :m AND id = :id
-                """).param("m", merchant).param("id", surveyId).query(String.class).single();
-        OffsetDateTime cap = jdbc.sql("""
-                SELECT CASE WHEN status = 'CLOSING' OR status = 'CLOSED' THEN closing_deadline_at ELSE intake_until END
-                FROM survey_session WHERE merchant_id = :m AND id = :id
-                """).param("m", merchant).param("id", surveyId).query(OffsetDateTime.class).single();
+        ResearchWindow window = business.getSurveyResearchWindow(merchant, surveyId)
+                .orElseThrow(ApiFailure::notFound);
+        String surveyStatus = window.status();
+        OffsetDateTime cap = "CLOSING".equals(surveyStatus) || "CLOSED".equals(surveyStatus)
+                ? window.closingDeadlineAt() : window.intakeUntil();
         long remaining = ((Number) row.get("remaining")).longValue();
         OffsetDateTime pausedAt = (OffsetDateTime) row.get("pausedAt");
         long pausedMs = pausedAt == null ? 0 : Math.max(0, java.time.Duration.between(pausedAt, OffsetDateTime.now()).toMillis());
@@ -630,39 +548,21 @@ public class FollowupService {
     }
 
     private long feedbackCount(UUID merchant, UUID followupId) {
-        var row = jdbc.sql("""
-                SELECT survey_id, published_at, message_id FROM followup_request
-                WHERE merchant_id = :m AND id = :id
+        return business.countFollowupFeedback(merchant, followupId).total();
+    }
+
+    private Map<String, Object> followupById(UUID merchant, UUID followupId) {
+        return jdbc.sql("""
+                SELECT question, options_json::text AS options, revision_id
+                FROM followup_request WHERE merchant_id = :m AND id = :id
                 """).param("m", merchant).param("id", followupId)
-                .query((rs, i) -> new Object[] {
-                        rs.getObject("survey_id", UUID.class),
-                        rs.getObject("published_at", OffsetDateTime.class),
-                        rs.getObject("message_id", UUID.class)
-                }).optional().orElse(null);
-        if (row == null || row[1] == null) {
-            return 0;
-        }
-        long messages;
-        if (row[2] == null) {
-            messages = jdbc.sql("""
-                    SELECT COUNT(*) FROM group_message
-                    WHERE merchant_id = :m AND survey_id = :survey AND received_at > :published
-                    """).param("m", merchant).param("survey", row[0]).param("published", row[1])
-                    .query(Long.class).single();
-        } else {
-            messages = jdbc.sql("""
-                    SELECT COUNT(*) FROM group_message
-                    WHERE merchant_id = :m AND survey_id = :survey AND received_at > :published
-                      AND id <> :message
-                    """).param("m", merchant).param("survey", row[0]).param("published", row[1])
-                    .param("message", row[2]).query(Long.class).single();
-        }
-        long votes = jdbc.sql("""
-                SELECT COUNT(*) FROM survey_vote
-                WHERE merchant_id = :m AND survey_id = :survey AND created_at > :published
-                """).param("m", merchant).param("survey", row[0]).param("published", row[1])
-                .query(Long.class).single();
-        return messages + votes;
+                .query((rs, i) -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("question", rs.getString("question"));
+                    m.put("options", rs.getString("options"));
+                    m.put("revisionId", rs.getObject("revision_id", UUID.class));
+                    return m;
+                }).single();
     }
 
     private Map<String, Object> followupByApproval(UUID merchant, UUID approvalId) {
