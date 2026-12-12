@@ -1,0 +1,22 @@
+[project]
+name = "craftpilot-platform"
+version = "0.1.0"
+description = "CraftPilot Agent platform: run governance, model/tool gateways and the LangGraph research agent"
+requires-python = ">=3.11"
+dependencies = [
+    "langgraph==1.2.25",
+    "httpx==0.29.0",
+    "fastapi==0.168.0",
+    "uvicorn==0.56.0",
+    "asyncpg==0.32.0",
+    "alembic==1.20.1",
+    "SQLAlchemy==2.1.10",
+    "psycopg[binary]==3.3.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "-q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

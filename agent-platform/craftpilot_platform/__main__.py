@@ -1,0 +1,58 @@
+"""Process entry: the HTTP API and the worker loop in one asyncio process (design 10.1)."""
+
+from __future__ import annotations
+
+import asyncio
+import dataclasses
+import logging
+
+import uvicorn
+
+from .api import create_app
+from .business import BusinessClient
+from .config import Settings
+from .db import create_pool
+from .gateway.mcp import McpClient
+from .gateway.model import OpenAICompatibleChat
+from .governance.tokens import RunTokenService
+from .prompt import PromptRefused, load_research_prompt
+from .worker.loop import Worker
+
+LOG = logging.getLogger("craftpilot_platform")
+
+
+async def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    settings = Settings.from_env()
+    settings.validate()
+    pool = await create_pool(settings.database_url)
+    business = BusinessClient(settings.business_base_url, settings.worker_secret)
+    try:
+        spec = await load_research_prompt(business, pool, settings.expected_prompt_hash)
+    except PromptRefused as refused:
+        await business.aclose()
+        await pool.close()
+        raise SystemExit(f"refusing to start: {refused}") from None
+    LOG.info("research_prompt spec=%s version=%s hash=%s", spec.spec_id, spec.version, spec.content_hash)
+    settings = dataclasses.replace(settings, prompt_version=spec.version)
+    chat = OpenAICompatibleChat(settings.chat_base_url, settings.chat_api_key, settings.chat_model)
+    mcp = McpClient(pool)
+    worker = Worker(pool, settings, RunTokenService(settings.run_token_key), chat, business, spec.instructions,
+                    mcp=mcp)
+    server = uvicorn.Server(uvicorn.Config(create_app(settings, pool, mcp), host=settings.host, port=settings.port,
+                                           log_level="info"))
+    stop = asyncio.Event()
+    worker_task = asyncio.create_task(worker.run_forever(stop))
+    try:
+        await server.serve()
+    finally:
+        stop.set()
+        await worker_task
+        await business.aclose()
+        await chat.aclose()
+        await mcp.aclose()
+        await pool.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
