@@ -4,6 +4,8 @@ import static com.craftpilot.runtime.RuntimeDtos.*;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.platform.AgentPlatformClient;
+import com.craftpilot.runtime.platform.AgentPlatformProperties;
 import com.craftpilot.runtime.trigger.TriggerService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
@@ -129,6 +131,21 @@ public class TicketService {
                 UPDATE agent_run_attempt SET status = 'CANCELLED', updated_at = clock_timestamp()
                 WHERE merchant_id = :m AND ticket_id = :t AND status IN ('PENDING','EXECUTING')
                 """).param("m", merchant).param("t", ticketId).update();
+        // U4-3: an agent-platform run has no Java worker to finish its cancellation; the pointer is cancelled here
+        // (which also refuses the platform's further business calls) and the platform cancel is delivered through
+        // the outbox (OutboxDispatcher retries it until the platform answers)
+        List<UUID> platformRuns = jdbc.sql("""
+                UPDATE agent_run SET status = 'CANCELLED', lease_epoch = lease_epoch + 1, terminal_reason = :reason,
+                       version = version + 1, updated_at = clock_timestamp()
+                WHERE merchant_id = :m AND ticket_id = :t AND workflow_id = :wf
+                  AND status IN ('QUEUED','RUNNING','RECOVERING')
+                RETURNING id
+                """).param("m", merchant).param("t", ticketId).param("reason", request.reason())
+                .param("wf", AgentPlatformProperties.WORKFLOW).query(UUID.class).list();
+        if (!platformRuns.isEmpty()) {
+            outbox.enqueue(merchant, "ticket", ticketId, AgentPlatformClient.CANCEL_EVENT, Map.of(
+                    "ticketId", ticketId, "reason", request.reason(), "idempotencyKey", "ticket-cancel:" + ticketId));
+        }
         jdbc.sql("""
                 UPDATE agent_run SET status = 'CANCEL_REQUESTED', lease_epoch = lease_epoch + 1,
                        terminal_reason = :reason, version = version + 1, updated_at = clock_timestamp()

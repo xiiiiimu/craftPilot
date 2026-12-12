@@ -4,6 +4,7 @@ import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.ledger.OrphanRecovery;
+import com.craftpilot.runtime.platform.AgentPlatformProperties;
 import com.craftpilot.runtime.release.AgentSpecResolver;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -311,11 +312,13 @@ public class ExternalRunService {
         var row = jdbc.sql("""
                 SELECT status, lease_epoch, lease_owner,
                        lease_until > clock_timestamp() AS live,
-                       execution_deadline > clock_timestamp() AS before_deadline
+                       execution_deadline > clock_timestamp() AS before_deadline,
+                       workflow_id
                 FROM agent_run WHERE merchant_id = :m AND id = :id
                 """).param("m", claims.merchantId()).param("id", claims.runId())
                 .query((rs, i) -> new RunState(rs.getString("status"), rs.getLong("lease_epoch"),
-                        rs.getString("lease_owner"), rs.getBoolean("live"), rs.getBoolean("before_deadline")))
+                        rs.getString("lease_owner"), rs.getBoolean("live"), rs.getBoolean("before_deadline"),
+                        rs.getString("workflow_id")))
                 .optional().orElse(null);
         if (row == null) {
             throw ApiFailure.conflict("RUN_NOT_ACTIVE", "Run is not active");
@@ -326,6 +329,11 @@ public class ExternalRunService {
         if (!List.of("RUNNING", "RECOVERING").contains(row.status())) {
             throw ApiFailure.conflict("RUN_NOT_ACTIVE", "Run is not active");
         }
+        if (AgentPlatformProperties.WORKFLOW.equals(row.workflowId())) {
+            // U4-3: the agent platform holds the lease and the deadline of these runs and fences its own workers;
+            // the row here is a pointer, so only its status is checked (the signed token is the platform's word)
+            return;
+        }
         if (row.leaseEpoch() != claims.leaseEpoch() || !claims.workerId().equals(row.leaseOwner()) || !row.live()) {
             throw ApiFailure.conflict("LEASE_FENCE", "Lease is no longer held by this worker");
         }
@@ -335,5 +343,5 @@ public class ExternalRunService {
     }
 
     private record RunState(String status, long leaseEpoch, String leaseOwner, boolean live,
-                            boolean beforeDeadline) {}
+                            boolean beforeDeadline, String workflowId) {}
 }

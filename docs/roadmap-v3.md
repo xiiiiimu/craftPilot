@@ -142,11 +142,11 @@
 
 | # | 内容 | 状态 |
 |---|---|---|
-| U4-0 | **平台设计文档**：目录结构、技术选型（建议 FastAPI + SQLAlchemy Core 或 asyncpg + Alembic，保持手写 SQL 的风格）、数据库表（Run、Task、Turn、上下文快照、检查点、事件、工具调用、预算预留、账本、审批状态）、租约与 epoch、领取方式（`FOR UPDATE SKIP LOCKED`）、心跳、孤儿恢复、模型网关（预留 → 调用 → 结算，幂等键）、工具网关（经 U3 的 HTTP 接口）、答案校验（证据校验经业务接口）、LangGraph checkpointer 的使用方式与幂等要求。**确认后才写代码** | ⬜ |
-| U4-1 | 治理部分：Run 生命周期、租约与 epoch fencing、心跳、预算预留与结算、孤儿恢复、模型网关、工具网关、答案四道校验。每一项都从 Java 现有测试中挑出对应的场景，用 pytest 重写（数据库用 Testcontainers 的 Postgres） | ⬜ |
-| U4-2 | 推理部分：在现有 `agent-py` 的基础上，LangGraph 图与 Java `legacy` 上下文等价（含 S4 的 4-A 修复：纠正轮回放完整答案、tool 消息配对）。用桩模型逐轮比对两边的上下文，排除桩随机性后必须一致 | ⬜ |
-| U4-3 | 业务侧接入：研究请求发给 Agent 平台；Java 的工作流选择新增 `agent-platform`，默认仍为 Java | ⬜ |
-| U4-4 | 恢复测试：中途强杀平台进程、旧 epoch 被拒、取消、幂等重试，沿用 S3 的对账规则（无遗留预留、每次模型调用恰好一行账本、Run 花费等于账本合计、无工具重复执行） | ⬜ |
+| U4-0 | **平台设计文档**：目录结构、技术选型（建议 FastAPI + SQLAlchemy Core 或 asyncpg + Alembic，保持手写 SQL 的风格）、数据库表（Run、Task、Turn、上下文快照、检查点、事件、工具调用、预算预留、账本、审批状态）、租约与 epoch、领取方式（`FOR UPDATE SKIP LOCKED`）、心跳、孤儿恢复、模型网关（预留 → 调用 → 结算，幂等键）、工具网关（经 U3 的 HTTP 接口）、答案校验（证据校验经业务接口）、LangGraph checkpointer 的使用方式与幂等要求。**确认后才写代码** | ✅ |
+| U4-1 | 治理部分：Run 生命周期、租约与 epoch fencing、心跳、预算预留与结算、孤儿恢复、模型网关、工具网关、答案四道校验。每一项都从 Java 现有测试中挑出对应的场景，用 pytest 重写（数据库用 Testcontainers 的 Postgres） | ✅ |
+| U4-2 | 推理部分：在现有 `agent-py` 的基础上，LangGraph 图与 Java `legacy` 上下文等价（含 S4 的 4-A 修复：纠正轮回放完整答案、tool 消息配对）。用桩模型逐轮比对两边的上下文，排除桩随机性后必须一致 | ✅ |
+| U4-3 | 业务侧接入：研究请求发给 Agent 平台；Java 的工作流选择新增 `agent-platform`，默认仍为 Java | ✅ |
+| U4-4 | 恢复测试：中途强杀平台进程、旧 epoch 被拒、取消、幂等重试，沿用 S3 的对账规则（无遗留预留、每次模型调用恰好一行账本、Run 花费等于账本合计、无工具重复执行） | ✅ |
 | U4-5 | **迁移验收评测**：dev v3 全量、repeats=3，Java Runtime vs Agent 平台，按下方标准判定 | ⬜ |
 | U4-6 | 通过后：默认切到 Agent 平台；本地启动脚本同时启动平台；README 和架构文档改为新架构。**改变部署方式，切换前单独确认** | ⬜ |
 

@@ -1,0 +1,722 @@
+{
+ "instructions": "You are CraftPilot research agent. Use only provided tools.",
+ "task": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs.",
+ "cases": [
+  {
+   "name": "first-turn",
+   "turns": [],
+   "expected": [
+    {
+     "role": "system",
+     "content": "You are CraftPilot research agent. Use only provided tools."
+    },
+    {
+     "role": "user",
+     "content": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs."
+    }
+   ]
+  },
+  {
+   "name": "multi-turn-transcript",
+   "turns": [
+    {
+     "turnNo": 1,
+     "summary": "先看统计和证据",
+     "content": "先看统计和证据",
+     "toolsJson": "[{\"id\": \"call_a\", \"name\": \"survey_get_stats\", \"arguments\": \"{\\\"revisionId\\\":\\\"10000000-0000-4000-8000-000000000001\\\"}\", \"ordinal\": 0}, {\"id\": \"call_b\", \"name\": \"evidence_search\", \"arguments\": \"{\\\"revisionId\\\":\\\"10000000-0000-4000-8000-000000000001\\\",\\\"query\\\":\\\"做工 质量\\\"}\", \"ordinal\": 1}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "survey_get_stats",
+       "status": "SUCCEEDED",
+       "args": "{\"revisionId\":\"10000000-0000-4000-8000-000000000001\"}",
+       "body": "{\"polls\": [], \"openIssues\": 1}"
+      },
+      {
+       "ordinal": 1,
+       "toolName": "evidence_search",
+       "status": "SUCCEEDED",
+       "args": "{\"revisionId\":\"10000000-0000-4000-8000-000000000001\",\"query\":\"做工 质量\"}",
+       "body": "{\"hits\": [{\"score\": 0.5, \"summary\": \"做工很好\", \"evidenceId\": \"e0000000-0000-4000-8000-000000000001\"}], \"retrievalMode\": \"hybrid\"}"
+      }
+     ]
+    },
+    {
+     "turnNo": 2,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"call_c\", \"name\": \"vision_get_comparison\", \"arguments\": \"{\\\"comparisonId\\\":\\\"e0000000-0000-4000-8000-000000000001\\\"}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "vision_get_comparison",
+       "status": "FAILED_FINAL",
+       "args": "{}",
+       "body": "{\"ok\": false, \"tool\": \"vision_get_comparison\", \"error\": \"NOT_FOUND\"}"
+      }
+     ]
+    },
+    {
+     "turnNo": 3,
+     "summary": "{\"recommendation\": \"REVISE\", \"summary\": \"做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做",
+     "content": "{\"recommendation\": \"REVISE\", \"summary\": \"做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工\", \"evidenceIds\": [\"e0000000-0000-4000-8000-000000000001\"]}",
+     "toolsJson": "[]",
+     "feedback": "The answer says REVISE but the poll favours the sample; re-check and answer again.",
+     "results": []
+    },
+    {
+     "turnNo": 4,
+     "summary": "null",
+     "content": null,
+     "toolsJson": "[{\"id\": \"call_d\", \"name\": \"evidence_verify\", \"arguments\": \"{\\\"evidenceId\\\":\\\"e0000000-0000-4000-8000-000000000001\\\"}\", \"ordinal\": 0}, {\"id\": \"call_e\", \"name\": \"sample_get_snapshot\", \"arguments\": \"{\\\"revisionId\\\":\\\"10000000-0000-4000-8000-000000000001\\\"}\", \"ordinal\": 1}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "evidence_verify",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"valid\": true, \"validIds\": [\"e0000000-0000-4000-8000-000000000001\"], \"evidenceId\": \"e0000000-0000-4000-8000-000000000001\", \"invalidIds\": []}"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "system",
+     "content": "You are CraftPilot research agent. Use only provided tools."
+    },
+    {
+     "role": "user",
+     "content": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs."
+    },
+    {
+     "role": "assistant",
+     "content": "先看统计和证据",
+     "tool_calls": [
+      {
+       "id": "call_a",
+       "type": "function",
+       "function": {
+        "name": "survey_get_stats",
+        "arguments": "{\"revisionId\":\"10000000-0000-4000-8000-000000000001\"}"
+       }
+      },
+      {
+       "id": "call_b",
+       "type": "function",
+       "function": {
+        "name": "evidence_search",
+        "arguments": "{\"revisionId\":\"10000000-0000-4000-8000-000000000001\",\"query\":\"做工 质量\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_a",
+     "content": "{\"polls\": [], \"openIssues\": 1}"
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_b",
+     "content": "{\"hits\": [{\"score\": 0.5, \"summary\": \"做工很好\", \"evidenceId\": \"e0000000-0000-4000-8000-000000000001\"}], \"retrievalMode\": \"hybrid\"}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_c",
+       "type": "function",
+       "function": {
+        "name": "vision_get_comparison",
+        "arguments": "{\"comparisonId\":\"e0000000-0000-4000-8000-000000000001\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_c",
+     "content": "{\"ok\": false, \"tool\": \"vision_get_comparison\", \"error\": \"NOT_FOUND\"}"
+    },
+    {
+     "role": "assistant",
+     "content": "{\"recommendation\": \"REVISE\", \"summary\": \"做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工做工\", \"evidenceIds\": [\"e0000000-0000-4000-8000-000000000001\"]}"
+    },
+    {
+     "role": "user",
+     "content": "The answer says REVISE but the poll favours the sample; re-check and answer again."
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "call_d",
+       "type": "function",
+       "function": {
+        "name": "evidence_verify",
+        "arguments": "{\"evidenceId\":\"e0000000-0000-4000-8000-000000000001\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_d",
+     "content": "{\"valid\": true, \"validIds\": [\"e0000000-0000-4000-8000-000000000001\"], \"evidenceId\": \"e0000000-0000-4000-8000-000000000001\", \"invalidIds\": []}"
+    }
+   ]
+  },
+  {
+   "name": "window-keeps-last-six",
+   "turns": [
+    {
+     "turnNo": 1,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c1\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 1}"
+      }
+     ]
+    },
+    {
+     "turnNo": 2,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c2\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 2}"
+      }
+     ]
+    },
+    {
+     "turnNo": 3,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c3\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 3}"
+      }
+     ]
+    },
+    {
+     "turnNo": 4,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c4\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 4}"
+      }
+     ]
+    },
+    {
+     "turnNo": 5,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c5\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 5}"
+      }
+     ]
+    },
+    {
+     "turnNo": 6,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c6\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 6}"
+      }
+     ]
+    },
+    {
+     "turnNo": 7,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c7\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 7}"
+      }
+     ]
+    },
+    {
+     "turnNo": 8,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c8\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 8}"
+      }
+     ]
+    },
+    {
+     "turnNo": 9,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"c9\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"n\": 9}"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "system",
+     "content": "You are CraftPilot research agent. Use only provided tools."
+    },
+    {
+     "role": "user",
+     "content": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs."
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c4",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c4",
+     "content": "{\"n\": 4}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c5",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c5",
+     "content": "{\"n\": 5}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c6",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c6",
+     "content": "{\"n\": 6}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c7",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c7",
+     "content": "{\"n\": 7}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c8",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c8",
+     "content": "{\"n\": 8}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "c9",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "c9",
+     "content": "{\"n\": 9}"
+    }
+   ]
+  },
+  {
+   "name": "blank-texts-left-out",
+   "turns": [
+    {
+     "turnNo": 1,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"b1\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{}"
+      }
+     ]
+    },
+    {
+     "turnNo": 2,
+     "summary": "",
+     "content": "",
+     "toolsJson": "[{\"id\": \"b2\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{}"
+      }
+     ]
+    },
+    {
+     "turnNo": 3,
+     "summary": "  ",
+     "content": "  ",
+     "toolsJson": "[{\"id\": \"b3\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{}"
+      }
+     ]
+    },
+    {
+     "turnNo": 4,
+     "summary": "null",
+     "content": "null",
+     "toolsJson": "[{\"id\": \"b4\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{}"
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "system",
+     "content": "You are CraftPilot research agent. Use only provided tools."
+    },
+    {
+     "role": "user",
+     "content": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs."
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "b1",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "b1",
+     "content": "{}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "b2",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "b2",
+     "content": "{}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "b3",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "b3",
+     "content": "{}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "b4",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "b4",
+     "content": "{}"
+    }
+   ]
+  },
+  {
+   "name": "unanswered-and-unreadable",
+   "turns": [
+    {
+     "turnNo": 1,
+     "summary": "planning",
+     "content": "planning",
+     "toolsJson": "[{\"id\": \"p1\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": []
+    },
+    {
+     "turnNo": 2,
+     "summary": "looking",
+     "content": "looking",
+     "toolsJson": "[not json",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{}"
+      }
+     ]
+    },
+    {
+     "turnNo": 3,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"d1\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"a\": 1}"
+      },
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": "{\"a\": 2}"
+      }
+     ]
+    },
+    {
+     "turnNo": 4,
+     "summary": "final",
+     "content": "final",
+     "toolsJson": null,
+     "feedback": null,
+     "results": []
+    },
+    {
+     "turnNo": 5,
+     "summary": null,
+     "content": null,
+     "toolsJson": "[{\"id\": \"n1\", \"name\": \"t\", \"arguments\": \"{}\", \"ordinal\": 0}]",
+     "feedback": null,
+     "results": [
+      {
+       "ordinal": 0,
+       "toolName": "t",
+       "status": "SUCCEEDED",
+       "args": "{}",
+       "body": null
+      }
+     ]
+    }
+   ],
+   "expected": [
+    {
+     "role": "system",
+     "content": "You are CraftPilot research agent. Use only provided tools."
+    },
+    {
+     "role": "user",
+     "content": "Survey 00000000-0000-4000-8000-0000000000bb objective: 春季新款收纳包. Authorized revisions: [10000000-0000-4000-8000-000000000001, 20000000-0000-4000-8000-000000000002]. Active evidence count: 3. Open feedback issues: 1. Use tools to inspect evidence before concluding. Cite only verified evidence IDs."
+    },
+    {
+     "role": "assistant",
+     "content": "planning"
+    },
+    {
+     "role": "assistant",
+     "content": "looking"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "d1",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "d1",
+     "content": "{\"a\": 1}"
+    },
+    {
+     "role": "assistant",
+     "tool_calls": [
+      {
+       "id": "n1",
+       "type": "function",
+       "function": {
+        "name": "t",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "n1",
+     "content": "{}"
+    }
+   ]
+  }
+ ]
+}

@@ -3,6 +3,9 @@ package com.craftpilot.runtime.api;
 import static com.craftpilot.runtime.RuntimeDtos.*;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.platform.AgentPlatformClient;
+import com.craftpilot.runtime.platform.AgentPlatformProperties;
 import com.craftpilot.tenant.TenantAccess;
 import java.util.List;
 import java.util.Map;
@@ -18,14 +21,17 @@ public class RuntimeQueryService {
     private final TenantAccess tenant;
     private final ObjectMapper mapper;
     private final com.craftpilot.runtime.followup.FollowupService followups;
+    private final OutboxWriter outbox;
 
     public RuntimeQueryService(JdbcClient jdbc, TenantAccess tenant, ObjectMapper mapper,
                                @org.springframework.context.annotation.Lazy
-                               com.craftpilot.runtime.followup.FollowupService followups) {
+                               com.craftpilot.runtime.followup.FollowupService followups,
+                               OutboxWriter outbox) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.mapper = mapper;
         this.followups = followups;
+        this.outbox = outbox;
     }
 
     public void requireRunAccess(UUID actor, UUID merchant, UUID runId) {
@@ -149,12 +155,21 @@ public class RuntimeQueryService {
         if (List.of("SUCCEEDED", "FAILED", "CANCELLED", "EXPIRED").contains(current.status())) {
             return current;
         }
-        jdbc.sql("""
-                UPDATE agent_run SET status = 'CANCEL_REQUESTED', lease_epoch = lease_epoch + 1,
+        // U4-3: an agent-platform pointer has no Java worker to finish the cancellation; it is cancelled here and
+        // the platform cancel is delivered through the outbox (OutboxDispatcher retries it)
+        var platformTicket = jdbc.sql("""
+                UPDATE agent_run SET status = CASE WHEN workflow_id = :wf THEN 'CANCELLED' ELSE 'CANCEL_REQUESTED' END,
+                       lease_epoch = lease_epoch + 1,
                        terminal_reason = :reason, version = version + 1, updated_at = clock_timestamp()
                 WHERE merchant_id = :m AND id = :id AND version = :v
+                RETURNING CASE WHEN workflow_id = :wf THEN ticket_id END AS ticket_id
                 """).param("m", merchant).param("id", runId).param("v", request.expectedVersion())
-                .param("reason", request.reason()).update();
+                .param("reason", request.reason()).param("wf", AgentPlatformProperties.WORKFLOW)
+                .query((rs, i) -> java.util.Optional.ofNullable(rs.getObject("ticket_id", UUID.class)))
+                .optional().flatMap(t -> t);
+        platformTicket.ifPresent(ticket -> outbox.enqueue(merchant, "agent_run", runId,
+                AgentPlatformClient.CANCEL_EVENT, Map.of("ticketId", ticket, "reason", request.reason(),
+                        "idempotencyKey", "run-cancel:" + runId)));
         followups.onCancelled(merchant, runId);
         return getRun(actor, merchant, runId);
     }

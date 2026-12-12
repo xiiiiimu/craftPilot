@@ -119,6 +119,15 @@ public class InternalBusinessController {
         return Map.of("items", business.listActiveMemory(scope(token).merchantId()));
     }
 
+    /** U4-3: the counts in the research task message (active evidence, open issues) of the token's survey. */
+    @PostMapping("/survey:counts")
+    Map<String, Object> surveyCounts(@RequestHeader(name = InternalWorkerController.RUN_TOKEN, required = false)
+                                     String token) {
+        BusinessScope scope = scope(token);
+        BusinessPort.ResearchCounts counts = business.researchContextCounts(scope.merchantId(), scope.surveyId());
+        return Map.of("activeEvidence", counts.activeEvidence(), "openIssues", counts.openIssues());
+    }
+
     @GetMapping("/surveys/{surveyId}/window")
     BusinessPort.ResearchWindow window(@RequestHeader(name = InternalWorkerController.RUN_TOKEN, required = false)
                                        String token, @PathVariable UUID surveyId) {
