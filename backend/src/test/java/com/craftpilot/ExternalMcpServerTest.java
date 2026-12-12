@@ -398,7 +398,7 @@ class ExternalMcpServerTest {
         RunTokenClaims claims = tokens.verify(a.token());
         String expired = tokens.issue(new RunTokenClaims(claims.merchantId(), claims.runId(), claims.surveyId(),
                 claims.ticketId(), claims.taskId(), claims.leaseEpoch(), claims.workerId(),
-                Instant.now().minusSeconds(1).toEpochMilli()));
+                Instant.now().minusSeconds(1).toEpochMilli(), claims.revisionIds()));
 
         Reply rejected = toolsCall(expired, session, "survey_get_stats", Map.of("revisionId", fixture.revision),
                 "t1_stats");
@@ -408,7 +408,7 @@ class ExternalMcpServerTest {
         // clock skew: the token still looks valid, but the run moved on to epoch 2
         String stretched = tokens.issue(new RunTokenClaims(claims.merchantId(), claims.runId(), claims.surveyId(),
                 claims.ticketId(), claims.taskId(), claims.leaseEpoch(), claims.workerId(),
-                Instant.now().plusSeconds(3600).toEpochMilli()));
+                Instant.now().plusSeconds(3600).toEpochMilli(), claims.revisionIds()));
         expireLease(a.run());
         assertThat(claim("lg-b").status()).isEqualTo(200);
         Reply fenced = toolsCall(stretched, session, "survey_get_stats", Map.of("revisionId", fixture.revision),

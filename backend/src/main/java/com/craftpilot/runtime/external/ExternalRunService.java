@@ -200,7 +200,7 @@ public class ExternalRunService {
         AgentSpecResolver.ResolvedSpec spec = specs.research();
 
         String token = tokens.issue(new RunTokenClaims(m, claimed.runId(), claimed.surveyId(), claimed.ticketId(),
-                taskId, claimed.leaseEpoch(), workerId, claimed.leaseUntil().toInstant().toEpochMilli()));
+                taskId, claimed.leaseEpoch(), workerId, claimed.leaseUntil().toInstant().toEpochMilli(), revisions));
         checkpoints.appendEvent(m, claimed.surveyId(), claimed.runId(), "EXTERNAL_WORKER_CLAIMED", Map.of(
                 "workerId", workerId, "leaseEpoch", claimed.leaseEpoch(), "status", claimed.status()));
         LOG.info("external_run_claimed run={} worker={} epoch={} status={}", claimed.runId(), workerId,
@@ -265,7 +265,7 @@ public class ExternalRunService {
         }
         String renewed = tokens.issue(new RunTokenClaims(claims.merchantId(), claims.runId(), claims.surveyId(),
                 claims.ticketId(), claims.taskId(), claims.leaseEpoch(), claims.workerId(),
-                until.toInstant().toEpochMilli()));
+                until.toInstant().toEpochMilli(), claims.revisionIds()));
         return Map.of("leaseUntil", until.toInstant(), "runToken", renewed);
     }
 
