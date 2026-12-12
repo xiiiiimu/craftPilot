@@ -36,6 +36,12 @@ public class OrphanRecovery {
 
     /** Run inside the transaction that claimed {@code runId} as RECOVERING (the run row is locked). */
     public void recover(UUID merchant, UUID surveyId, UUID runId, long newEpoch) {
+        String status = jdbc.sql("""
+                SELECT status FROM agent_run WHERE merchant_id = :m AND id = :run
+                """).param("m", merchant).param("run", runId).query(String.class).optional().orElse("");
+        if ("WAITING_FOLLOWUP".equals(status) || "WAITING_APPROVAL".equals(status)) {
+            return;
+        }
         int turns = jdbc.sql("""
                 UPDATE agent_turn SET status = 'ABANDONED', completed_at = clock_timestamp()
                 WHERE merchant_id = :m AND run_id = :run AND status = 'REQUESTED'

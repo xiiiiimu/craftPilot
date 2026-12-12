@@ -67,6 +67,7 @@ public class AgentLoop {
     private final FinalAnswerRepair repair;
     private final MemoryService memory;
     private final MerchantDecisionService decisions;
+    private final com.craftpilot.runtime.followup.FollowupService followups;
     private final boolean structuredFinalOutput;
     private final boolean finalParseRepair;
     private final boolean researchMemory;
@@ -86,6 +87,7 @@ public class AgentLoop {
                      CheckpointService checkpoints, FinalAnswerValidator validator, RuntimeMetrics metrics,
                      AgentSpecResolver specs, FinalAnswerRepair repair, MemoryService memory,
                      MerchantDecisionService decisions,
+                     com.craftpilot.runtime.followup.FollowupService followups,
                      @Value("${craftpilot.runtime.structured-final-output:false}") boolean structuredFinalOutput,
                      @Value("${craftpilot.runtime.context-mode:legacy}") String contextMode,
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
@@ -107,6 +109,7 @@ public class AgentLoop {
         this.repair = repair;
         this.memory = memory;
         this.decisions = decisions;
+        this.followups = followups;
         this.structuredFinalOutput = structuredFinalOutput;
         this.contextMode = ContextBuilder.contextMode(contextMode);
         this.turnAwareness = turnAwareness;
@@ -155,7 +158,7 @@ public class AgentLoop {
             objective = background.toString();
         }
         List<UUID> recordedMemoryIds = memoryIds;
-        List<Map<String, Object>> toolSchemas = tools.toolSchemas();
+        List<Map<String, Object>> toolSchemas = tools.researchToolSchemas(merchant, surveyId, runId);
 
         while (true) {
             if (!ownsLease(merchant, runId, leaseEpoch, lease, "turn-start")) {
@@ -206,6 +209,11 @@ public class AgentLoop {
                 return;
             }
             List<Map<String, Object>> messages = context.messages();
+            String resumeNotice = followups.resumeNotice(merchant, runId);
+            if (resumeNotice != null) {
+                messages = new ArrayList<>(messages);
+                messages.add(Map.of("role", "user", "content", resumeNotice));
+            }
             if (notice != null && !LayeredContext.MODE.equals(contextMode)) {
                 messages = new ArrayList<>(messages);
                 messages.add(Map.of("role", "user", "content", notice));
@@ -336,7 +344,9 @@ public class AgentLoop {
                     "RESPONSE_COMMITTED", Map.of("turnId", turnId, "toolCalls", toolBatch.size()));
 
             if (!infer.toolCalls().isEmpty()) {
-                if (tools.parallelReadonly() && infer.toolCalls().size() > 1) {
+                boolean followupCall = infer.toolCalls().stream()
+                        .anyMatch(call -> "request_followup".equals(call.toolName()));
+                if (tools.parallelReadonly() && infer.toolCalls().size() > 1 && !followupCall) {
                     if (!ownsLease(merchant, runId, leaseEpoch, lease, "before-tool")
                             || isCancelRequested(merchant, runId)) {
                         return;
@@ -353,6 +363,9 @@ public class AgentLoop {
                                 "tool", batch.get(i).toolName(), "ordinal", batch.get(i).ordinal(),
                                 "keys", results.get(i).keySet()));
                     }
+                    if (paused(merchant, runId)) {
+                        return;
+                    }
                     continue;
                 }
                 for (ToolCall call : infer.toolCalls()) {
@@ -366,6 +379,9 @@ public class AgentLoop {
                     checkpoints.appendEvent(merchant, surveyId, runId, "TOOL_RESULT", Map.of(
                             "tool", call.toolName(), "ordinal", call.ordinal(),
                             "keys", result.keySet()));
+                    if (paused(merchant, runId)) {
+                        return;
+                    }
                 }
                 continue;
             }
@@ -528,6 +544,13 @@ public class AgentLoop {
                 """).param("m", merchant).param("t", ticketId).query(UUID.class).single();
         decisions.requestDecision(actor, merchant, surveyId, runId, reportId, revisionId,
                 String.valueOf(output.get("recommendation")));
+    }
+
+    private boolean paused(UUID merchant, UUID runId) {
+        return jdbc.sql("SELECT status FROM agent_run WHERE merchant_id = :m AND id = :run")
+                .param("m", merchant).param("run", runId).query(String.class).optional()
+                .map(status -> "WAITING_APPROVAL".equals(status) || "WAITING_FOLLOWUP".equals(status))
+                .orElse(false);
     }
 
     private boolean isTerminal(UUID merchant, UUID runId) {

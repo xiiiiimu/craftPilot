@@ -41,7 +41,7 @@ public class BudgetService {
                 """).param("m", merchant).param("id", runId).query((rs, i) -> MapRow.from(rs))
                 .optional().orElseThrow(ApiFailure::notFound);
         if (List.of("CANCELLED", "CANCEL_REQUESTED", "SUCCEEDED", "FAILED", "EXPIRED",
-                "WAITING_APPROVAL", "PAUSED").contains(row.status())) {
+                "WAITING_APPROVAL", "WAITING_FOLLOWUP", "PAUSED").contains(row.status())) {
             throw ApiFailure.conflict("RUN_TERMINAL", "Run is not accepting new spend");
         }
         if (row.tokensUsed() + tokens > row.tokenBudget()) {

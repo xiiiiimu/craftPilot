@@ -2,6 +2,7 @@ package com.craftpilot.runtime.hitl;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
+import com.craftpilot.runtime.followup.FollowupService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,13 +24,15 @@ public class ApprovalService {
     private final ObjectMapper mapper;
     private final TenantAccess tenant;
     private final CheckpointService checkpoints;
+    private final FollowupService followups;
 
     public ApprovalService(JdbcClient jdbc, ObjectMapper mapper, TenantAccess tenant,
-                           CheckpointService checkpoints) {
+                           CheckpointService checkpoints, @Lazy FollowupService followups) {
         this.jdbc = jdbc;
         this.mapper = mapper;
         this.tenant = tenant;
         this.checkpoints = checkpoints;
+        this.followups = followups;
     }
 
     public record ApprovalView(UUID id, String status, String kind, String operationDigest, long version,
@@ -128,6 +132,9 @@ public class ApprovalService {
                     """).param("m", merchant).param("id", approvalId).update();
             checkpoints.appendEvent(merchant, (UUID) row.get("surveyId"), (UUID) row.get("runId"),
                     "APPROVAL_EXPIRED", Map.of("approvalId", approvalId));
+            if ("FOLLOWUP".equals(row.get("kind"))) {
+                followups.onExpired(merchant, approvalId);
+            }
             return get(merchant, approvalId);
         }
         if (((Number) row.get("version")).longValue() != expectedVersion) {
@@ -143,7 +150,8 @@ public class ApprovalService {
                 .param("v", expectedVersion).update();
         UUID runId = (UUID) row.get("runId");
         UUID surveyId = (UUID) row.get("surveyId");
-        if (!approve) {
+        boolean followup = "FOLLOWUP".equals(row.get("kind"));
+        if (!approve && !followup) {
             jdbc.sql("""
                     UPDATE agent_run SET status = 'FAILED', terminal_reason = 'APPROVAL_REJECTED',
                            version = version + 1, updated_at = clock_timestamp()
@@ -152,6 +160,11 @@ public class ApprovalService {
         }
         checkpoints.appendEvent(merchant, surveyId, runId, "APPROVAL_" + status, Map.of(
                 "approvalId", approvalId, "actor", actor));
+        if (followup && approve) {
+            followups.onApproved(actor, merchant, approvalId);
+        } else if (followup) {
+            followups.onRejected(merchant, approvalId);
+        }
         return get(merchant, approvalId);
     }
 

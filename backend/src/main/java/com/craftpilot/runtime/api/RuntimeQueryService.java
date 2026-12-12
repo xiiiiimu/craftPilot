@@ -17,11 +17,15 @@ public class RuntimeQueryService {
     private final JdbcClient jdbc;
     private final TenantAccess tenant;
     private final ObjectMapper mapper;
+    private final com.craftpilot.runtime.followup.FollowupService followups;
 
-    public RuntimeQueryService(JdbcClient jdbc, TenantAccess tenant, ObjectMapper mapper) {
+    public RuntimeQueryService(JdbcClient jdbc, TenantAccess tenant, ObjectMapper mapper,
+                               @org.springframework.context.annotation.Lazy
+                               com.craftpilot.runtime.followup.FollowupService followups) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.mapper = mapper;
+        this.followups = followups;
     }
 
     public void requireRunAccess(UUID actor, UUID merchant, UUID runId) {
@@ -151,6 +155,7 @@ public class RuntimeQueryService {
                 WHERE merchant_id = :m AND id = :id AND version = :v
                 """).param("m", merchant).param("id", runId).param("v", request.expectedVersion())
                 .param("reason", request.reason()).update();
+        followups.onCancelled(merchant, runId);
         return getRun(actor, merchant, runId);
     }
 
