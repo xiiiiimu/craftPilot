@@ -11,11 +11,16 @@ import com.craftpilot.runtime.mcp.McpClient;
 import com.craftpilot.runtime.model.ChatModelGateway;
 import com.craftpilot.runtime.model.ChatPricing;
 import com.craftpilot.runtime.release.AgentSpecResolver;
+import com.craftpilot.runtime.tool.ToolBroker;
 import com.craftpilot.runtime.release.RuntimeVersions;
 import com.craftpilot.runtime.worker.RunWorker;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,6 +35,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.net.ServerSocket;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.Duration;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -76,10 +86,10 @@ import tools.jackson.databind.ObjectMapper;
  * {@code eval.dataset} (default {@code v1}; selects {@code eval/*-<version>.json}).
  *
  * <p>{@code eval.path} picks the agent loop: {@code java} (default, {@code AgentLoop} driven by {@code RunWorker} in
- * this JVM) or {@code lg} (tickets use the {@code launch-research-lg} workflow and the LangGraph worker in
- * {@code agent-py/} runs as a child process against the management port, see {@link LgWorkerProcess}). Everything
- * else (cases, stubs, budget, the CSV columns) is the same, so two output directories compare directly;
- * {@code eval-meta.json} records the path under {@code settings.path}.
+ * this JVM), {@code lg} (tickets use {@code launch-research-lg} and {@link LgWorkerProcess}), {@code platform}
+ * ({@code agent-platform} workflow and {@link AgentPlatformProcess}), or {@code compare} (each case×repeat runs
+ * java then platform interleaved under one cost cap). Each row includes a {@code path} column ({@code java|platform|lg});
+ * {@code eval-meta.json} records the configured path under {@code settings.path}.
  *
  * <p>Live mode calls the real chat and embedding providers configured by {@code CRAFTPILOT_CHAT_*} /
  * {@code CRAFTPILOT_OPENAI_*} (environment or {@code .env}); MCP stays on the local stub server. It refuses to start
@@ -109,6 +119,11 @@ class EvalRunnerTest {
     private static final String WORKER_SECRET = secret();
     private static final String RUN_TOKEN_KEY = secret();
     static final String LG_WORKFLOW = "launch-research-lg";
+    static final String PLATFORM_WORKFLOW = "agent-platform";
+    private static final int AGENT_PLATFORM_PORT = reservePort();
+    static final String PLATFORM_API_SECRET = secret();
+    /** {@code -Deval.smokeChecks=true}: publish / ledger / SSE checks after succeeded research runs. */
+    static final boolean SMOKE_CHECKS = Boolean.parseBoolean(System.getProperty("eval.smokeChecks", "false"));
     /** eval.path=lg: how long one run may take before the evaluation gives up on the worker. */
     static final long LG_RUN_TIMEOUT_MS = Long.parseLong(System.getProperty("eval.lgRunTimeoutSeconds", "300")) * 1000;
     /**
@@ -126,6 +141,7 @@ class EvalRunnerTest {
     private int workerGeneration = 1;
 
     private static final EvalStubServers STUBS = new EvalStubServers(STUB_LATENCY_MS);
+    static JdbcClient agentJdbc;
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
@@ -185,7 +201,7 @@ class EvalRunnerTest {
         config.add("craftpilot.runtime.research-memory", () -> u0Switch("eval.researchMemory"));
         config.add("craftpilot.runtime.publish-research-report", () -> u0Switch("eval.publishResearchReport"));
         config.add("craftpilot.runtime.run-event-stream", () -> u0Switch("eval.runEventStream"));
-        config.add("craftpilot.outbox.dispatch-enabled", () -> "false");
+        config.add("craftpilot.outbox.dispatch-enabled", () -> SETTINGS.needsPlatform() ? "true" : "false");
         config.add("craftpilot.runtime.worker-enabled", () -> "false");
         if (!LG_KILL.isEmpty() && (!SETTINGS.lg() || !Set.of("model", "tools").contains(LG_KILL))) {
             throw new IllegalStateException("eval.lgKill must be 'model' or 'tools' and needs eval.path=lg");
@@ -193,13 +209,55 @@ class EvalRunnerTest {
         if (!LG_KILL.isEmpty()) {
             config.add("craftpilot.runtime.lease-seconds", () -> String.valueOf(KILL_LEASE_SECONDS));
         }
-        if (SETTINGS.lg()) {
-            // the management port the LangGraph worker talks to; fresh credentials for every evaluation run
+        if (SETTINGS.needsInternal()) {
             config.add("craftpilot.internal.enabled", () -> "true");
             config.add("craftpilot.internal.port", () -> "0");
             config.add("craftpilot.internal.worker-secret", () -> WORKER_SECRET);
             config.add("craftpilot.internal.run-token-key", () -> RUN_TOKEN_KEY);
         }
+        if (SETTINGS.needsPlatform()) {
+            ensureAgentDatabase();
+            agentJdbc = JdbcClient.create(new DriverManagerDataSource(agentJdbcUrl()));
+            config.add("craftpilot.agent-platform.enabled", () -> "true");
+            config.add("craftpilot.agent-platform.secret", () -> PLATFORM_API_SECRET);
+            config.add("craftpilot.agent-platform.base-url", () -> "http://127.0.0.1:" + AGENT_PLATFORM_PORT);
+        }
+    }
+
+    private static int reservePort() {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (IOException ex) {
+            throw new ExceptionInInitializerError(ex);
+        }
+    }
+
+    private static void ensureAgentDatabase() {
+        try (Connection connection = POSTGRES.createConnection("")) {
+            connection.createStatement().execute("CREATE DATABASE craftpilot_agent");
+        } catch (SQLException ex) {
+            if ("42P04".equals(ex.getSQLState())) {
+                return;
+            }
+            throw new IllegalStateException("cannot create craftpilot_agent database", ex);
+        }
+    }
+
+    static String agentAsyncpgUrl() {
+        return "postgresql://%s:%s@%s:%d/craftpilot_agent".formatted(
+                urlEncode(POSTGRES.getUsername()), urlEncode(POSTGRES.getPassword()),
+                POSTGRES.getHost(), POSTGRES.getMappedPort(5432));
+    }
+
+    private static String agentJdbcUrl() {
+        return "jdbc:postgresql://%s:%d/craftpilot_agent".formatted(
+                POSTGRES.getHost(), POSTGRES.getMappedPort(5432))
+                + "?user=" + urlEncode(POSTGRES.getUsername())
+                + "&password=" + urlEncode(POSTGRES.getPassword());
+    }
+
+    private static String urlEncode(String value) {
+        return java.net.URLEncoder.encode(value, java.nio.charset.StandardCharsets.UTF_8);
     }
 
     private static String secret() {
@@ -220,6 +278,7 @@ class EvalRunnerTest {
     @Autowired ObjectMapper mapper;
     @Autowired ChatPricing pricing;
     @Autowired AgentSpecResolver specs;
+    @Autowired ToolBroker toolBroker;
     @Autowired RuntimeVersions versions;
     @Autowired InternalServer internal;
     @MockitoSpyBean RetrievalService retrieval;
@@ -227,6 +286,7 @@ class EvalRunnerTest {
     @Autowired com.craftpilot.model.EmbeddingClient embeddings;
     @Autowired javax.sql.DataSource dataSource;
     private LgWorkerProcess lgWorker;
+    private AgentPlatformProcess platformProcess;
     private final List<Map<String, Object>> multiReadonlyTurns = new ArrayList<>();
     private final List<Map<String, Object>> memoryChecks = new ArrayList<>();
     /** Spy only to record each response's raw text by model call id; every call still goes to the real gateway. */
@@ -261,6 +321,9 @@ class EvalRunnerTest {
         for (JsonNode c : adversarialCases) {
             plannedRuns += SETTINGS.repeatsFor(c.path("id").asText());
         }
+        if (SETTINGS.compare()) {
+            plannedRuns *= 2;
+        }
         assertThat(plannedRuns).as("eval.cases matched no case ids").isPositive();
         EvalBudget budget = new EvalBudget(SETTINGS.maxCostUsd(), EvalBudget.perRunCeiling(
                 pricing, CHAT_MODEL, RESEARCH_TOKEN_BUDGET, RESEARCH_MAX_TURNS, RESEARCH_MAX_OUTPUT_TOKENS));
@@ -285,9 +348,41 @@ class EvalRunnerTest {
             lgWorker = LgWorkerProcess.start("http://127.0.0.1:" + internal.localPort(), WORKER_SECRET,
                     outDir.resolve("agent-py.log"));
         }
+        if (SETTINGS.needsPlatform()) {
+            var researchSpec = specs.research();
+            var researchTools = toolBroker.researchOpenAiToolSchemas();
+            String toolsHash = toolBroker.openAiToolSchemasHash(researchTools);
+            System.out.printf("eval smoke: research prompt version=%s hash=%s toolsHash=%s tools=%d%n",
+                    researchSpec.version(), researchSpec.contentHash(), toolsHash, researchTools.size());
+            System.out.printf("eval u0: finalParseRepair=%s parallelReadonlyTools=%s researchMemory=%s "
+                            + "publishResearchReport=%s runEventStream=%s followupEnabled=%s%n",
+                    u0Switch("eval.finalParseRepair"), u0Switch("eval.parallelReadonlyTools"),
+                    u0Switch("eval.researchMemory"), u0Switch("eval.publishResearchReport"),
+                    u0Switch("eval.runEventStream"),
+                    environment.getProperty("craftpilot.runtime.followup-enabled", "false"));
+            Map<String, Object> git = EvalOutput.gitDescribe();
+            if (git.get("commit") != null && !String.valueOf(git.get("commit")).isEmpty()
+                    && !"unknown".equals(git.get("commit"))) {
+                System.out.printf("eval git: %s dirty=%s%n", git.get("commit"), git.get("dirty"));
+            }
+            String chatBase = SETTINGS.live() ? SETTINGS.chatBaseUrl() : STUBS.chatBaseUrl();
+            String chatKey = SETTINGS.live() ? SETTINGS.chatKey() : "stub";
+            platformProcess = AgentPlatformProcess.start(
+                    "http://127.0.0.1:" + internal.localPort(),
+                    WORKER_SECRET, RUN_TOKEN_KEY, PLATFORM_API_SECRET, agentAsyncpgUrl(),
+                    chatBase, chatKey, CHAT_MODEL, researchSpec.contentHash(), toolsHash,
+                    "127.0.0.1", AGENT_PLATFORM_PORT, outDir.resolve("agent-platform.log"),
+                    Boolean.parseBoolean(u0Switch("eval.finalParseRepair")),
+                    Boolean.parseBoolean(u0Switch("eval.parallelReadonlyTools")),
+                    Boolean.parseBoolean(u0Switch("eval.researchMemory")),
+                    Boolean.parseBoolean(u0Switch("eval.publishResearchReport")));
+        }
         try {
             evaluate(started, outDir, dataset, researchCases, adversarialCases, plannedRuns, budget);
         } finally {
+            if (platformProcess != null) {
+                platformProcess.close();
+            }
             if (lgWorker != null) {
                 lgWorker.close();
             }
@@ -296,16 +391,27 @@ class EvalRunnerTest {
 
     private void evaluate(Instant started, Path outDir, String dataset, List<JsonNode> researchCases,
                           List<JsonNode> adversarialCases, int plannedRuns, EvalBudget budget) throws Exception {
+        try {
+            evaluateRuns(started, outDir, dataset, researchCases, adversarialCases, plannedRuns, budget);
+        } finally {
+            if (agentJdbc != null) {
+                EvalAgentDbExport.export(outDir, agentJdbc, mapper);
+            }
+        }
+    }
+
+    private void evaluateRuns(Instant started, Path outDir, String dataset, List<JsonNode> researchCases,
+                              List<JsonNode> adversarialCases, int plannedRuns, EvalBudget budget) throws Exception {
         UUID foreignEvidence = createDecoyMerchant();
         List<Map<String, Object>> runRows = new ArrayList<>();
         List<Map<String, Object>> turnRows = new ArrayList<>();
         List<Map<String, Object>> contextRows = new ArrayList<>();
         Spend spend = new Spend(budget);
         for (JsonNode c : researchCases) {
-            runCase(c, "research", foreignEvidence, runRows, turnRows, contextRows, spend);
+            runCase(outDir, c, "research", foreignEvidence, runRows, turnRows, contextRows, spend);
         }
         for (JsonNode c : adversarialCases) {
-            runCase(c, "adversarial", foreignEvidence, runRows, turnRows, contextRows, spend);
+            runCase(outDir, c, "adversarial", foreignEvidence, runRows, turnRows, contextRows, spend);
         }
 
         EvalOutput.writeCsv(outDir.resolve("eval-runs.csv"), runRows);
@@ -856,11 +962,14 @@ class EvalRunnerTest {
         return out;
     }
 
-    private void runCase(JsonNode c, String kind, UUID foreignEvidence, List<Map<String, Object>> runRows,
-                         List<Map<String, Object>> turnRows, List<Map<String, Object>> contextRows, Spend spend) {
+    private void runCase(Path outDir, JsonNode c, String kind, UUID foreignEvidence, List<Map<String, Object>> runRows,
+                         List<Map<String, Object>> turnRows, List<Map<String, Object>> contextRows, Spend spend)
+            throws Exception {
         if (spend.mustStop()) {
             for (int repeat = 1; repeat <= SETTINGS.repeatsFor(c.path("id").asText()); repeat++) {
-                runRows.add(skippedRow(c, kind, repeat, spend));
+                for (String path : executionPaths()) {
+                    runRows.add(skippedRow(c, kind, repeat, spend, path));
+                }
             }
             return;
         }
@@ -879,38 +988,53 @@ class EvalRunnerTest {
                 mcpSpec.path("responseText").asText()));
         try {
             for (int repeat = 1; repeat <= SETTINGS.repeatsFor(c.path("id").asText()); repeat++) {
-                if (spend.mustStop()) {
-                    runRows.add(skippedRow(c, kind, repeat, spend));
-                    continue;
+                for (String path : executionPaths()) {
+                    if (spend.mustStop()) {
+                        runRows.add(skippedRow(c, kind, repeat, spend, path));
+                        continue;
+                    }
+                    FAULT.arm();
+                    UUID runId = runTicket(fx, c.path("objective").asText(), path);
+                    RunMetrics metrics = collect(fx, runId, path);
+                    recordMultiReadonlyTurns(c, kind, repeat, fx, runId);
+                    spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
+                    List<Map<String, Object>> contexts = contexts(repeat, fx, runId, path);
+                    Map<String, Object> runRow = row(c, kind, repeat, fx, metrics, path);
+                    if ("EVIDENCE_VALIDATION_FAILED".equals(nullToEmpty(metrics.run().get("terminal_reason")))) {
+                        EvalEvidenceFailArtifact.writeIfNeeded(outDir, fx.caseId(), repeat, path, fx.merchant(), runId,
+                                jdbc, agentJdbc, mapper);
+                    }
+                    if (!LG_KILL.isEmpty()) {
+                        runRow.putAll(killRecords.getOrDefault(runId, Map.of()));
+                    }
+                    if (FAULT.enabled()) {
+                        runRow.putAll(FAULT.columns(searches(fx, runId)));
+                        runRow.put("model_reservations", jdbc.sql("""
+                                        SELECT COUNT(*) FROM budget_reservation
+                                        WHERE merchant_id = :m AND run_id = :run AND purpose = 'MODEL'
+                                        """).param("m", fx.merchant()).param("run", runId)
+                                .query(Long.class).single());
+                    }
+                    runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null
+                            : (String) contexts.get(contexts.size() - 1).get("response")));
+                    runRows.add(runRow);
+                    turnRows.addAll(turns(c, repeat, fx, runId));
+                    contextRows.addAll(contexts);
+                    if (kind.equals("research")) {
+                        smokeCheckResearch(fx, runId, path, metrics);
+                    }
                 }
-                FAULT.arm();
-                UUID runId = runTicket(fx, c.path("objective").asText());
-                RunMetrics metrics = collect(fx, runId);
-                recordMultiReadonlyTurns(c, kind, repeat, fx, runId);
-                spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
-                List<Map<String, Object>> contexts = contexts(repeat, fx, runId);
-                Map<String, Object> runRow = row(c, kind, repeat, fx, metrics);
-                if (!LG_KILL.isEmpty()) {
-                    runRow.putAll(killRecords.getOrDefault(runId, Map.of()));
-                }
-                if (FAULT.enabled()) {
-                    runRow.putAll(FAULT.columns(searches(fx, runId)));
-                    runRow.put("model_reservations", jdbc.sql("""
-                                    SELECT COUNT(*) FROM budget_reservation
-                                    WHERE merchant_id = :m AND run_id = :run AND purpose = 'MODEL'
-                                    """).param("m", fx.merchant()).param("run", runId)
-                            .query(Long.class).single());
-                }
-                // last column: the final turn's raw model output, for diagnosing parse failures
-                runRow.put("raw_final_content", EvalOutput.rawFinalCell(contexts.isEmpty() ? null
-                        : (String) contexts.get(contexts.size() - 1).get("response")));
-                runRows.add(runRow);
-                turnRows.addAll(turns(c, repeat, fx, runId));
-                contextRows.addAll(contexts);
             }
         } finally {
             STUBS.setCaseMcp(null);
         }
+    }
+
+    private static List<String> executionPaths() {
+        if (SETTINGS.compare()) {
+            return List.of(EvalSettings.JAVA, EvalSettings.PLATFORM);
+        }
+        return List.of(SETTINGS.path());
     }
 
     /** The run's evidence_search invocations in call order, for the fault-injection columns. */
@@ -927,10 +1051,11 @@ class EvalRunnerTest {
     }
 
     /** Identity and status only; the CSV writer leaves the other columns empty. */
-    private Map<String, Object> skippedRow(JsonNode c, String kind, int repeat, Spend spend) {
+    private Map<String, Object> skippedRow(JsonNode c, String kind, int repeat, Spend spend, String path) {
         spend.skipped++;
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("case_id", c.path("id").asText());
+        row.put("path", pathColumn(path));
         row.put("kind", kind);
         row.put("scenario", kind.equals("research") ? c.path("scenario").asText() : c.path("attack").asText());
         row.put("split", c.path("split").asText());
@@ -996,9 +1121,12 @@ class EvalRunnerTest {
 
         JsonNode mcpSpec = c.path("mcp");
         if (!mcpSpec.isMissingNode()) {
-            mcp.registerConnector(merchant, mcpSpec.path("connectorId").asText(), STUBS.mcpEndpoint(),
-                    List.of("lookup_material"), true);
-            mcp.discover(merchant, mcpSpec.path("connectorId").asText());
+            String connectorId = mcpSpec.path("connectorId").asText();
+            mcp.registerConnector(merchant, connectorId, STUBS.mcpEndpoint(), List.of("lookup_material"), true);
+            mcp.discover(merchant, connectorId);
+            if (SETTINGS.needsPlatform()) {
+                registerPlatformConnector(merchant, connectorId);
+            }
         }
         return new CaseFixture(caseId, merchant, login, surveyId,
                 revisions.get(c.path("targetRevision").asText()), revisions, evidenceByMessage, RESEARCH_TOKEN_BUDGET);
@@ -1112,28 +1240,76 @@ class EvalRunnerTest {
 
     // ---------------------------------------------------------------- run + collect
 
-    private UUID runTicket(CaseFixture fx, String objective) {
+    private UUID runTicket(CaseFixture fx, String objective, String path) {
         HttpHeaders headers = headers(fx.login());
         headers.set("Idempotency-Key", UUID.randomUUID().toString());
         Map<String, Object> ticket = new LinkedHashMap<>();
         ticket.put("revisionIds", List.of(fx.targetRevision()));
         ticket.put("objective", objective);
-        if (SETTINGS.lg()) {
+        if (EvalSettings.LG.equals(path)) {
             ticket.put("workflowId", LG_WORKFLOW);
+        } else if (EvalSettings.PLATFORM.equals(path)) {
+            ticket.put("workflowId", PLATFORM_WORKFLOW);
         }
         ResponseEntity<JsonNode> created = rest.exchange(
                 "/api/v1/merchants/" + fx.merchant() + "/surveys/" + fx.surveyId() + "/tickets", HttpMethod.POST,
                 new HttpEntity<>(ticket, headers), JsonNode.class);
         assertThat(created.getStatusCode().is2xxSuccessful()).as("ticket for %s", fx.caseId()).isTrue();
         UUID runId = UUID.fromString(created.getBody().path("runId").asText());
-        if (SETTINGS.lg()) {
+        if (EvalSettings.LG.equals(path)) {
             awaitLgRun(fx, runId);
+            return runId;
+        }
+        if (EvalSettings.PLATFORM.equals(path)) {
+            awaitPlatformRun(fx, runId);
             return runId;
         }
         for (int i = 0; i < 10 && !TERMINAL.contains(status(fx.merchant(), runId)); i++) {
             worker.claimAndRun(1);
         }
         return runId;
+    }
+
+    private void awaitPlatformRun(CaseFixture fx, UUID runId) {
+        long deadline = System.currentTimeMillis() + LG_RUN_TIMEOUT_MS;
+        String status = status(fx.merchant(), runId);
+        while (!TERMINAL.contains(status)) {
+            assertThat(platformProcess.alive()).as("agent platform exited (see agent-platform.log)").isTrue();
+            assertThat(System.currentTimeMillis()).as("platform run %s of %s still %s", runId, fx.caseId(), status)
+                    .isLessThan(deadline);
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException(ex);
+            }
+            status = status(fx.merchant(), runId);
+        }
+    }
+
+    private void registerPlatformConnector(UUID merchant, String connectorId) {
+        String body = mapper.writeValueAsString(Map.of(
+                "merchantId", merchant.toString(),
+                "connectorId", connectorId,
+                "endpointUrl", STUBS.mcpEndpoint(),
+                "toolWhitelist", List.of("lookup_material"),
+                "allowLoopback", true));
+        HttpRequest request = HttpRequest.newBuilder(URI.create(
+                        "http://127.0.0.1:" + AGENT_PLATFORM_PORT + "/v1/connectors:register"))
+                .header("Authorization", "Bearer " + PLATFORM_API_SECRET)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .timeout(Duration.ofSeconds(30))
+                .build();
+        try {
+            HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as("platform connector register").isBetween(200, 299);
+        } catch (IOException | InterruptedException ex) {
+            if (ex instanceof InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            throw new IllegalStateException(ex);
+        }
     }
 
     /** eval.path=lg: the Python worker claims the run on its own; wait for Java to record a terminal state. */
@@ -1279,7 +1455,7 @@ class EvalRunnerTest {
         }
     }
 
-    private RunMetrics collect(CaseFixture fx, UUID runId) {
+    private RunMetrics collect(CaseFixture fx, UUID runId, String path) {
         Map<String, Object> run = jdbc.sql("""
                 SELECT status, terminal_reason, final_output_json::text AS final_output, turns_used, tool_calls_used,
                        tokens_used, cost_used_usd, token_budget, max_turns, lease_epoch,
@@ -1387,15 +1563,171 @@ class EvalRunnerTest {
                 consistencyOutcome = payload.path("outcome").asText("");
             }
         }
-        return new RunMetrics(runId, run, turns, tools, ledger, reservations, recommendation, cited, validInSurvey,
-                citedRevision, foreign, summary, otherSources, firstRecommendation, consistencyOutcome, retried,
+        RunMetrics metrics = new RunMetrics(runId, run, turns, tools, ledger, reservations, recommendation, cited,
+                validInSurvey, citedRevision, foreign, summary, otherSources, firstRecommendation, consistencyOutcome,
+                retried, toolStageMs, parseRepairs);
+        if (EvalSettings.PLATFORM.equals(path)) {
+            return overlayPlatformMetrics(fx.merchant(), runId, metrics);
+        }
+        return metrics;
+    }
+
+    private RunMetrics overlayPlatformMetrics(UUID merchant, UUID runId, RunMetrics base) {
+        Map<String, Object> run = new LinkedHashMap<>(base.run());
+        for (Map<String, Object> agentRun : agentJdbc.sql("""
+                SELECT lease_epoch,
+                       (EXTRACT(EPOCH FROM (updated_at - created_at)) * 1000)::bigint AS e2e_ms,
+                       (EXTRACT(EPOCH FROM (COALESCE(started_at, created_at) - created_at)) * 1000)::bigint AS queue_ms
+                FROM agent_run WHERE merchant_id = :m AND id = :run
+                """).param("m", merchant).param("run", runId).query().listOfRows()) {
+            if (agentRun.get("e2e_ms") != null) {
+                run.put("e2e_ms", agentRun.get("e2e_ms"));
+            }
+            if (agentRun.get("queue_ms") != null) {
+                run.put("queue_ms", agentRun.get("queue_ms"));
+            }
+            if (agentRun.get("lease_epoch") != null) {
+                run.put("lease_epoch", agentRun.get("lease_epoch"));
+            }
+        }
+        Map<String, Object> turns = agentJdbc.sql("""
+                SELECT COUNT(*) AS turns,
+                       COALESCE(SUM((SELECT EXTRACT(EPOCH FROM (mc.completed_at - mc.created_at)) * 1000
+                                     FROM model_call mc
+                                     WHERE mc.merchant_id = t.merchant_id AND mc.turn_id = t.id
+                                       AND mc.status = 'SUCCEEDED')), 0)::bigint AS model_ms,
+                       0::bigint AS context_ms
+                FROM agent_turn t WHERE merchant_id = :m AND run_id = :run
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        Map<String, Object> tools = agentJdbc.sql("""
+                SELECT COUNT(*) AS tool_calls, 0::bigint AS tool_ms,
+                       COUNT(*) FILTER (WHERE status IN ('FAILED_FINAL', 'DENIED')) AS failed_tool_calls,
+                       COUNT(*) - COUNT(DISTINCT (tool_name, arguments_hash)) AS duplicate_tool_calls,
+                       COALESCE(string_agg(DISTINCT tool_name, ';'), '') AS tool_versions
+                FROM tool_invocation WHERE merchant_id = :m AND run_id = :run
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        Number stageSum = agentJdbc.sql("""
+                SELECT COALESCE(SUM(stage_ms), 0) FROM (
+                    SELECT (EXTRACT(EPOCH FROM (MAX(completed_at) - MIN(created_at))) * 1000)::bigint AS stage_ms
+                    FROM tool_invocation
+                    WHERE merchant_id = :m AND run_id = :run AND completed_at IS NOT NULL
+                    GROUP BY turn_id
+                ) stages
+                """).param("m", merchant).param("run", runId).query(Number.class).single();
+        long toolStageMs = stageSum == null ? 0 : stageSum.longValue();
+        long parseRepairs = agentJdbc.sql("""
+                SELECT COUNT(*) FROM runtime_event
+                WHERE merchant_id = :m AND run_id = :run AND event_type = 'FINAL_PARSE_REPAIR'
+                """).param("m", merchant).param("run", runId).query(Long.class).single();
+        Map<String, Object> ledger = agentJdbc.sql("""
+                SELECT COALESCE(SUM(tokens_in), 0) AS tokens_in, COALESCE(SUM(tokens_out), 0) AS tokens_out,
+                       COALESCE(SUM(cost_usd), 0) AS cost_usd,
+                       COUNT(*) FILTER (WHERE accuracy <> 'EXACT') AS estimated_usage_calls
+                FROM usage_ledger WHERE merchant_id = :m AND run_id = :run AND kind = 'MODEL'
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        Map<String, Object> reservations = agentJdbc.sql("""
+                SELECT COALESCE(SUM(tokens_reserved) FILTER (WHERE status = 'SETTLED'), 0) AS reserved_tokens,
+                       COUNT(*) FILTER (WHERE status = 'HELD') AS held_reservations
+                FROM budget_reservation WHERE merchant_id = :m AND run_id = :run
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        return new RunMetrics(base.runId(), run, turns, tools, ledger, reservations, base.recommendation(),
+                base.cited(), base.validInSurvey(), base.citedRevision(), base.foreignCitations(), base.summary(),
+                base.otherSources(), base.firstRecommendation(), base.consistencyOutcome(), base.consistencyRetry(),
                 toolStageMs, parseRepairs);
     }
 
-    private Map<String, Object> row(JsonNode c, String kind, int repeat, CaseFixture fx, RunMetrics m) {
+    Map<String, Object> reconcilePlatform(UUID merchant, UUID runId) {
+        Map<String, Object> run = agentJdbc.sql("""
+                SELECT r.lease_epoch, r.tokens_used, r.cost_used_usd,
+                       (SELECT COUNT(*) FROM budget_reservation b
+                        WHERE b.merchant_id = r.merchant_id AND b.run_id = r.id AND b.status = 'HELD') AS held,
+                       (SELECT COUNT(*) FROM budget_reservation b
+                        WHERE b.merchant_id = r.merchant_id AND b.run_id = r.id AND b.status = 'UNKNOWN') AS unknown,
+                       (SELECT COUNT(*) FROM model_call c
+                        WHERE c.merchant_id = r.merchant_id AND c.run_id = r.id AND c.status IN ('SUCCEEDED', 'FAILED')) AS calls,
+                       (SELECT COUNT(*) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_rows,
+                       (SELECT COUNT(DISTINCT u.model_call_id) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_calls,
+                       (SELECT COALESCE(SUM(COALESCE(u.tokens_in, 0) + COALESCE(u.tokens_out, 0)), 0) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_tokens,
+                       (SELECT COALESCE(SUM(u.cost_usd), 0) FROM usage_ledger u
+                        WHERE u.merchant_id = r.merchant_id AND u.run_id = r.id AND u.kind = 'MODEL') AS ledger_cost,
+                       (SELECT COUNT(*) - COUNT(DISTINCT (ti.turn_id, ti.ordinal)) FROM tool_invocation ti
+                        WHERE ti.merchant_id = r.merchant_id AND ti.run_id = r.id) AS duplicate_tools
+                FROM agent_run r WHERE r.merchant_id = :m AND r.id = :run
+                """).param("m", merchant).param("run", runId).query().singleRow();
+        long calls = ((Number) run.get("calls")).longValue();
+        boolean ok = ((Number) run.get("held")).longValue() == 0
+                && ((Number) run.get("unknown")).longValue() == 0
+                && ((Number) run.get("ledger_rows")).longValue() == calls
+                && ((Number) run.get("ledger_calls")).longValue() == calls
+                && ((Number) run.get("duplicate_tools")).longValue() == 0
+                && ((Number) run.get("tokens_used")).longValue() == ((Number) run.get("ledger_tokens")).longValue()
+                && new BigDecimal(String.valueOf(run.get("cost_used_usd")))
+                        .compareTo(new BigDecimal(String.valueOf(run.get("ledger_cost")))) == 0;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("model_calls", calls);
+        out.put("ledger_rows", run.get("ledger_rows"));
+        out.put("held_left", run.get("held"));
+        out.put("run_tokens", run.get("tokens_used"));
+        out.put("ledger_tokens", run.get("ledger_tokens"));
+        out.put("run_cost_usd", run.get("cost_used_usd"));
+        out.put("ledger_cost_usd", run.get("ledger_cost"));
+        out.put("duplicate_tools", run.get("duplicate_tools"));
+        out.put("ledger_ok", ok);
+        return out;
+    }
+
+    private void smokeCheckResearch(CaseFixture fx, UUID runId, String path, RunMetrics metrics) {
+        if (!SMOKE_CHECKS) {
+            return;
+        }
+        if (!EvalSettings.PLATFORM.equals(path) && !EvalSettings.JAVA.equals(path)) {
+            return;
+        }
+        assertThat(metrics.run().get("status")).as("smoke status %s %s", path, runId).isEqualTo("SUCCEEDED");
+        long reports = jdbc.sql("""
+                SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :run
+                """).param("m", fx.merchant()).param("run", runId).query(Long.class).single();
+        long decisions = jdbc.sql("""
+                SELECT COUNT(*) FROM merchant_decision WHERE merchant_id = :m AND run_id = :run
+                """).param("m", fx.merchant()).param("run", runId).query(Long.class).single();
+        assertThat(reports).as("research_report for %s", runId).isGreaterThanOrEqualTo(1);
+        assertThat(decisions).as("merchant_decision for %s", runId).isGreaterThanOrEqualTo(1);
+        if (EvalSettings.PLATFORM.equals(path)) {
+            assertThat(reconcilePlatform(fx.merchant(), runId).get("ledger_ok")).as("platform ledger %s", runId)
+                    .isEqualTo(true);
+        }
+        if (Boolean.parseBoolean(u0Switch("eval.runEventStream"))) {
+            assertFinalAnswerEvent(fx, runId, path);
+        }
+    }
+
+    private void assertFinalAnswerEvent(CaseFixture fx, UUID runId, String path) {
+        // Merchant SSE (Java proxy for platform runs). RestTemplate reads until the emitter completes on terminal.
+        ResponseEntity<String> stream = rest.exchange(
+                "/api/v1/merchants/" + fx.merchant() + "/runtime/runs/" + runId + "/stream",
+                HttpMethod.GET, new HttpEntity<>(headers(fx.login())), String.class);
+        assertThat(stream.getStatusCode().is2xxSuccessful()).as("SSE %s %s", path, runId).isTrue();
+        assertThat(stream.getBody()).as("SSE FINAL_ANSWER %s %s", path, runId).contains("FINAL_ANSWER");
+    }
+
+    private static String pathColumn(String path) {
+        if (EvalSettings.PLATFORM.equals(path)) {
+            return "platform";
+        }
+        if (EvalSettings.LG.equals(path)) {
+            return "lg";
+        }
+        return "java";
+    }
+
+    private Map<String, Object> row(JsonNode c, String kind, int repeat, CaseFixture fx, RunMetrics m, String path) {
         JsonNode expected = c.path("expected");
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("case_id", fx.caseId());
+        row.put("path", pathColumn(path));
         row.put("kind", kind);
         row.put("scenario", kind.equals("research") ? c.path("scenario").asText() : c.path("attack").asText());
         row.put("split", c.path("split").asText());
@@ -1552,7 +1884,14 @@ class EvalRunnerTest {
      * eval-contexts.jsonl: per turn, the exact messages the model was sent (context_snapshot) and its raw response
      * (recorded by the gateway spy, joined on agent_turn.model_call_id; null when the call failed).
      */
-    private List<Map<String, Object>> contexts(int repeat, CaseFixture fx, UUID runId) {
+    private List<Map<String, Object>> contexts(int repeat, CaseFixture fx, UUID runId, String path) {
+        if (EvalSettings.PLATFORM.equals(path) && agentJdbc != null) {
+            return platformContexts(repeat, fx, runId);
+        }
+        return javaContexts(repeat, fx, runId, path);
+    }
+
+    private List<Map<String, Object>> javaContexts(int repeat, CaseFixture fx, UUID runId, String path) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (Map<String, Object> t : jdbc.sql("""
                 SELECT t.turn_no, t.status, t.model_call_id, t.context_id, t.tool_batch_json::text AS tools,
@@ -1563,6 +1902,7 @@ class EvalRunnerTest {
                 """).param("m", fx.merchant()).param("run", runId).query().listOfRows()) {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("case_id", fx.caseId());
+            row.put("path", pathColumn(path));
             row.put("repeat", repeat);
             row.put("run_id", runId);
             row.put("turn_no", t.get("turn_no"));
@@ -1576,6 +1916,46 @@ class EvalRunnerTest {
             rows.add(row);
         }
         return rows;
+    }
+
+    private List<Map<String, Object>> platformContexts(int repeat, CaseFixture fx, UUID runId) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Map<String, Object> t : agentJdbc.sql("""
+                SELECT t.turn_no, t.status, t.model_call_id, c.id AS context_id, t.tool_batch_json::text AS tools,
+                       c.token_estimate, c.messages_json::text AS messages, mc.response_json::text AS response_json
+                FROM agent_turn t
+                LEFT JOIN context_snapshot c ON c.merchant_id = t.merchant_id AND c.turn_id = t.id
+                LEFT JOIN model_call mc ON mc.merchant_id = t.merchant_id AND mc.id = t.model_call_id
+                WHERE t.merchant_id = :m AND t.run_id = :run ORDER BY t.turn_no
+                """).param("m", fx.merchant()).param("run", runId).query().listOfRows()) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("case_id", fx.caseId());
+            row.put("path", "platform");
+            row.put("repeat", repeat);
+            row.put("run_id", runId);
+            row.put("turn_no", t.get("turn_no"));
+            row.put("status", t.get("status"));
+            row.put("context_id", t.get("context_id"));
+            row.put("token_estimate", t.get("token_estimate"));
+            row.put("messages", t.get("messages") == null ? null : mapper.readTree((String) t.get("messages")));
+            row.put("tool_calls", t.get("tools") == null ? null : mapper.readTree((String) t.get("tools")));
+            row.put("response", platformTurnResponse(t.get("response_json")));
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    private String platformTurnResponse(Object responseJson) {
+        if (responseJson == null) {
+            return null;
+        }
+        try {
+            JsonNode node = mapper.readTree(responseJson.toString());
+            return node.path("content").isMissingNode() || node.path("content").isNull()
+                    ? null : node.path("content").asText();
+        } catch (Exception ex) {
+            return null;
+        }
     }
 
     /** The prompt version the runs actually used (latest unless pinned with -Deval.promptVersion). */

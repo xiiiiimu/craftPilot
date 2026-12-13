@@ -117,16 +117,31 @@ class EvalGuardsTest {
     }
 
     @Test
-    void pathSelectsTheJavaLoopByDefaultOrTheLangGraphWorker() {
+    void pathSelectsTheJavaLoopPlatformOrCompare() {
         EvalSettings java = EvalSettings.resolve(props(Map.of()), env(Map.of()));
         EvalSettings lg = EvalSettings.resolve(props(Map.of("eval.path", " LG ")), env(Map.of()));
+        EvalSettings platform = EvalSettings.resolve(props(Map.of("eval.path", "platform")), env(Map.of()));
+        EvalSettings compare = EvalSettings.resolve(props(Map.of("eval.path", " compare ")), env(Map.of()));
 
         assertThat(java.path()).isEqualTo("java");
         assertThat(java.lg()).isFalse();
+        assertThat(java.platform()).isFalse();
+        assertThat(java.compare()).isFalse();
+        assertThat(java.needsPlatform()).isFalse();
+        assertThat(java.needsInternal()).isFalse();
         assertThat(java.describe()).containsEntry("path", "java");
         assertThat(lg.path()).isEqualTo("lg");
         assertThat(lg.lg()).isTrue();
+        assertThat(lg.needsInternal()).isTrue();
         assertThat(lg.describe()).containsEntry("path", "lg");
+        assertThat(platform.path()).isEqualTo("platform");
+        assertThat(platform.platform()).isTrue();
+        assertThat(platform.needsPlatform()).isTrue();
+        assertThat(platform.needsInternal()).isTrue();
+        assertThat(platform.describe()).containsEntry("path", "platform");
+        assertThat(compare.path()).isEqualTo("compare");
+        assertThat(compare.compare()).isTrue();
+        assertThat(compare.needsPlatform()).isTrue();
         assertThatThrownBy(() -> EvalSettings.resolve(props(Map.of("eval.path", "python")), env(Map.of())))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("eval.path");
     }

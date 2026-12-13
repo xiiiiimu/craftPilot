@@ -49,6 +49,7 @@ class Settings:
     input_usd_per_mtok: Decimal = Decimal("0.15")
     output_usd_per_mtok: Decimal = Decimal("0.60")
     expected_prompt_hash: str = ""
+    expected_tools_hash: str = ""
     prompt_version: str = "5"
     terminal_sync_backoff_base: float = 1.0
     terminal_sync_backoff_cap: float = 300.0
@@ -77,6 +78,7 @@ class Settings:
             research_memory=_bool("CRAFTPILOT_AGENT_RESEARCH_MEMORY", True),
             publish_research_report=_bool("CRAFTPILOT_AGENT_PUBLISH_RESEARCH_REPORT", True),
             expected_prompt_hash=env("CRAFTPILOT_AGENT_EXPECTED_PROMPT_HASH", "").strip(),
+            expected_tools_hash=env("CRAFTPILOT_AGENT_EXPECTED_TOOLS_HASH", "").strip(),
         )
 
     def validate(self) -> None:

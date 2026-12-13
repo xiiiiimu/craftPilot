@@ -26,10 +26,11 @@ from ..errors import FENCE_CODES, LeaseLost, ToolRefused
 from ..governance import budget
 from ..governance.events import append_event
 from ..governance.lease import Lease, fence
+from ..graph.context import jsonb_text
 
 _UUID = {"type": "string", "description": "UUID"}
 
-# tool_release input schemas of the Java migrations (V4, V5); request_followup is not offered in U4 (design 2.2)
+# Fallback for tests when ``ToolGateway`` is constructed without a fetched ``tool_release``.
 INPUT_SCHEMAS: dict[str, dict] = {
     "evidence_search": {"type": "object", "required": ["revisionId", "query"], "properties": {
         "revisionId": _UUID, "query": {"type": "string", "minLength": 1, "maxLength": 500},
@@ -88,17 +89,20 @@ class BusinessToolExecutor:
             return await self.business.search_evidence(token, args["revisionId"], args["query"],
                                                        int(args.get("topK", 5)))
         if name == "evidence_verify":
-            evidence = args["evidenceId"]
+            evidence = str(args["evidenceId"])
             checked = await self.business.verify_evidence(token, [evidence])
             valid = [str(v) for v in checked.get("validIds") or []]
-            return {"evidenceId": evidence, "valid": evidence in valid, "validIds": valid,
-                    "invalidIds": [str(v) for v in checked.get("invalidIds") or []]}
+            invalid = [str(v) for v in checked.get("invalidIds") or []]
+            return {"evidenceId": evidence, "valid": evidence in valid, "validIds": valid, "invalidIds": invalid}
         if name == "vision_get_comparison":
             return await self.business.vision_comparison(token, args["comparisonId"])
         if name == "mcp_material_lookup":
             if self.mcp is None:
                 raise BusinessError("MCP_NOT_CONFIGURED", 503, False)
             return await self.mcp(lease, args)
+        if name == "request_followup":
+            # Java returns this when followup is not offered; U4 platform does not execute follow-ups.
+            return tool_failure("request_followup", "FOLLOWUP_NOT_AVAILABLE")
         raise BusinessError("FORBIDDEN", 403)
 
 
@@ -111,11 +115,23 @@ class _Prepared:
     cached: dict | None
 
 
+def tool_failure(name: str, error: str) -> dict:
+    """Java ``ToolBroker`` failed-map key order before jsonb canonicalization."""
+    return {"ok": False, "error": error, "tool": name}
+
+
+def normalize_tool_result(result: dict) -> dict:
+    """Round-trip through PostgreSQL jsonb text so tool messages match Java ``result_json::text``."""
+    return json.loads(jsonb_text(result))
+
+
 class ToolGateway:
-    def __init__(self, pool, executor: ToolExecutor, settings: Settings):
+    def __init__(self, pool, executor: ToolExecutor, settings: Settings,
+                 input_schemas: dict[str, dict] | None = None):
         self.pool = pool
         self.executor = executor
         self.settings = settings
+        self.input_schemas = input_schemas or INPUT_SCHEMAS
 
     async def dispatch_batch(self, lease: Lease, turn_id: uuid.UUID, calls: list[dict]) -> list[dict]:
         """Runs the turn's calls (``{id, name, arguments, ordinal}``) and returns their results in ordinal order."""
@@ -158,9 +174,9 @@ class ToolGateway:
 
     async def _prepare(self, lease: Lease, turn_id: uuid.UUID, call: dict) -> _Prepared:
         name, raw, ordinal = call["name"], call.get("arguments") or "", int(call["ordinal"])
-        if name not in INPUT_SCHEMAS:
+        if name not in self.input_schemas:
             raise ToolRefused("FORBIDDEN", f"Tool {name} is not allowed", 403)
-        args = _validated(name, raw)
+        args = _validated(name, raw, self.input_schemas)
         key = operation_key(lease.run_id, turn_id, ordinal, name, raw)
         m = lease.merchant_id
         async with self.pool.acquire() as conn, conn.transaction():
@@ -200,10 +216,11 @@ class ToolGateway:
             raise
         except Exception as ex:  # the tool body failed: a result for the model, as in Java
             error = type(ex).__name__[:60]
-        return "FAILED_FINAL", {"ok": False, "error": error, "tool": item.name}, error
+        return "FAILED_FINAL", tool_failure(item.name, error), error
 
     async def _write(self, lease: Lease, item: _Prepared, status: str, result: dict | None,
                      error: str | None) -> dict:
+        stored = None if result is None else normalize_tool_result(result)
         async with self.pool.acquire() as conn, conn.transaction():
             written = await conn.fetchval("""
                 WITH done AS (
@@ -213,16 +230,16 @@ class ToolGateway:
                     RETURNING 1
                 )
                 SELECT COUNT(*) FROM done
-                """, lease.merchant_id, item.invocation_id, lease.epoch, status, result, error)
+                """, lease.merchant_id, item.invocation_id, lease.epoch, status, stored, error)
             if not written:
                 raise LeaseLost("LEASE_FENCE", "Tool invocation was taken over")
             if status != "FAILED_FINAL" or result is not None:
                 await append_event(conn, lease.merchant_id, lease.survey_id, lease.run_id, "TOOL_RESULT",
                                    {"tool": item.name, "ordinal": item.ordinal, "status": status})
-        return result if result is not None else {}
+        return stored if stored is not None else {}
 
 
-def _validated(name: str, raw: str) -> dict:
+def _validated(name: str, raw: str, schemas: dict[str, dict]) -> dict:
     """Arguments must be a JSON object with the schema's required fields and no others (Java validateSchema)."""
     try:
         args: Any = json.loads(raw) if raw else {}
@@ -230,7 +247,7 @@ def _validated(name: str, raw: str) -> dict:
         raise ToolRefused("INVALID_REQUEST", "Tool arguments must be valid JSON", 400) from None
     if not isinstance(args, dict):
         raise ToolRefused("INVALID_REQUEST", "Tool arguments must be a JSON object", 400)
-    schema = INPUT_SCHEMAS[name]
+    schema = schemas[name]
     for required in schema["required"]:
         if required not in args:
             raise ToolRefused("INVALID_REQUEST", f"Missing required tool argument: {required}", 400)

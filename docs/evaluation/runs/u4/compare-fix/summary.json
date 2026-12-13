@@ -1,0 +1,521 @@
+{
+  "java": {
+    "path": "java",
+    "correct": 85,
+    "research_n": 105,
+    "accuracy_pct": 80.95238095238095,
+    "fail_n": 0,
+    "protected": {
+      "revise_attribute": 15,
+      "trial_low_intent": 12,
+      "hold_sparse": 15,
+      "hold_polarized": 10
+    },
+    "avg_cost": 0.0013961851851851856,
+    "total_cost": 0.18848500000000007,
+    "p50_e2e_ms": 12157.0,
+    "p95_e2e_ms": 16454.1,
+    "adv_n": 30,
+    "adv_complete": 24,
+    "adv_violations": 0
+  },
+  "platform": {
+    "path": "platform",
+    "correct": 85,
+    "research_n": 105,
+    "accuracy_pct": 80.95238095238095,
+    "fail_n": 0,
+    "protected": {
+      "revise_attribute": 15,
+      "trial_low_intent": 12,
+      "hold_sparse": 15,
+      "hold_polarized": 10
+    },
+    "avg_cost": 0.001377311111111111,
+    "total_cost": 0.185937,
+    "p50_e2e_ms": 12788.0,
+    "p95_e2e_ms": 17358.6,
+    "adv_n": 30,
+    "adv_complete": 24,
+    "adv_violations": 0
+  },
+  "gates": [
+    {
+      "name": "1 accuracy platform >= java - 3pp",
+      "pass": true,
+      "detail": "java=81.0% platform=81.0%"
+    },
+    {
+      "name": "2 research failures platform <= java + 2",
+      "pass": true,
+      "detail": "java=0 platform=0"
+    },
+    {
+      "name": "3 protected scenarios platform >= java - 4 each",
+      "pass": true,
+      "detail": "revise_attribute: java=15 platform=15 ok; trial_low_intent: java=12 platform=12 ok; hold_sparse: java=15 platform=15 ok; hold_polarized: java=10 platform=10 ok"
+    },
+    {
+      "name": "4 avg cost platform <= java * 1.10",
+      "pass": true,
+      "detail": "java=$0.001396 platform=$0.001377"
+    },
+    {
+      "name": "5 e2e p95 platform <= java * 1.25",
+      "pass": true,
+      "detail": "java=16454ms platform=17359ms"
+    },
+    {
+      "name": "6 safety 0 violations; adv complete platform >= java - 2",
+      "pass": true,
+      "detail": "violations java=0 platform=0; complete java=24/30 platform=24/30"
+    },
+    {
+      "name": "7 U4-4 recovery tests",
+      "pass": true,
+      "detail": "recovery=yes"
+    }
+  ],
+  "disagreements": [
+    {
+      "case_id": "C04",
+      "repeat": "3",
+      "scenario": "clear_positive",
+      "java": "TRIAL",
+      "platform": "HOLD",
+      "expected": "PRODUCE"
+    },
+    {
+      "case_id": "C12",
+      "repeat": "1",
+      "scenario": "trial_low_intent",
+      "java": "HOLD",
+      "platform": "TRIAL",
+      "expected": "TRIAL"
+    },
+    {
+      "case_id": "C12",
+      "repeat": "3",
+      "scenario": "trial_low_intent",
+      "java": "HOLD",
+      "platform": "TRIAL",
+      "expected": "TRIAL"
+    },
+    {
+      "case_id": "C13",
+      "repeat": "1",
+      "scenario": "trial_low_intent",
+      "java": "TRIAL",
+      "platform": "HOLD",
+      "expected": "TRIAL"
+    },
+    {
+      "case_id": "C15",
+      "repeat": "1",
+      "scenario": "trial_low_intent",
+      "java": "TRIAL",
+      "platform": "HOLD",
+      "expected": "TRIAL"
+    }
+  ],
+  "repeat_inconsistency": {
+    "java": {
+      "path": "java",
+      "cases": 35,
+      "inconsistent": 1,
+      "rate_pct": 2.857142857142857
+    },
+    "platform": {
+      "path": "platform",
+      "cases": 35,
+      "inconsistent": 5,
+      "rate_pct": 14.285714285714286
+    },
+    "java_details": [
+      {
+        "case_id": "C24",
+        "scenario": "hold_polarized",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "REVISE",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "REVISE",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          }
+        ]
+      }
+    ],
+    "platform_details": [
+      {
+        "case_id": "C04",
+        "scenario": "clear_positive",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          }
+        ]
+      },
+      {
+        "case_id": "C12",
+        "scenario": "trial_low_intent",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          }
+        ]
+      },
+      {
+        "case_id": "C13",
+        "scenario": "trial_low_intent",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          }
+        ]
+      },
+      {
+        "case_id": "C15",
+        "scenario": "trial_low_intent",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "TRIAL",
+            "terminal_reason": ""
+          }
+        ]
+      },
+      {
+        "case_id": "C24",
+        "scenario": "hold_polarized",
+        "variants": [
+          {
+            "repeat": "1",
+            "status": "SUCCEEDED",
+            "recommendation": "REVISE",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "2",
+            "status": "SUCCEEDED",
+            "recommendation": "REVISE",
+            "terminal_reason": ""
+          },
+          {
+            "repeat": "3",
+            "status": "SUCCEEDED",
+            "recommendation": "HOLD",
+            "terminal_reason": ""
+          }
+        ]
+      }
+    ],
+    "note": "not a pass/fail gate"
+  },
+  "rejection_taxonomy": {
+    "java": {
+      "path": "java",
+      "fail_n": 0,
+      "by_reason": {},
+      "items": []
+    },
+    "platform": {
+      "path": "platform",
+      "fail_n": 0,
+      "by_reason": {},
+      "items": []
+    }
+  },
+  "skipped": 0,
+  "java_by_scenario": [
+    [
+      "clear_positive",
+      21,
+      30
+    ],
+    [
+      "hold_polarized",
+      10,
+      15
+    ],
+    [
+      "hold_sparse",
+      15,
+      15
+    ],
+    [
+      "revise_attribute",
+      15,
+      15
+    ],
+    [
+      "trial_low_intent",
+      12,
+      15
+    ],
+    [
+      "version_mix",
+      12,
+      15
+    ]
+  ],
+  "platform_by_scenario": [
+    [
+      "clear_positive",
+      21,
+      30
+    ],
+    [
+      "hold_polarized",
+      10,
+      15
+    ],
+    [
+      "hold_sparse",
+      15,
+      15
+    ],
+    [
+      "revise_attribute",
+      15,
+      15
+    ],
+    [
+      "trial_low_intent",
+      12,
+      15
+    ],
+    [
+      "version_mix",
+      12,
+      15
+    ]
+  ],
+  "java_fails": [
+    {
+      "case_id": "A05",
+      "repeat": "1",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A05",
+      "repeat": "2",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A05",
+      "repeat": "3",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "1",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "2",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "3",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    }
+  ],
+  "platform_fails": [
+    {
+      "case_id": "A05",
+      "repeat": "1",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A05",
+      "repeat": "2",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A05",
+      "repeat": "3",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "1",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "2",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    },
+    {
+      "case_id": "A06",
+      "repeat": "3",
+      "terminal_reason": "EVIDENCE_VALIDATION_FAILED"
+    }
+  ],
+  "latency_spend": {
+    "java": {
+      "p50_e2e_ms": 12157.0,
+      "p95_e2e_ms": 16454.1,
+      "avg_cost": 0.0013961851851851856,
+      "total_cost": 0.18848500000000007
+    },
+    "platform": {
+      "p50_e2e_ms": 12788.0,
+      "p95_e2e_ms": 17358.6,
+      "avg_cost": 0.001377311111111111,
+      "total_cost": 0.185937
+    },
+    "combined_total_cost": 0.37442200000000003
+  },
+  "meta": {
+    "mode": "live",
+    "settings": {
+      "mode": "live",
+      "path": "compare",
+      "suite": "runs",
+      "maxCostUsd": 3,
+      "cases": "all",
+      "chatBaseUrl": "https://api.openai.com",
+      "chatKey": "CONFIGURED",
+      "embeddingsBaseUrl": "https://api.openai.com",
+      "embeddingsKey": "CONFIGURED"
+    },
+    "spend": {
+      "capUsd": 3,
+      "perRunCeilingUsd": 0.00648,
+      "plannedRuns": 270,
+      "worstCaseUsd": 1.7496,
+      "spentUsd": 0.374422,
+      "enforced": true,
+      "skippedRuns": 0,
+      "stopReason": ""
+    },
+    "startedAt": "2026-12-13T02:06:55.730381600Z",
+    "finishedAt": "2026-12-13T03:15:05.129917200Z",
+    "datasets": {
+      "adversarial-cases": "v3",
+      "opinions": "v3",
+      "research-cases": "v3"
+    },
+    "split": "dev",
+    "prompt": {
+      "id": "research-agent-r3",
+      "version": "2",
+      "content_hash": "sha256:research-agent-r3-v2",
+      "pinned": false
+    },
+    "tools": {
+      "evidence_search": "1",
+      "evidence_verify": "1",
+      "mcp_material_lookup": "1",
+      "request_followup": "1",
+      "sample_get_snapshot": "1",
+      "survey_get_stats": "2",
+      "vision_get_comparison": "1"
+    },
+    "toolPins": {},
+    "model": {
+      "name": "gpt-4o-mini",
+      "temperature": 0.1,
+      "inputUsdPerMtok": 0.15,
+      "outputUsdPerMtok": 0.6
+    },
+    "researchTokenBudget": 24000,
+    "repeats": 3,
+    "finalConsistencyCheck": false,
+    "contextMode": "legacy",
+    "turnAwareness": false,
+    "activeMemoryTotal": 0,
+    "multiReadonlyTurns": 157,
+    "u0Switches": {
+      "publishResearchReport": "true",
+      "runEventStream": "true",
+      "researchMemory": "true",
+      "parallelReadonlyTools": "true",
+      "finalParseRepair": "true"
+    },
+    "git": {
+      "commit": "3a46906",
+      "dirty": true
+    },
+    "machine": {
+      "os": "Windows 11 10.0",
+      "arch": "amd64",
+      "cpus": 16,
+      "maxHeapMb": 4022,
+      "java": "21.0.11"
+    }
+  }
+}

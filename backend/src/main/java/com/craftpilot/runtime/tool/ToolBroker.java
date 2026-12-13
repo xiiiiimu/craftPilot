@@ -40,6 +40,14 @@ public class ToolBroker {
             "sample_get_snapshot", "survey_get_stats", "evidence_search", "evidence_verify",
             "vision_get_comparison", "mcp_material_lookup");
 
+    /** Research tools offered on the agent platform (U4); excludes {@code request_followup}. */
+    public static Set<String> researchToolNames() {
+        return RESEARCH_DEFAULT;
+    }
+
+    public record ToolReleaseRow(String toolName, String version, String effectClass, String contentHash,
+                                 Map<String, Object> inputSchema) {}
+
     private final JdbcClient jdbc;
     private final ObjectMapper mapper;
     private final BudgetService budget;
@@ -94,6 +102,39 @@ public class ToolBroker {
             schemas.addAll(toolSchemas(Set.of("request_followup")));
         }
         return schemas;
+    }
+
+    /** Enabled tools in {@code tool_release}, ordered by name, for the internal platform sync endpoint. */
+    public List<ToolReleaseRow> enabledToolRows(Set<String> whitelist) {
+        List<ToolReleaseRow> all = jdbc.sql("""
+                SELECT tool_name, version, effect_class, content_hash, input_schema::text AS schema
+                FROM tool_release WHERE enabled ORDER BY tool_name
+                """).query((rs, i) -> {
+            try {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> schema = mapper.readValue(rs.getString("schema"), Map.class);
+                return new ToolReleaseRow(rs.getString("tool_name"), rs.getString("version"),
+                        rs.getString("effect_class"), rs.getString("content_hash"), schema);
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+        }).list();
+        if (whitelist == null) {
+            return all;
+        }
+        return all.stream().filter(row -> whitelist.contains(row.toolName())).toList();
+    }
+
+    /**
+     * Content hash of the OpenAI {@code tools} array the research loop sends ({@link #toolSchemas(Set)} for
+     * {@link #researchToolNames()}), for platform startup verification.
+     */
+    public String openAiToolSchemasHash(List<Map<String, Object>> openAiToolSchemas) {
+        return "sha256:" + sha(safeJson(openAiToolSchemas));
+    }
+
+    public List<Map<String, Object>> researchOpenAiToolSchemas() {
+        return toolSchemas(RESEARCH_DEFAULT);
     }
 
     public List<Map<String, Object>> toolSchemas(Set<String> whitelist) {
@@ -663,6 +704,14 @@ public class ToolBroker {
             throw ApiFailure.invalid("Missing " + field);
         }
         return v;
+    }
+
+    private String safeJson(Object value) {
+        try {
+            return mapper.writeValueAsString(value);
+        } catch (Exception ex) {
+            throw new IllegalStateException(ex);
+        }
     }
 
     private static String sha(String value) {

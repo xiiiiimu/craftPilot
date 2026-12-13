@@ -24,9 +24,11 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
 
     static final String STUB = "stub";
     static final String LIVE = "live";
-    /** {@code eval.path}: the Java AgentLoop (default) or the LangGraph worker in {@code agent-py/}. */
+    /** {@code eval.path}: the Java AgentLoop (default), LangGraph worker, agent platform, or both for comparison. */
     static final String JAVA = "java";
     static final String LG = "lg";
+    static final String PLATFORM = "platform";
+    static final String COMPARE = "compare";
     /**
      * {@code eval.suite}: {@code runs} (default, the research and adversarial cases), {@code retrieval} (S5-1,
      * Recall@k and MRR of evidence search) or {@code load} (S5-5, concurrent runs against the stub model).
@@ -35,6 +37,22 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
 
     boolean lg() {
         return LG.equals(path);
+    }
+
+    boolean platform() {
+        return PLATFORM.equals(path);
+    }
+
+    boolean compare() {
+        return COMPARE.equals(path);
+    }
+
+    boolean needsPlatform() {
+        return platform() || compare();
+    }
+
+    boolean needsInternal() {
+        return lg() || needsPlatform();
     }
 
     boolean live() {
@@ -80,8 +98,8 @@ record EvalSettings(String mode, BigDecimal maxCostUsd, int repeats, int researc
                 .map(String::trim).filter(s -> !s.isEmpty()).forEach(cases::add);
         Map<String, Integer> repeatsByCase = parseRepeatsFor(value(props.apply("eval.repeatsFor"), ""));
         String path = value(props.apply("eval.path"), JAVA).trim().toLowerCase();
-        if (!path.equals(JAVA) && !path.equals(LG)) {
-            throw new IllegalStateException("eval.path must be 'java' or 'lg', got '" + path + "'");
+        if (!path.equals(JAVA) && !path.equals(LG) && !path.equals(PLATFORM) && !path.equals(COMPARE)) {
+            throw new IllegalStateException("eval.path must be 'java', 'lg', 'platform' or 'compare', got '" + path + "'");
         }
         String suite = value(props.apply("eval.suite"), "runs").trim().toLowerCase();
         if (!SUITES.contains(suite)) {

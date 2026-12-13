@@ -89,6 +89,12 @@ public class FinalAnswerValidator {
         var verified = business.verifyEvidenceBatch(
                 new BusinessScope(merchant, surveyId, ticketId, runId, List.of(), actor), claimed);
         if (malformedIds || !verified.invalidIds().isEmpty() || claimed.isEmpty()) {
+            Map<String, Object> event = new LinkedHashMap<>();
+            event.put("claimed", claimed.stream().map(UUID::toString).toList());
+            event.put("invalidIds", verified.invalidIds().stream().map(UUID::toString).toList());
+            event.put("malformed", malformedIds);
+            event.put("finalAnswer", content);
+            checkpoints.appendEvent(merchant, surveyId, runId, "EVIDENCE_VALIDATION_FAILED", event);
             return new Outcome.Rejected("EVIDENCE_VALIDATION_FAILED");
         }
         finalOutput.put("evidenceIds", verified.validIds());

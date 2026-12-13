@@ -35,6 +35,9 @@ What is done is covered by tests (`pytest`, 105 tests; Java `AgentPlatformWorkfl
 
 ## Still open
 
+- **U4-5 platform repeat noise + C12.** After request/tools/result parity, `compare-fix` still shows platform
+  repeat inconsistency 5/35 (14.3%) vs Java 1/35 (2.9%), concentrated on `trial_low_intent` (C12/C13/C15), alongside
+  the long-standing C12 TRIAL↔HOLD boundary. Tracked as roadmap X-6 / [u4-migration.md 待查](../docs/evaluation/u4-migration.md).
 - **Two connector registries.** Java's `connector_config` and the platform's are separate: a connector registered in
   Java is not seen by the platform (register it on both for a comparison run). No sync between them.
 - **Platform run created inside the Java transaction.** `AssignmentService` calls `research:create` before the Java
