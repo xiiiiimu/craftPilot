@@ -3,6 +3,7 @@ package com.craftpilot.runtime.ticket;
 import static com.craftpilot.runtime.RuntimeDtos.*;
 
 import com.craftpilot.common.ApiFailure;
+import com.craftpilot.runtime.ResearchWorkflowDefaults;
 import com.craftpilot.events.OutboxWriter;
 import com.craftpilot.runtime.platform.AgentPlatformClient;
 import com.craftpilot.runtime.platform.AgentPlatformProperties;
@@ -26,18 +27,21 @@ public class TicketService {
     private final TenantAccess tenant;
     private final TriggerService triggers;
     private final AssignmentService assignments;
+    private final ResearchWorkflowDefaults researchWorkflows;
     private final OutboxWriter outbox;
     private final ObjectMapper mapper;
     private final com.craftpilot.runtime.followup.FollowupService followups;
 
     public TicketService(JdbcClient jdbc, TenantAccess tenant, TriggerService triggers,
-                         AssignmentService assignments, OutboxWriter outbox, ObjectMapper mapper,
+                         AssignmentService assignments, ResearchWorkflowDefaults researchWorkflows,
+                         OutboxWriter outbox, ObjectMapper mapper,
                          @org.springframework.context.annotation.Lazy
                          com.craftpilot.runtime.followup.FollowupService followups) {
         this.jdbc = jdbc;
         this.tenant = tenant;
         this.triggers = triggers;
         this.assignments = assignments;
+        this.researchWorkflows = researchWorkflows;
         this.outbox = outbox;
         this.mapper = mapper;
         this.followups = followups;
@@ -57,7 +61,7 @@ public class TicketService {
         UUID ticketId = triggers.acceptManual(actor, merchant, surveyId, groupId, request.revisionIds(),
                 request.objective(), "manual:" + sourceKey);
         String workflowId = request.workflowId() == null || request.workflowId().isBlank()
-                ? "launch-research-r3" : request.workflowId();
+                ? researchWorkflows.defaultWorkflow() : request.workflowId();
         assignments.allocate(merchant, surveyId, ticketId, "manual-create", workflowId);
         TicketView view = get(actor, merchant, ticketId);
         storeApiCommand(merchant, actor, "survey_ticket", surveyId, idempotencyKey, hash, view);

@@ -9,3 +9,7 @@ GRANT USAGE, CREATE ON SCHEMA public TO :"app_user";
 
 CREATE SCHEMA IF NOT EXISTS craftpilot_app AUTHORIZATION :"app_user";
 ALTER ROLE :"app_user" IN DATABASE :"app_database" SET search_path TO craftpilot_app, public;
+
+-- U4-6: Agent platform DB on the same Postgres instance (also ensured by scripts/agent-platform-up.ps1).
+-- Runs only on first init of an empty data directory.
+CREATE DATABASE craftpilot_agent OWNER :"app_user";
