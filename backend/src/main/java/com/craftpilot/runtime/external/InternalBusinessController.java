@@ -37,6 +37,8 @@ public class InternalBusinessController {
 
     public record ComparisonRequest(UUID comparisonId) {}
 
+    public record FindComparisonRequest(UUID leftRevisionId, UUID rightRevisionId) {}
+
     public record SinceRequest(OffsetDateTime since) {}
 
     public record ReportRequest(Map<String, Object> content, List<UUID> evidenceIds) {}
@@ -113,6 +115,14 @@ public class InternalBusinessController {
         return business.getVisionComparison(scope(token), request.comparisonId());
     }
 
+    @PostMapping("/vision:find-comparison")
+    Map<String, Object> findVisionComparison(
+            @RequestHeader(name = InternalWorkerController.RUN_TOKEN, required = false) String token,
+            @RequestBody FindComparisonRequest request) {
+        return business.findVisionComparison(scope(token), request.leftRevisionId(), request.rightRevisionId())
+                .orElseThrow(ApiFailure::notFound);
+    }
+
     @PostMapping("/memory:list")
     Map<String, Object> listMemory(@RequestHeader(name = InternalWorkerController.RUN_TOKEN, required = false)
                                    String token) {
@@ -126,6 +136,13 @@ public class InternalBusinessController {
         BusinessScope scope = scope(token);
         BusinessPort.ResearchCounts counts = business.researchContextCounts(scope.merchantId(), scope.surveyId());
         return Map.of("activeEvidence", counts.activeEvidence(), "openIssues", counts.openIssues());
+    }
+
+    /** U5-1: CAS-freeze evidence watermark and return authorized revisions for the research snapshot. */
+    @PostMapping("/research:freeze-scope")
+    BusinessPort.ResearchScope freezeResearchScope(
+            @RequestHeader(name = InternalWorkerController.RUN_TOKEN, required = false) String token) {
+        return tx.execute(status -> business.freezeResearchScope(scope(token)));
     }
 
     @GetMapping("/surveys/{surveyId}/window")

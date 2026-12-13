@@ -48,6 +48,12 @@ public interface BusinessPort {
         }
     }
 
+    /**
+     * U5 snapshot: CAS-set {@code evidence_watermark} when still null, otherwise return the frozen value, plus
+     * authorized revisions and survey status. Idempotent per survey.
+     */
+    record ResearchScope(long evidenceWatermark, List<UUID> revisionIds, String surveyStatus, boolean created) {}
+
     // ------------------------------------------------------------------ read tools (contract 5.1)
 
     /** {@code sample_get_snapshot}; FORBIDDEN unless {@code revisionId} is in the scope. */
@@ -65,6 +71,13 @@ public interface BusinessPort {
     /** {@code vision_get_comparison}. */
     Map<String, Object> getVisionComparison(BusinessScope scope, UUID comparisonId);
 
+    /**
+     * Latest vision comparison for the survey whose left/right revisions match {@code left}/{@code right}
+     * in either order. Empty when none exists.
+     */
+    java.util.Optional<Map<String, Object>> findVisionComparison(BusinessScope scope, UUID leftRevisionId,
+                                                                  UUID rightRevisionId);
+
     /** Active memories of the merchant (background only, never citable evidence). */
     List<MemoryItem> listActiveMemory(UUID merchant);
 
@@ -76,6 +89,12 @@ public interface BusinessPort {
 
     /** Active evidence and open issues of a survey, for the task card. */
     ResearchCounts researchContextCounts(UUID merchant, UUID surveyId);
+
+    /**
+     * Freezes the research evidence watermark for the token's survey (CAS when unset) and returns the authorized
+     * revision list from the run scope. Invalid sample revisions fail with NOT_FOUND.
+     */
+    ResearchScope freezeResearchScope(BusinessScope scope);
 
     /** Author of each cited active opinion evidence of the survey (other evidence has no author and is left out). */
     Map<UUID, UUID> concernAuthors(UUID merchant, UUID surveyId, List<UUID> evidenceIds);

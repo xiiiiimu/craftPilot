@@ -142,6 +142,12 @@ craftpilot:
     followup-feedback-threshold: ${CRAFTPILOT_RUNTIME_FOLLOWUP_FEEDBACK_THRESHOLD:1}
     followup-wait-minutes: ${CRAFTPILOT_RUNTIME_FOLLOWUP_WAIT_MINUTES:30}
     followup-scan-interval-ms: ${CRAFTPILOT_RUNTIME_FOLLOWUP_SCAN_INTERVAL_MS:2000}
+    # U5: model-decided sub-agent delegation. Off by default; when off the research tool list matches U4.
+    delegation-enabled: ${CRAFTPILOT_RUNTIME_DELEGATION_ENABLED:false}
+    closing-trigger-retry-base-ms: ${CRAFTPILOT_RUNTIME_CLOSING_TRIGGER_RETRY_BASE_MS:5000}
+    closing-trigger-retry-cap-ms: ${CRAFTPILOT_RUNTIME_CLOSING_TRIGGER_RETRY_CAP_MS:300000}
+    closing-trigger-scan-interval-ms: ${CRAFTPILOT_RUNTIME_CLOSING_TRIGGER_SCAN_INTERVAL_MS:3000}
+    closing-trigger-scan-batch: ${CRAFTPILOT_RUNTIME_CLOSING_TRIGGER_SCAN_BATCH:20}
 logging:
   pattern:
     level: "%5p [traceId:%X{traceId:-}]"

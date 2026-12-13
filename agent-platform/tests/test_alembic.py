@@ -36,5 +36,5 @@ async def test_upgrade_head_builds_the_agent_db(postgres_url, pool):
         await migrated.close()
     async with pool.acquire() as conn:
         via_schema = [tuple(r) for r in await conn.fetch(COLUMNS)]
-    assert version == "0003"
+    assert version == "0004"
     assert via_alembic == via_schema and len(via_schema) > 100
