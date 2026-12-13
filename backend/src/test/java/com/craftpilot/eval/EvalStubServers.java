@@ -65,6 +65,9 @@ final class EvalStubServers {
         chat = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         chat.createContext("/v1/chat/completions", exchange -> {
             String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            if (ModelRequestCapture.enabled()) {
+                ModelRequestCapture.recordStubBody(request);
+            }
             sleep(latencyMs);
             String response;
             try {
