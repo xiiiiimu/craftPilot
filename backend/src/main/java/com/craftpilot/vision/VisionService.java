@@ -247,6 +247,60 @@ public class VisionService {
         }
     }
 
+    /**
+     * Idempotent: SUCCEEDED comparisons without {@code evidence_id} (e.g. eval-seeded rows) get a grade-B
+     * {@code VISION_COMPARISON} evidence_ref attached. Non-SUCCEEDED comparisons return null.
+     */
+    @Transactional
+    public UUID ensureEvidence(UUID merchant, UUID surveyId, UUID comparisonId) {
+        var row = jdbc.sql("""
+                SELECT status, evidence_id, right_revision_id, visible_differences::text AS diffs, uncertainty
+                FROM vision_comparison
+                WHERE merchant_id = :m AND id = :id AND (survey_id IS NULL OR survey_id = :survey)
+                """).param("m", merchant).param("id", comparisonId).param("survey", surveyId)
+                .query((rs, i) -> new Object[]{
+                        rs.getString("status"),
+                        rs.getObject("evidence_id", UUID.class),
+                        rs.getObject("right_revision_id", UUID.class),
+                        rs.getString("diffs"),
+                        rs.getString("uncertainty")
+                }).optional().orElseThrow(ApiFailure::notFound);
+        UUID existing = (UUID) row[1];
+        if (existing != null) {
+            return existing;
+        }
+        if (!"SUCCEEDED".equals(String.valueOf(row[0]))) {
+            return null;
+        }
+        UUID rightRevision = (UUID) row[2];
+        ParsedVision parsed = parseDiffs(String.valueOf(row[3] == null ? "[]" : row[3]),
+                row[4] == null ? "" : String.valueOf(row[4]));
+        UUID evidenceId = createVisionEvidence(merchant, surveyId, rightRevision, comparisonId, parsed);
+        jdbc.sql("""
+                UPDATE vision_comparison SET evidence_id = :evidence
+                WHERE merchant_id = :m AND id = :id AND evidence_id IS NULL
+                """).param("m", merchant).param("id", comparisonId).param("evidence", evidenceId).update();
+        return evidenceId;
+    }
+
+    private ParsedVision parseDiffs(String diffsJson, String uncertainty) {
+        try {
+            JsonNode arr = mapper.readTree(diffsJson == null || diffsJson.isBlank() ? "[]" : diffsJson);
+            List<VisibleDifference> parsed = new ArrayList<>();
+            if (arr.isArray()) {
+                for (JsonNode node : arr) {
+                    parsed.add(new VisibleDifference(
+                            node.path("aspect").asText(""),
+                            node.path("observation").asText(""),
+                            normalizeCertainty(node.path("certainty").asText("LOW"))));
+                }
+            }
+            return new ParsedVision(List.copyOf(parsed), uncertainty);
+        } catch (Exception ex) {
+            return new ParsedVision(List.of(new VisibleDifference("raw", clip(diffsJson), "LOW")), uncertainty);
+        }
+    }
+
     private UUID createVisionEvidence(UUID merchant, UUID surveyId, UUID revisionId, UUID comparisonId,
                                       ParsedVision parsed) {
         String summary = "Vision compare " + comparisonId + ": " + parsed.differences().stream()

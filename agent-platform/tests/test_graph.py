@@ -26,8 +26,8 @@ async def test_an_answer_with_verified_evidence_is_published_and_succeeds(pool):
     assert outcome == "SUCCEEDED" and row["status"] == "SUCCEEDED"
     assert row["final_output"] == {"recommendation": "TRIAL", "summary": "Clear preference",
                                    "evidenceIds": [EV_1, EV_2]}
-    assert [c[0] for c in business.calls] == ["list_memory", "research_counts", "verify_evidence", "publish_report",
-                                              "request_decision"]
+    assert [c[0] for c in business.calls] == ["freeze_research_scope", "list_memory", "research_counts",
+                                              "verify_evidence", "publish_report", "request_decision"]
 
 
 async def test_research_memory_is_background_in_the_task_message(pool):

@@ -188,6 +188,26 @@ async def _terminal(conn, m: UUID, survey: UUID, run: UUID, ticket: UUID, status
 
 async def _finish_cancel(conn, m: UUID, survey: UUID, run: UUID, ticket: UUID) -> None:
     await conn.execute("""
+        UPDATE handoff SET status = 'CANCELLED', finished_at = clock_timestamp(),
+               result_json = COALESCE(result_json, '{"gapCode":"CANCELLED"}'::jsonb)
+        WHERE merchant_id = $1 AND run_id = $2 AND status IN ('SUBMITTED', 'RUNNING')
+        """, m, run)
+    await conn.execute("""
+        UPDATE agent_task SET status = 'CANCELLED', finished_at = clock_timestamp()
+        WHERE merchant_id = $1 AND run_id = $2 AND parent_task_id IS NOT NULL
+          AND status IN ('READY', 'RUNNING', 'BLOCKED')
+        """, m, run)
+    await conn.execute("""
+        UPDATE task_join_member SET status = 'CANCELLED', completed_at = clock_timestamp()
+        WHERE merchant_id = $1 AND join_id IN (
+            SELECT id FROM task_join WHERE merchant_id = $1 AND run_id = $2)
+          AND status = 'PENDING'
+        """, m, run)
+    await conn.execute("""
+        UPDATE task_join SET status = 'CANCELLED', completed_at = clock_timestamp()
+        WHERE merchant_id = $1 AND run_id = $2 AND status = 'WAITING'
+        """, m, run)
+    await conn.execute("""
         UPDATE agent_run SET status = 'CANCELLED', lease_owner = NULL, lease_until = NULL,
                updated_at = clock_timestamp(), version = version + 1
         WHERE merchant_id = $1 AND id = $2 AND status = 'CANCEL_REQUESTED'

@@ -9,6 +9,7 @@ import com.craftpilot.groupchat.GroupDtos.PostMessageRequest;
 import com.craftpilot.groupchat.GroupService;
 import com.craftpilot.memory.MemoryService;
 import com.craftpilot.retrieval.RetrievalService;
+import com.craftpilot.vision.VisionService;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -44,11 +45,12 @@ public class InProcessBusinessPort implements BusinessPort {
     private final MemoryService memory;
     private final MerchantDecisionService decisions;
     private final GroupService groups;
+    private final VisionService vision;
     private final int followupWaitMinutes;
 
     public InProcessBusinessPort(JdbcClient jdbc, ObjectMapper mapper, EvidenceService evidence,
                                  RetrievalService retrieval, MemoryService memory, MerchantDecisionService decisions,
-                                 @Lazy GroupService groups,
+                                 @Lazy GroupService groups, VisionService vision,
                                  @Value("${craftpilot.runtime.followup-wait-minutes:30}") int followupWaitMinutes) {
         this.jdbc = jdbc;
         this.mapper = mapper;
@@ -57,6 +59,7 @@ public class InProcessBusinessPort implements BusinessPort {
         this.memory = memory;
         this.decisions = decisions;
         this.groups = groups;
+        this.vision = vision;
         this.followupWaitMinutes = Math.max(1, followupWaitMinutes);
     }
 
@@ -177,23 +180,59 @@ public class InProcessBusinessPort implements BusinessPort {
 
     @Override
     public Map<String, Object> getVisionComparison(BusinessScope scope, UUID comparisonId) {
-        return jdbc.sql("""
+        Map<String, Object> row = jdbc.sql("""
                 SELECT id, status, left_revision_id, right_revision_id, evidence_id, gap_code,
                        visible_differences::text AS diffs
                 FROM vision_comparison
                 WHERE merchant_id = :m AND id = :id AND (survey_id IS NULL OR survey_id = :survey)
                 """).param("m", scope.merchantId()).param("id", comparisonId).param("survey", scope.surveyId())
-                .query((rs, i) -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("comparisonId", rs.getObject("id", UUID.class));
-                    m.put("status", rs.getString("status"));
-                    m.put("leftRevisionId", rs.getObject("left_revision_id", UUID.class));
-                    m.put("rightRevisionId", rs.getObject("right_revision_id", UUID.class));
-                    m.put("evidenceId", rs.getObject("evidence_id", UUID.class));
-                    m.put("gapCode", rs.getString("gap_code"));
-                    m.put("visibleDifferences", rs.getString("diffs"));
-                    return m;
-                }).optional().orElseThrow(ApiFailure::notFound);
+                .query((rs, i) -> visionRow(rs)).optional().orElseThrow(ApiFailure::notFound);
+        return attachVisionEvidence(scope, row);
+    }
+
+    @Override
+    public Optional<Map<String, Object>> findVisionComparison(BusinessScope scope, UUID leftRevisionId,
+                                                               UUID rightRevisionId) {
+        if (leftRevisionId == null || rightRevisionId == null) {
+            return Optional.empty();
+        }
+        return jdbc.sql("""
+                SELECT id, status, left_revision_id, right_revision_id, evidence_id, gap_code,
+                       visible_differences::text AS diffs
+                FROM vision_comparison
+                WHERE merchant_id = :m AND survey_id = :survey
+                  AND ((left_revision_id = :left AND right_revision_id = :right)
+                    OR (left_revision_id = :right AND right_revision_id = :left))
+                ORDER BY created_at DESC
+                LIMIT 1
+                """).param("m", scope.merchantId()).param("survey", scope.surveyId())
+                .param("left", leftRevisionId).param("right", rightRevisionId)
+                .query((rs, i) -> visionRow(rs)).optional().map(row -> attachVisionEvidence(scope, row));
+    }
+
+    private static Map<String, Object> visionRow(java.sql.ResultSet rs) throws java.sql.SQLException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("comparisonId", rs.getObject("id", UUID.class));
+        m.put("status", rs.getString("status"));
+        m.put("leftRevisionId", rs.getObject("left_revision_id", UUID.class));
+        m.put("rightRevisionId", rs.getObject("right_revision_id", UUID.class));
+        m.put("evidenceId", rs.getObject("evidence_id", UUID.class));
+        m.put("gapCode", rs.getString("gap_code"));
+        m.put("visibleDifferences", rs.getString("diffs"));
+        return m;
+    }
+
+    /** Grade-B evidence_ref for SUCCEEDED comparisons that were seeded/stored without one. */
+    private Map<String, Object> attachVisionEvidence(BusinessScope scope, Map<String, Object> row) {
+        if (row.get("evidenceId") != null || !"SUCCEEDED".equals(String.valueOf(row.get("status")))) {
+            return row;
+        }
+        UUID comparisonId = (UUID) row.get("comparisonId");
+        UUID evidenceId = vision.ensureEvidence(scope.merchantId(), scope.surveyId(), comparisonId);
+        if (evidenceId != null) {
+            row.put("evidenceId", evidenceId);
+        }
+        return row;
     }
 
     @Override
@@ -254,6 +293,50 @@ public class InProcessBusinessPort implements BusinessPort {
                 WHERE merchant_id = :m AND survey_id = :survey AND status = 'OPEN'
                 """).param("m", merchant).param("survey", surveyId).query(Long.class).single();
         return new ResearchCounts(active, issues);
+    }
+
+    @Override
+    public ResearchScope freezeResearchScope(BusinessScope scope) {
+        UUID merchant = scope.merchantId();
+        UUID surveyId = scope.surveyId();
+        for (UUID revisionId : scope.revisionIds()) {
+            boolean exists = jdbc.sql("""
+                    SELECT 1 FROM sample_revision WHERE merchant_id = :m AND id = :id
+                    """).param("m", merchant).param("id", revisionId).query(Integer.class).optional().isPresent();
+            if (!exists) {
+                throw ApiFailure.notFound();
+            }
+        }
+        var before = jdbc.sql("""
+                SELECT evidence_watermark, status, evidence_seq FROM survey_session
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", surveyId)
+                .query((rs, i) -> new Object[] {
+                        rs.getObject("evidence_watermark"),
+                        rs.getString("status"),
+                        rs.getObject("evidence_seq")
+                })
+                .optional().orElseThrow(ApiFailure::notFound);
+        boolean created = before[0] == null;
+        if (created) {
+            jdbc.sql("""
+                    UPDATE survey_session
+                    SET evidence_watermark = COALESCE(evidence_watermark, evidence_seq),
+                        updated_at = clock_timestamp()
+                    WHERE merchant_id = :m AND id = :id AND evidence_watermark IS NULL
+                    """).param("m", merchant).param("id", surveyId).update();
+        }
+        var after = jdbc.sql("""
+                SELECT evidence_watermark, status FROM survey_session
+                WHERE merchant_id = :m AND id = :id
+                """).param("m", merchant).param("id", surveyId)
+                .query((rs, i) -> new Object[] {
+                        rs.getObject("evidence_watermark") == null ? 0L : rs.getLong("evidence_watermark"),
+                        rs.getString("status")
+                })
+                .single();
+        long watermark = ((Number) after[0]).longValue();
+        return new ResearchScope(watermark, List.copyOf(scope.revisionIds()), String.valueOf(after[1]), created);
     }
 
     @Override

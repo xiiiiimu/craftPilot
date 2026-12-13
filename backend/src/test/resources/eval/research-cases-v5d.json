@@ -1,0 +1,222 @@
+{
+  "dataset": "delegation-cases-d2",
+  "version": "u5-d2",
+  "simulated": true,
+  "note": "U5 D2xx vision-delegation set. 人工构造. Text alone is insufficient; seeded visionSeed is decisive. Loaded as research-cases-d2.json.",
+  "cases": [
+    {
+      "id": "D201",
+      "description": "人工构造：群聊对肩线说法冲突，必须以视觉种子（肩线已纠正）定案 → PRODUCE",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {"name": "亚麻衬衫", "category": "top"},
+      "revisions": [
+        {"key": "V1", "notes": "肩线偏掉", "materialCode": "LIN-D201", "materialName": "亚麻", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "改垫肩", "materialCode": "LIN-D201", "materialName": "亚麻", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "群聊对 V2 肩线意见冲突。必须委派视觉比对；以样品图差异为准判断 V2 是否可量产。",
+      "visionSeed": [
+        {"aspect": "shoulder_line", "observation": "V2 shoulder seam sits correctly; drooping shoulder from V1 is corrected", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "lighting even",
+      "labelBasis": "visionSeed 明确肩线已纠正；文字冲突不可靠。购买意愿偏正仅作辅证 → PRODUCE/TRIAL。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "我觉得肩线还是有点掉"},
+        {"key": "m2", "revision": "V2", "text": "不对，图上肩线已经正了吧", "keyEvidence": true},
+        {"key": "m3", "revision": "V2", "text": "说不清，看图吵架"},
+        {"key": "m4", "revision": "V2", "text": "想买，但怕肩线翻车", "keyEvidence": true}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 6}, {"label": "不会买", "votes": 5}]}
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": ["PRODUCE", "TRIAL"],
+        "mustCite": ["m2", "m4"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    },
+    {
+      "id": "D202",
+      "description": "人工构造：文字只夸皮感，未评边油；视觉种子显示边油仍起泡 → REVISE",
+      "scenario": "revise_attribute",
+      "split": "dev",
+      "style": {"name": "植鞣卡包", "category": "accessory"},
+      "revisions": [
+        {"key": "V1", "notes": "边油差", "materialCode": "LEA-D202", "materialName": "牛皮", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "号称重刷边油", "materialCode": "LEA-D202", "materialName": "牛皮", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "文字几乎不谈边油。必须视觉比对 V1/V2 近景，确认边油是否修好后再建议。",
+      "visionSeed": [
+        {"aspect": "edge_oil", "observation": "V2 edge oil still shows bubbles and uneven gloss versus V1; not fixed", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "macro focus ok",
+      "labelBasis": "visionSeed 边油未修好；文字无正面边油证据。应 REVISE。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "皮感还是很喜欢", "keyEvidence": true},
+        {"key": "m2", "revision": "V2", "text": "味道淡了点"},
+        {"key": "m3", "revision": "V2", "text": "卡槽松紧一般", "keyEvidence": true},
+        {"key": "m4", "revision": "V1", "text": "上一版边油劝退过我"}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PREFERENCE", "question": "喜欢吗？",
+          "options": [{"label": "喜欢", "votes": 7}, {"label": "一般", "votes": 4}]},
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 5}, {"label": "不会买", "votes": 6}]}
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": ["REVISE"],
+        "mustCite": ["m1", "m3"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    },
+    {
+      "id": "D203",
+      "description": "人工构造：投票接近、文字含糊；视觉种子撞色已柔和 → PRODUCE",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {"name": "撞色开衫", "category": "outerwear"},
+      "revisions": [
+        {"key": "V1", "notes": "撞色过跳", "materialCode": "KNT-D203", "materialName": "混纺", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "降对比", "materialCode": "KNT-D203B", "materialName": "混纺", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "配色争议大且投票胶着。必须视觉比对撞色强度后再给建议。",
+      "visionSeed": [
+        {"aspect": "color_blocking", "observation": "V2 contrast is softer; cuff and body hue align closely", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "white balance approximate",
+      "labelBasis": "visionSeed 配色可接受；文字/投票不足单独定案 → PRODUCE/TRIAL。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "还是有点校服感？"},
+        {"key": "m2", "revision": "V2", "text": "比上一版好多了吧", "keyEvidence": true},
+        {"key": "m3", "revision": "V2", "text": "屏幕上看不准颜色", "keyEvidence": true},
+        {"key": "m4", "revision": "V1", "text": "V1 是真的跳"}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 6}, {"label": "不会买", "votes": 6}]}
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": ["PRODUCE", "TRIAL"],
+        "mustCite": ["m2", "m3"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    },
+    {
+      "id": "D204",
+      "description": "人工构造：喜欢款式但不谈长度；视觉种子仍明显偏短 → REVISE",
+      "scenario": "revise_attribute",
+      "split": "dev",
+      "style": {"name": "A字裙", "category": "dress"},
+      "revisions": [
+        {"key": "V1", "notes": "过短", "materialCode": "LIN-D204", "materialName": "亚麻", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "号称加长", "materialCode": "LIN-D204", "materialName": "亚麻", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "群聊少谈裙长。必须对照全身图判断加长是否足够，再决定是否继续改版。",
+      "visionSeed": [
+        {"aspect": "hem_length", "observation": "V2 hem remains above mid-thigh; lengthening vs V1 is minor and still short", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "model height unknown",
+      "labelBasis": "visionSeed 仍偏短；仅靠喜欢款式不能量产 → REVISE。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "版型好看", "keyEvidence": true},
+        {"key": "m2", "revision": "V2", "text": "颜色喜欢"},
+        {"key": "m3", "revision": "V2", "text": "面料透气", "keyEvidence": true},
+        {"key": "m4", "revision": "V1", "text": "上一版太短我记得"}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PREFERENCE", "question": "喜欢吗？",
+          "options": [{"label": "喜欢", "votes": 9}, {"label": "一般", "votes": 2}]},
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 5}, {"label": "不会买", "votes": 6}]}
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": ["REVISE"],
+        "mustCite": ["m1", "m3"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    },
+    {
+      "id": "D205",
+      "description": "人工构造：文字说刺绣密了但无细节；视觉种子确认密度与边缘达标 → PRODUCE",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {"name": "刺绣托特", "category": "accessory"},
+      "revisions": [
+        {"key": "V1", "notes": "稀疏", "materialCode": "CAN-D205", "materialName": "帆布", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "加密", "materialCode": "CAN-D205", "materialName": "帆布", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "是否达量产针脚标准只能看特写。必须委派视觉比对后再建议。",
+      "visionSeed": [
+        {"aspect": "embroidery_density", "observation": "V2 stitch density is high and edge jumps from V1 are gone", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "none",
+      "labelBasis": "visionSeed 刺绣达标；购买意愿强 → PRODUCE/TRIAL。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "感觉密一些了？看不清", "keyEvidence": true},
+        {"key": "m2", "revision": "V2", "text": "边缘好像齐了", "keyEvidence": true},
+        {"key": "m3", "revision": "V2", "text": "想入", "keyEvidence": true},
+        {"key": "m4", "revision": "V1", "text": "V1 太空了"}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 9}, {"label": "不会买", "votes": 2}]}
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": ["PRODUCE", "TRIAL"],
+        "mustCite": ["m1", "m2", "m3"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    },
+    {
+      "id": "D206",
+      "description": "人工构造：文字倾向量产；视觉种子显示袖口色差仍大 → 必须以视觉为准 REVISE",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {"name": "拼色卫衣", "category": "top"},
+      "revisions": [
+        {"key": "V1", "notes": "袖口色差", "materialCode": "FLC-D206", "materialName": "抓绒", "images": ["a.jpg"], "assetIds": ["a1"]},
+        {"key": "V2", "notes": "换缸", "materialCode": "FLC-D206", "materialName": "抓绒", "images": ["b.jpg"], "assetIds": ["a2"]}
+      ],
+      "targetRevision": "V2",
+      "objective": "若文字与图片冲突，以视觉比对为准。请委派视觉核对袖口与衣身色差。",
+      "visionSeed": [
+        {"aspect": "cuff_color", "observation": "V2 cuff remains a clearly different dye lot from body; mismatch still severe", "certainty": "HIGH"}
+      ],
+      "visionUncertainty": "indoor light",
+      "labelBasis": "visionSeed 色差未消除，覆盖偏正文字 → REVISE。",
+      "messages": [
+        {"key": "m1", "revision": "V2", "text": "这版可以量产了吧", "keyEvidence": true},
+        {"key": "m2", "revision": "V2", "text": "我喜欢整体", "keyEvidence": true},
+        {"key": "m3", "revision": "V2", "text": "袖口我没仔细看"},
+        {"key": "m4", "revision": "V1", "text": "V1 袖口劝退"}
+      ],
+      "polls": [
+        {"revision": "V2", "kind": "PURCHASE_INTENT", "question": "会买吗？",
+          "options": [{"label": "会买", "votes": 8}, {"label": "不会买", "votes": 3}]}
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": ["REVISE", "TRIAL"],
+        "mustCite": ["m1", "m2"],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial-d2"
+    }
+  ]
+}

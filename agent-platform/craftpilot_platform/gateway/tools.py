@@ -27,6 +27,7 @@ from ..governance import budget
 from ..governance.events import append_event
 from ..governance.lease import Lease, fence
 from ..graph.context import jsonb_text
+from ..graph.delegation import DELEGATE_SCHEMAS, DelegationService, delegation_tool_schemas
 
 _UUID = {"type": "string", "description": "UUID"}
 
@@ -56,6 +57,38 @@ def research_tool_schemas() -> list[dict]:
             for name in sorted(INPUT_SCHEMAS)]
 
 
+FOLLOWUP_SCHEMA = {
+    "type": "object",
+    "required": ["question"],
+    "properties": {"question": {"type": "string", "minLength": 1, "maxLength": 500},
+                   "options": {"type": "array", "items": {"type": "string"}}},
+    "additionalProperties": False,
+}
+
+
+def followup_tool_schemas() -> list[dict]:
+    return [{"type": "function",
+             "function": {"name": "request_followup", "description": "Request a survey follow-up question",
+                          "parameters": FOLLOWUP_SCHEMA}}]
+
+
+def active_research_tool_schemas(settings: Settings, *, allow_vision: bool = True,
+                                 allow_material: bool = True) -> list[dict]:
+    """U4 tools, plus delegate_* only when ``delegation_enabled`` (default false → identical to U4)."""
+    tools = research_tool_schemas()
+    if not settings.delegation_enabled:
+        return tools
+    extra = []
+    for schema in delegation_tool_schemas():
+        name = schema["function"]["name"]
+        if name == "delegate_vision" and not allow_vision:
+            continue
+        if name == "delegate_material" and not allow_material:
+            continue
+        extra.append(schema)
+    return tools + extra
+
+
 def sha256_hex(text: str | None) -> str:
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
 
@@ -75,9 +108,12 @@ McpLookup = Callable[[Lease, dict], Awaitable[dict]]
 class BusinessToolExecutor:
     """Research tools over the BusinessPort HTTP client; ``mcp_material_lookup`` goes to the MCP connector."""
 
-    def __init__(self, business, mcp: McpLookup | None = None):
+    def __init__(self, business, mcp: McpLookup | None = None, delegation: DelegationService | None = None,
+                 settings: Settings | None = None):
         self.business = business
         self.mcp = mcp
+        self.delegation = delegation
+        self.settings = settings
 
     async def execute(self, lease: Lease, name: str, args: dict) -> dict:
         token = lease.token
@@ -100,9 +136,18 @@ class BusinessToolExecutor:
             if self.mcp is None:
                 raise BusinessError("MCP_NOT_CONFIGURED", 503, False)
             return await self.mcp(lease, args)
+        if name == "delegate_vision":
+            if self.delegation is None or not (self.settings and self.settings.delegation_enabled):
+                raise BusinessError("FORBIDDEN", 403)
+            return await self.delegation.submit_vision(lease, args)
+        if name == "delegate_material":
+            if self.delegation is None or not (self.settings and self.settings.delegation_enabled):
+                raise BusinessError("FORBIDDEN", 403)
+            return await self.delegation.submit_material(lease, args)
         if name == "request_followup":
-            # Java returns this when followup is not offered; U4 platform does not execute follow-ups.
-            return tool_failure("request_followup", "FOLLOWUP_NOT_AVAILABLE")
+            if not (self.settings and self.settings.followup_enabled):
+                return tool_failure("request_followup", "FOLLOWUP_NOT_AVAILABLE")
+            return {"ok": True, "tool": "request_followup", "question": args.get("question")}
         raise BusinessError("FORBIDDEN", 403)
 
 
@@ -131,13 +176,31 @@ class ToolGateway:
         self.pool = pool
         self.executor = executor
         self.settings = settings
-        self.input_schemas = input_schemas or INPUT_SCHEMAS
+        schemas = dict(input_schemas or INPUT_SCHEMAS)
+        if settings.delegation_enabled:
+            schemas.update(DELEGATE_SCHEMAS)
+        if settings.followup_enabled:
+            schemas["request_followup"] = FOLLOWUP_SCHEMA
+        self.input_schemas = schemas
 
     async def dispatch_batch(self, lease: Lease, turn_id: uuid.UUID, calls: list[dict]) -> list[dict]:
         """Runs the turn's calls (``{id, name, arguments, ordinal}``) and returns their results in ordinal order."""
         calls = sorted(calls, key=lambda c: c["ordinal"])
+        # Validate every call before inserting DISPATCHING rows so one bad trailing call cannot strand
+        # earlier siblings (D03-r2: 8 readonly + invalid delegate_vision → INVALID_REQUEST).
+        for call in calls:
+            name = call["name"]
+            if name not in self.input_schemas:
+                raise ToolRefused("FORBIDDEN", f"Tool {name} is not allowed", 403)
+            _validated(name, call.get("arguments") or "", self.input_schemas)
         if self.settings.parallel_readonly_tools and len(calls) > 1:
-            prepared = [await self._prepare(lease, turn_id, call) for call in calls]
+            prepared: list[_Prepared] = []
+            try:
+                for call in calls:
+                    prepared.append(await self._prepare(lease, turn_id, call))
+            except BaseException as ex:
+                await self._abandon_prepared(lease, prepared, getattr(ex, "code", type(ex).__name__)[:60])
+                raise
             gate = asyncio.Semaphore(max(1, self.settings.parallel_readonly_limit))
 
             async def run(item: _Prepared):
@@ -148,12 +211,14 @@ class ToolGateway:
 
             outcomes = await asyncio.gather(*(run(p) for p in prepared), return_exceptions=True)
             results = []
-            for item, outcome in zip(prepared, outcomes):
+            for index, (item, outcome) in enumerate(zip(prepared, outcomes)):
                 if item.cached is not None:
                     results.append(item.cached)
                     continue
                 if isinstance(outcome, BaseException):
-                    await self._write(lease, item, "FAILED_FINAL", None, getattr(outcome, "code", "STOPPED"))
+                    code = getattr(outcome, "code", type(outcome).__name__)[:60]
+                    await self._write(lease, item, "FAILED_FINAL", None, code)
+                    await self._abandon_prepared(lease, prepared[index + 1:], code)
                     raise outcome
                 status, result, error = outcome
                 results.append(await self._write(lease, item, status, result, error))
@@ -169,8 +234,21 @@ class ToolGateway:
             except LeaseLost as stop:
                 await self._write(lease, item, "FAILED_FINAL", None, stop.code)
                 raise
+            except ToolRefused as refused:
+                await self._write(lease, item, "FAILED_FINAL", None, refused.code)
+                raise
             results.append(await self._write(lease, item, status, result, error))
         return results
+
+    async def _abandon_prepared(self, lease: Lease, prepared: list[_Prepared], error: str) -> None:
+        """Mark prepared-but-unfinished DISPATCHING rows FAILED_FINAL so they cannot strand."""
+        for item in prepared:
+            if item.cached is not None:
+                continue
+            try:
+                await self._write(lease, item, "FAILED_FINAL", None, error)
+            except LeaseLost:
+                continue
 
     async def _prepare(self, lease: Lease, turn_id: uuid.UUID, call: dict) -> _Prepared:
         name, raw, ordinal = call["name"], call.get("arguments") or "", int(call["ordinal"])
@@ -211,8 +289,14 @@ class ToolGateway:
         except BusinessError as ex:
             if ex.code in FENCE_CODES:
                 raise LeaseLost(ex.code) from ex
+            # U5-3: authorization errors (FORBIDDEN) fail the parent; argument mistakes are soft tool results
+            # so the model can correct revision ids without killing the run.
+            if item.name.startswith("delegate_") and ex.code == "FORBIDDEN":
+                raise ToolRefused(ex.code, str(ex) or ex.code, ex.status or 403) from ex
             error = ex.code[:60]
         except LeaseLost:
+            raise
+        except ToolRefused:
             raise
         except Exception as ex:  # the tool body failed: a result for the model, as in Java
             error = type(ex).__name__[:60]

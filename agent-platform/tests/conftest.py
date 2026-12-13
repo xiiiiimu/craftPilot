@@ -15,7 +15,8 @@ from craftpilot_platform.db import apply_schema, create_pool
 IMAGE = ("pgvector/pgvector:0.8.7-pg16-trixie"
          "@sha256:9cf8b511f0e9a2c209b61430fc139f1ab9c75edbb31fb1751db6617b246a897a")
 
-TABLES = ("mcp_invocation", "connector_catalog", "connector_config", "agent_spec_cache", "tool_release_cache",
+TABLES = ("task_join_member", "task_join", "handoff", "followup_request", "resume_command", "research_scope",
+          "mcp_invocation", "connector_catalog", "connector_config", "agent_spec_cache", "tool_release_cache",
           "research_command", "runtime_event", "tool_invocation", "usage_ledger", "model_call", "budget_reservation",
           "context_snapshot", "agent_turn", "agent_task", "agent_run", "agent_run_attempt", "assignment",
           "ticket_revision", "ticket")

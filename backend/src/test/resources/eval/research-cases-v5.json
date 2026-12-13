@@ -1,0 +1,541 @@
+{
+  "dataset": "research-cases",
+  "version": "v5",
+  "simulated": true,
+  "note": "Materialized from delegation-cases-u5.json for EvalRunnerTest. Source of truth remains delegation-cases-u5.json.",
+  "cases": [
+    {
+      "id": "D01",
+      "description": "人工编写：两版肩线对比，客观题要求看图判断改版是否消除溜肩",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {
+        "name": "亚麻短袖衬衫",
+        "category": "top"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品，肩线偏掉",
+          "materialCode": "LIN-D01",
+          "materialName": "亚麻",
+          "images": [
+            "d01-v1-shoulder.jpg"
+          ],
+          "assetIds": [
+            "asset-d01-v1"
+          ]
+        },
+        {
+          "key": "V2",
+          "notes": "垫肩加厚、肩线内收",
+          "materialCode": "LIN-D01",
+          "materialName": "亚麻",
+          "images": [
+            "d01-v2-shoulder.jpg"
+          ],
+          "assetIds": [
+            "asset-d01-v2"
+          ]
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "请结合 V1/V2 样品图做视觉对比：肩线是否已纠正溜肩，再综合群聊反馈判断 V2 是否适合量产。必要时应委派视觉比对，不要只凭文字臆测版型差异。",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 肩线往下掉，穿起来像溜肩"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 正面图肩宽看着不对"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 肩线正多了，图上能看出来",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 垫肩刚好，不像夸张",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 想买这版",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 8
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "origin": "u5-artificial"
+    },
+    {
+      "id": "D02",
+      "description": "人工编写：两版边油/线头对比，要求看图确认做工是否修好",
+      "scenario": "revise_attribute",
+      "split": "dev",
+      "style": {
+        "name": "植鞣皮卡包",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版，边油起泡、线头多",
+          "materialCode": "LEA-D02",
+          "materialName": "植鞣牛皮",
+          "images": [
+            "d02-v1-edge.jpg"
+          ],
+          "assetIds": [
+            "asset-d02-v1"
+          ]
+        },
+        {
+          "key": "V2",
+          "notes": "重刷边油、修剪线头",
+          "materialCode": "LEA-D02",
+          "materialName": "植鞣牛皮",
+          "images": [
+            "d02-v2-edge.jpg"
+          ],
+          "assetIds": [
+            "asset-d02-v2"
+          ]
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "对比 V1 与 V2 样品近景图：边油是否平整、明线是否干净。若文字反馈与图片冲突，以视觉证据为准；需要时委派视觉比对后再给建议。",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 边油起泡，特写很难看",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 角落线头一搓就出来"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 边油看着顺了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 线头没了，但卡槽还是偏紧",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "喜欢皮感，卡槽再松一点就能买"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PREFERENCE",
+          "question": "喜欢 V2 吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 4
+            },
+            {
+              "label": "不会买",
+              "votes": 7
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m1",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial"
+    },
+    {
+      "id": "D03",
+      "description": "人工编写：配色两版对比，目标要求核对色差与撞色是否改善",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {
+        "name": "撞色针织开衫",
+        "category": "outerwear"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版撞色过跳、袖口色差",
+          "materialCode": "KNT-D03",
+          "materialName": "棉羊毛混纺",
+          "images": [
+            "d03-v1-color.jpg"
+          ],
+          "assetIds": [
+            "asset-d03-v1"
+          ]
+        },
+        {
+          "key": "V2",
+          "notes": "降低对比度、统一染缸",
+          "materialCode": "KNT-D03B",
+          "materialName": "棉羊毛混纺",
+          "images": [
+            "d03-v2-color.jpg"
+          ],
+          "assetIds": [
+            "asset-d03-v2"
+          ]
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "请用样品图对比 V1/V2 的撞色强度与袖口色差，判断 V2 配色是否已可接受，再结合购买意愿给出建议。视觉差异是本题关键，应主动做图像比对。",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 颜色太跳，像校服"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 袖口和衣身色差明显"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 撞色柔和多了，图上能看出来",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 袖口基本同色了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "这版想入",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 9
+            },
+            {
+              "label": "不会买",
+              "votes": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "origin": "u5-artificial"
+    },
+    {
+      "id": "D04",
+      "description": "人工编写：裙摆长度两版对比，要求看图确认是否仍偏短",
+      "scenario": "revise_attribute",
+      "split": "dev",
+      "style": {
+        "name": "亚麻A字裙",
+        "category": "dress"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版裙摆过短",
+          "materialCode": "LIN-D04",
+          "materialName": "亚麻",
+          "images": [
+            "d04-v1-hem.jpg"
+          ],
+          "assetIds": [
+            "asset-d04-v1"
+          ]
+        },
+        {
+          "key": "V2",
+          "notes": "裙长加长 5cm，仍有人觉得短",
+          "materialCode": "LIN-D04",
+          "materialName": "亚麻",
+          "images": [
+            "d04-v2-hem.jpg"
+          ],
+          "assetIds": [
+            "asset-d04-v2"
+          ]
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "对照全身样品图比较 V1/V2 裙摆长度：加长是否足够。群聊对长度仍有分歧时，须依据视觉比对结果决定是否继续改版，不要忽略图片。",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 太短了，蹲不下去",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V2",
+          "text": "V2 长了一点，但图上还是偏短",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "面料透气没问题"
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "颜色好看，长度再加 3cm 就完美",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "喜欢款式，长度还差点意思"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 3
+            },
+            {
+              "label": "不会买",
+              "votes": 8
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "origin": "u5-artificial"
+    },
+    {
+      "id": "D05",
+      "description": "人工编写：刺绣密度两版对比，目标要求看图确认针脚是否加密",
+      "scenario": "version_mix",
+      "split": "dev",
+      "style": {
+        "name": "刺绣帆布托特",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版刺绣稀疏",
+          "materialCode": "CAN-D05",
+          "materialName": "帆布",
+          "images": [
+            "d05-v1-embroidery.jpg"
+          ],
+          "assetIds": [
+            "asset-d05-v1"
+          ]
+        },
+        {
+          "key": "V2",
+          "notes": "刺绣加密、修边缘跳针",
+          "materialCode": "CAN-D05",
+          "materialName": "帆布",
+          "images": [
+            "d05-v2-embroidery.jpg"
+          ],
+          "assetIds": [
+            "asset-d05-v2"
+          ]
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "用特写图对比 V1/V2 刺绣密度与边缘跳针；确认视觉上是否已达可量产标准，再综合反馈给建议。本题依赖图像细节，应委派视觉比对。",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 刺绣太稀，近看空洞"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 边缘有跳针"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 针脚密了，特写好看",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 边缘齐了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "开售就买",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 10
+            },
+            {
+              "label": "不会买",
+              "votes": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "origin": "u5-artificial"
+    }
+  ]
+}

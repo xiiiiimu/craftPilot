@@ -10,10 +10,12 @@ from ..config import Settings
 from ..errors import LeaseLost
 from ..gateway.model import ChatModel, ModelGateway
 from ..gateway.tools import (INPUT_SCHEMAS, BusinessToolExecutor, McpLookup, ToolExecutor, ToolGateway,
-                             research_tool_schemas)
+                             active_research_tool_schemas, followup_tool_schemas)
 from ..governance import lease as leases
 from ..governance.tokens import RunTokenService
+from ..graph.delegation import DelegationService
 from ..graph.research import ResearchGraph
+from ..graph.subagent import SubAgentRunner
 from ..validate.final import ConsistencyCheck
 from .finishing import Finisher
 from .terminal_sync import TerminalSync
@@ -32,11 +34,17 @@ class Worker:
         self.tokens = tokens
         self.business = business
         self.instructions = instructions
-        self.tool_schemas = tool_schemas or research_tool_schemas()
+        self.tool_schemas = tool_schemas or active_research_tool_schemas(settings)
+        self.review_tool_schemas = followup_tool_schemas() if settings.followup_enabled else []
         self.worker_id = worker_id or settings.worker_id
         self.models = ModelGateway(pool, chat, settings)
-        self.tools = ToolGateway(pool, executor or BusinessToolExecutor(business, mcp), settings,
-                                 input_schemas or INPUT_SCHEMAS)
+        self.delegation = DelegationService(pool, settings)
+        self.tools = ToolGateway(
+            pool,
+            executor or BusinessToolExecutor(business, mcp, self.delegation, settings),
+            settings,
+            input_schemas or INPUT_SCHEMAS)
+        self.subagents = SubAgentRunner(pool, self.models, self.tools, business=business)
         self.finisher = Finisher(pool, business, self.heartbeat, settings, sleep)
         self.consistency = consistency
         self.checkpointer = checkpointer
@@ -77,7 +85,9 @@ class Worker:
         if lease.status == "FINISHING":
             return await self.finisher.write_back(lease)
         graph = ResearchGraph(self.pool, lease, self.models, self.tools, self.business, self.finisher, self.settings,
-                              self.instructions, self.tool_schemas, self.consistency, self.checkpointer)
+                              self.instructions, self.tool_schemas, self.consistency, self.checkpointer,
+                              review_tool_schemas=self.review_tool_schemas, subagents=self.subagents,
+                              delegation=self.delegation)
         state = await graph.run()
         return state.get("outcome") or "STOPPED"
 
