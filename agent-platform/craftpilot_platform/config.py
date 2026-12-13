@@ -54,6 +54,11 @@ class Settings:
     terminal_sync_backoff_base: float = 1.0
     terminal_sync_backoff_cap: float = 300.0
     terminal_sync_interval: float = 5.0
+    # U5: both off by default so the research tool list matches U4 byte-for-byte.
+    delegation_enabled: bool = False
+    followup_enabled: bool = False
+    vision_delegation_quota: int = 1
+    material_delegation_quota: int = 1
     worker_id: str = field(default_factory=lambda: "ap-" + os.urandom(6).hex())
 
     @staticmethod
@@ -79,6 +84,10 @@ class Settings:
             publish_research_report=_bool("CRAFTPILOT_AGENT_PUBLISH_RESEARCH_REPORT", True),
             expected_prompt_hash=env("CRAFTPILOT_AGENT_EXPECTED_PROMPT_HASH", "").strip(),
             expected_tools_hash=env("CRAFTPILOT_AGENT_EXPECTED_TOOLS_HASH", "").strip(),
+            delegation_enabled=_bool("CRAFTPILOT_AGENT_DELEGATION_ENABLED", False),
+            followup_enabled=_bool("CRAFTPILOT_AGENT_FOLLOWUP_ENABLED", False),
+            vision_delegation_quota=_int("CRAFTPILOT_AGENT_VISION_DELEGATION_QUOTA", 1),
+            material_delegation_quota=_int("CRAFTPILOT_AGENT_MATERIAL_DELEGATION_QUOTA", 1),
         )
 
     def validate(self) -> None:

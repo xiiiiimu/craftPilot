@@ -16,6 +16,7 @@ from .gateway.mcp import McpClient
 from .gateway.model import OpenAICompatibleChat
 from .governance.tokens import RunTokenService
 from .prompt import PromptRefused, load_research_prompt
+from .graph.delegation import DELEGATE_SCHEMAS, delegation_tool_schemas
 from .tools_release import ToolsRefused, load_research_tools
 from .worker.loop import Worker
 
@@ -38,10 +39,17 @@ async def main() -> None:
     LOG.info("research_prompt spec=%s version=%s hash=%s", spec.spec_id, spec.version, spec.content_hash)
     LOG.info("research_tools hash=%s count=%d", tools.content_hash, len(tools.openai_tools))
     settings = dataclasses.replace(settings, prompt_version=spec.version)
+    openai_tools = list(tools.openai_tools)
+    input_schemas = dict(tools.input_schemas)
+    # U5: delegation tools are platform-local (not in Java tool_release). Hash still checks the U4 release.
+    if settings.delegation_enabled:
+        openai_tools = openai_tools + delegation_tool_schemas()
+        input_schemas.update(DELEGATE_SCHEMAS)
+        LOG.info("delegation_enabled: research tools now %d (+delegate_*)", len(openai_tools))
     chat = OpenAICompatibleChat(settings.chat_base_url, settings.chat_api_key, settings.chat_model)
     mcp = McpClient(pool)
     worker = Worker(pool, settings, RunTokenService(settings.run_token_key), chat, business, spec.instructions,
-                    tools.openai_tools, tools.input_schemas, mcp=mcp)
+                    openai_tools, input_schemas, mcp=mcp)
     server = uvicorn.Server(uvicorn.Config(create_app(settings, pool, mcp), host=settings.host, port=settings.port,
                                            log_level="info"))
     stop = asyncio.Event()

@@ -49,12 +49,32 @@ class BusinessClient:
     async def vision_comparison(self, token: str, comparison_id: str) -> dict:
         return await self._post("/vision:comparison", token, {"comparisonId": comparison_id})
 
+    async def find_vision_comparison(self, token: str, left_revision_id: str, right_revision_id: str) -> dict:
+        """Resolve a seeded/stored comparison by the two authorized revision ids (either order)."""
+        return await self._post("/vision:find-comparison", token, {
+            "leftRevisionId": left_revision_id, "rightRevisionId": right_revision_id})
+
     async def list_memory(self, token: str) -> list[dict]:
         return (await self._post("/memory:list", token, {})).get("items") or []
 
     async def research_counts(self, token: str) -> dict:
         """``activeEvidence`` and ``openIssues`` of the run's survey, for the task message."""
         return await self._post("/survey:counts", token, {})
+
+    async def freeze_research_scope(self, token: str) -> dict:
+        """U5-1: CAS-set / return ``evidenceWatermark`` + authorized ``revisionIds`` + survey status."""
+        return await self._post("/research:freeze-scope", token, {})
+
+    async def submit_followup(self, token: str, question: str, options: list[str] | None, revision_id: str | None,
+                              operation_key: str) -> dict:
+        return await self._post("/followups", token, {"question": question, "options": options,
+                                                      "revisionId": revision_id, "operationKey": operation_key})
+
+    async def list_evidence_since(self, token: str, since: str) -> dict:
+        return await self._post("/evidence:since", token, {"since": since})
+
+    async def research_window(self, token: str, survey_id: str) -> dict:
+        return await self._send("GET", f"{PREFIX}/surveys/{survey_id}/window", token, None)
 
     # ------------------------------------------------------------------ write-backs
 
