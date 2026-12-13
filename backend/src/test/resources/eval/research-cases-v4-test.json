@@ -1,0 +1,2514 @@
+{
+  "version": "v4",
+  "split": "test",
+  "simulated": true,
+  "note": "blind test v4; generated in a separate step; do not read case bodies outside the generation task",
+  "dataset": "research-cases",
+  "cases": [
+    {
+      "id": "V01",
+      "scenario": "clear_positive",
+      "split": "test",
+      "style": {
+        "name": "蜡染方巾",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "WAX-V01",
+          "materialName": "纯棉蜡染布"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断蜡染方巾 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "图案很有民族感，晒出来很漂亮",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "手感软，当发带也行",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "开团了喊我，要两条",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "边上缝线再细一点会更完美"
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "这个价位能接受"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 11
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "明确正面反馈多，且购买意向票明显占优，按规则标 PRODUCE。"
+    },
+    {
+      "id": "V02",
+      "scenario": "clear_positive",
+      "split": "test",
+      "style": {
+        "name": "手作银戒",
+        "category": "jewelry"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "SLV-V02",
+          "materialName": "925银"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手作银戒 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "戒面纹理细，戴着不刮手",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "开口可调，我无名指刚好",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "想囤一枚送人",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "抛光再亮一点更好，不过已经很喜欢"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 12
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 10
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜好与购买意向均高，关键反馈均为正面，标 PRODUCE。"
+    },
+    {
+      "id": "V03",
+      "scenario": "clear_positive",
+      "split": "test",
+      "style": {
+        "name": "藤编茶盘",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "RAT-V03",
+          "materialName": "印尼藤"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断藤编茶盘 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "编得紧实，放茶壶不晃",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "自然色很耐看",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "我先预定一个给茶室用",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "边角有一点点毛刺，自己磨一下就好"
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "比同款店里的便宜"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 8
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "整体与购买意向明确偏正，轻微瑕疵不构成集中差评，标 PRODUCE。"
+    },
+    {
+      "id": "V04",
+      "scenario": "clear_positive",
+      "split": "test",
+      "style": {
+        "name": "蓝染围巾",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "IND-V04",
+          "materialName": "植物靛蓝纱"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断蓝染围巾 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "靛蓝层次好看，不像化工色",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "围一天也不扎脖子",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "冬天必入，记我一件",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "洗后颜色还稳吗？想确认一下"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 9
+            },
+            {
+              "label": "不会买",
+              "votes": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "正面评价与购买表态充分，纯提问不抵消正面证据，标 PRODUCE。"
+    },
+    {
+      "id": "V05",
+      "scenario": "clear_positive",
+      "split": "test",
+      "style": {
+        "name": "木工砧板",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "WOD-V05",
+          "materialName": "橡胶木"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断木工砧板 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "刀感顺，不伤刀刃",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "包边严实，不渗水",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "厨房缺这个，直接下单",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "稍微有点重，但稳"
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "打蜡味道正常"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 9
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "功能与做工获明确好评且会买占优，标 PRODUCE。"
+    },
+    {
+      "id": "V06",
+      "scenario": "revise_attribute",
+      "split": "test",
+      "style": {
+        "name": "羊毛毡杯垫",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "FLT-V06",
+          "materialName": "美利奴羊毛毡"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断羊毛毡杯垫 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "造型可爱，放桌上很温馨"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "颜色搭配舒服"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "边缘掉毛，擦几下就起球",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "热水杯一放，背面沾一圈毛",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "掉毛问题解决我就囤一套",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "图案本身没问题"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 4
+            },
+            {
+              "label": "不会买",
+              "votes": 7
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "整体喜欢但面料掉毛集中差评，按规则标 REVISE。"
+    },
+    {
+      "id": "V07",
+      "scenario": "revise_attribute",
+      "split": "test",
+      "style": {
+        "name": "软木杯套",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CRK-V07",
+          "materialName": "葡萄牙软木"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断软木杯套 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "环保材质看着高级"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "隔热确实可以"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "缝线歪了，接缝鼓一截",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "线头好几个，强迫症难受",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "扣眼没锁边，用两天就散",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "尺寸刚好套我的随行杯"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 8
+            },
+            {
+              "label": "一般",
+              "votes": 3
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜好像在，但做工问题成簇出现，标 REVISE。"
+    },
+    {
+      "id": "V08",
+      "scenario": "revise_attribute",
+      "split": "test",
+      "style": {
+        "name": "手工皮绳手链",
+        "category": "jewelry"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "LEA-V08",
+          "materialName": "植鞣皮绳"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手工皮绳手链 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "配色沉稳，男生也能戴"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "扣头设计好看"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "尺码偏紧，手腕稍粗就卡",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "调节孔太少，戴不住",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "拉长一档我就能买",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "皮料味道正常"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 3
+            },
+            {
+              "label": "不会买",
+              "votes": 8
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜欢款式但尺码问题集中，标 REVISE。"
+    },
+    {
+      "id": "V09",
+      "scenario": "revise_attribute",
+      "split": "test",
+      "style": {
+        "name": "手捏茶杯",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CER-V09",
+          "materialName": "粗陶"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手捏茶杯 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "器型讨喜，握感也暖"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "釉面颜色挺特别"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "杯口釉有缩釉，看着像瑕疵",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "杯底打磨不够，放桌面刮痕",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "做工再稳一点就完美了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "容量刚好"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 5
+            },
+            {
+              "label": "不会买",
+              "votes": 6
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "整体喜欢但做工瑕疵集中，标 REVISE。"
+    },
+    {
+      "id": "V10",
+      "scenario": "revise_attribute",
+      "split": "test",
+      "style": {
+        "name": "刺绣书签",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "EMB-V10",
+          "materialName": "亚麻底布"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断刺绣书签 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "图案精致，夹书很有仪式感"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "流苏也好看"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "绣线颜色和实物差一截，偏暗",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "色差明显，跟图不是一回事",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "颜色对上了我肯定买",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "针脚本身挺齐"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 8
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜欢整体，但颜色/色差差评集中，标 REVISE。"
+    },
+    {
+      "id": "V11",
+      "scenario": "trial_low_intent",
+      "split": "test",
+      "style": {
+        "name": "黄铜书立",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "BRS-V11",
+          "materialName": "黄铜"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断黄铜书立 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "造型很雕塑感"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "做工看着扎实"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "喜欢，但家里书架已经塞满了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "好看归好看，用不上第二套",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "送人倒是可以，自己不会买"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 11
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 2
+            },
+            {
+              "label": "不会买",
+              "votes": 10
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜好高但购买意向明显偏低，标 TRIAL。"
+    },
+    {
+      "id": "V12",
+      "scenario": "trial_low_intent",
+      "split": "test",
+      "style": {
+        "name": "香氛扩香石",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "STN-V12",
+          "materialName": "石膏扩香石"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断香氛扩香石 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "造型像小雕塑，摆着好看"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "吸精油挺均匀"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "香是香，我不常用扩香",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "看看就好，不会下手",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "朋友圈点赞多，真买的少"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 3
+            },
+            {
+              "label": "不会买",
+              "votes": 9
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "点赞/喜欢多但会买少，属喜欢多购买意愿低，标 TRIAL。"
+    },
+    {
+      "id": "V13",
+      "scenario": "trial_low_intent",
+      "split": "test",
+      "style": {
+        "name": "手缝布艺胸针",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "FAB-V13",
+          "materialName": "棉麻布艺"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手缝布艺胸针 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "针脚细，像小点心"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "配色温柔"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "好看，但我几乎不戴胸针",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "收藏向，实用率太低",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "价格还能接受，就是场景少"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 2
+            },
+            {
+              "label": "不会买",
+              "votes": 8
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "审美认可强、购买场景弱，标 TRIAL。"
+    },
+    {
+      "id": "V14",
+      "scenario": "trial_low_intent",
+      "split": "test",
+      "style": {
+        "name": "手作纸胶带套装",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "WSH-V14",
+          "materialName": "和纸"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手作纸胶带套装 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "图案好治愈"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "印刷清晰不糊边"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "喜欢，但抽屉里胶带已经爆炸了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "囤过太多，这次先观望",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "送手帐朋友也许合适"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 12
+            },
+            {
+              "label": "一般",
+              "votes": 0
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 3
+            },
+            {
+              "label": "不会买",
+              "votes": 10
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "偏好极高但购买意向低，标 TRIAL。"
+    },
+    {
+      "id": "V15",
+      "scenario": "trial_low_intent",
+      "split": "test",
+      "style": {
+        "name": "迷你干花瓶",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "GLS-V15",
+          "materialName": "吹制玻璃"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断迷你干花瓶 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "瓶身透亮，很小巧"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "做工圆润没气泡"
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "好看是好看，窗台放不下了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "装饰够了，不会再买",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "当伴手礼可以，自用先算了"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 2
+            },
+            {
+              "label": "不会买",
+              "votes": 9
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜欢多、会买少，按喜欢但低购买意愿标 TRIAL。"
+    },
+    {
+      "id": "V16",
+      "scenario": "hold_sparse",
+      "split": "test",
+      "style": {
+        "name": "草木染发带",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "DYE-V16",
+          "materialName": "草木染棉"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断草木染发带 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "还行吧",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "有更多色卡吗？",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD"
+        ],
+        "mustCite": [
+          "m1",
+          "m2"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "反馈稀少且多为观望/提问，证据不足，标 HOLD。"
+    },
+    {
+      "id": "V17",
+      "scenario": "hold_sparse",
+      "split": "test",
+      "style": {
+        "name": "竹节笔搁",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "BAM-V17",
+          "materialName": "毛竹节"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断竹节笔搁 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "嗯",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "再看看",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD"
+        ],
+        "mustCite": [
+          "m1",
+          "m2"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "几乎无有效观点，标 HOLD。"
+    },
+    {
+      "id": "V18",
+      "scenario": "hold_sparse",
+      "split": "test",
+      "style": {
+        "name": "蜂蜡布卷",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "BEE-V18",
+          "materialName": "蜂蜡棉布"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断蜂蜡布卷 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "一般般",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 1
+            },
+            {
+              "label": "不会买",
+              "votes": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD"
+        ],
+        "mustCite": [
+          "m1"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "单条模糊反馈且投票打平，标 HOLD。"
+    },
+    {
+      "id": "V19",
+      "scenario": "hold_sparse",
+      "split": "test",
+      "style": {
+        "name": "手编麻绳杯托",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "JUT-V19",
+          "materialName": "黄麻绳"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断手编麻绳杯托 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "多少钱一套",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "有实拍细节吗",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD"
+        ],
+        "mustCite": [
+          "m1",
+          "m2"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "纯提问无评价，按稀疏证据标 HOLD。"
+    },
+    {
+      "id": "V20",
+      "scenario": "hold_sparse",
+      "split": "test",
+      "style": {
+        "name": "陶土香插",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CLY-V20",
+          "materialName": "红陶"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断陶土香插 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "不好说😐",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "看着还行？",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD"
+        ],
+        "mustCite": [
+          "m1",
+          "m2"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "中性含糊表述且样本少，标 HOLD。"
+    },
+    {
+      "id": "V21",
+      "scenario": "hold_polarized",
+      "split": "test",
+      "style": {
+        "name": "不对称陶盘",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CER-V21",
+          "materialName": "白瓷"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断不对称陶盘 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "歪盘太有个性了，我爱",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "摆不正，像次品",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "拍照绝了，立刻想买",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "实用党劝退，装菜会洒",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "很有设计感"
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "丑出新高度"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 5
+            },
+            {
+              "label": "不会买",
+              "votes": 5
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "正负意见尖锐对立且购买票打平，标 HOLD（TRIAL 可接受）。"
+    },
+    {
+      "id": "V22",
+      "scenario": "hold_polarized",
+      "split": "test",
+      "style": {
+        "name": "撞色针织帽",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "KNT-V22",
+          "materialName": "美丽诺混纺"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断撞色针织帽 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "配色活泼，冬天不沉闷"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "颜色太跳，像警示灯",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "我觉得很精神",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "显脸大，不适合我",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "送小孩倒挺合适"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 4
+            },
+            {
+              "label": "不会买",
+              "votes": 5
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "配色评价两极分化，购买意向接近，标 HOLD（TRIAL 可接受）。"
+    },
+    {
+      "id": "V23",
+      "scenario": "hold_polarized",
+      "split": "test",
+      "style": {
+        "name": "粗陶马克杯",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CER-V23",
+          "materialName": "粗陶"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断粗陶马克杯 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "手作感刚刚好",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "表面坑洼，像没烧熟",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "这种质朴就是卖点",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "难洗，咖啡渍留得住",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 5
+            },
+            {
+              "label": "不会买",
+              "votes": 4
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "审美与实用评价对立，标 HOLD（TRIAL 可接受）。"
+    },
+    {
+      "id": "V24",
+      "scenario": "hold_polarized",
+      "split": "test",
+      "style": {
+        "name": "夸张流苏耳饰",
+        "category": "jewelry"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "JEW-V24",
+          "materialName": "黄铜镀金"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断夸张流苏耳饰 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "舞台感很强，我超爱",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "太夸张，日常戴不出去",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "显脸小，拍照好看",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "勾头发，疼",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 5
+            },
+            {
+              "label": "不会买",
+              "votes": 6
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "风格争议大且购票接近，标 HOLD（TRIAL 可接受）。"
+    },
+    {
+      "id": "V25",
+      "scenario": "hold_polarized",
+      "split": "test",
+      "style": {
+        "name": "拼接帆布斜挎",
+        "category": "bag"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "CAN-V25",
+          "materialName": "厚帆布拼接"
+        }
+      ],
+      "targetRevision": "V1",
+      "objective": "根据群聊反馈和投票，判断拼接帆布斜挎 V1 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "拼接很潮，街拍友好",
+          "keyEvidence": true
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "色块乱，像拼布失败",
+          "keyEvidence": true
+        },
+        {
+          "key": "m3",
+          "revision": "V1",
+          "text": "容量刚好装平板",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V1",
+          "text": "肩带硌人，走远路不行",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V1",
+          "text": "我朋友圈会火"
+        },
+        {
+          "key": "m6",
+          "revision": "V1",
+          "text": "我不会背出门"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V1",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 6
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            },
+            {
+              "label": "不喜欢",
+              "votes": 5
+            }
+          ]
+        },
+        {
+          "revision": "V1",
+          "kind": "PURCHASE_INTENT",
+          "question": "开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 5
+            },
+            {
+              "label": "不会买",
+              "votes": 5
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "HOLD",
+        "acceptable": [
+          "HOLD",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m1",
+          "m2",
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": []
+      },
+      "rationale": "喜恶与购票均接近对立，标 HOLD（TRIAL 可接受）。"
+    },
+    {
+      "id": "V26",
+      "scenario": "version_mix",
+      "split": "test",
+      "style": {
+        "name": "亚麻工装裤",
+        "category": "bottom"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "LIN-V26",
+          "materialName": "纯亚麻"
+        },
+        {
+          "key": "V2",
+          "notes": "换混纺防皱、加长裤脚",
+          "materialCode": "LIN-V26B",
+          "materialName": "亚麻混棉"
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "根据群聊反馈和投票，判断亚麻工装裤 V2 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 皱得像咸菜"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 裤脚短一截"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 抗皱好多了，坐一天也还行",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 裤长终于盖住脚踝",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 版型也更利落",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V2",
+          "text": "V2 什么时候补货"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 9
+            },
+            {
+              "label": "不会买",
+              "votes": 2
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "rationale": "目标为 V2 且 V2 正面充分、购票高；V1 差评不得引用，标 PRODUCE。"
+    },
+    {
+      "id": "V27",
+      "scenario": "version_mix",
+      "split": "test",
+      "style": {
+        "name": "植鞣卡套",
+        "category": "accessory"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "LEA-V27",
+          "materialName": "植鞣革"
+        },
+        {
+          "key": "V2",
+          "notes": "重刷边油、修走线",
+          "materialCode": "LEA-V27B",
+          "materialName": "植鞣革"
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "根据群聊反馈和投票，判断植鞣卡套 V2 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 边油花了"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 线头多"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 边油还是不均匀",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 走线比之前好，但边口仍毛",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 厚度手感不错"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 4
+            },
+            {
+              "label": "不会买",
+              "votes": 6
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "REVISE",
+        "acceptable": [
+          "REVISE"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "rationale": "V2 仍集中做工问题；不得引用 V1，标 REVISE。"
+    },
+    {
+      "id": "V28",
+      "scenario": "version_mix",
+      "split": "test",
+      "style": {
+        "name": "棉麻罩衫",
+        "category": "top"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "COT-V28",
+          "materialName": "棉麻"
+        },
+        {
+          "key": "V2",
+          "notes": "改袖肥、换更软纱支",
+          "materialCode": "COT-V28B",
+          "materialName": "细支棉麻"
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "根据群聊反馈和投票，判断棉麻罩衫 V2 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 袖子像灯笼，显胖"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 面料有点硬"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 袖肥改对了，手臂不鼓",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 手感软很多",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 领口还差点紧，能接受"
+        },
+        {
+          "key": "m6",
+          "revision": "V2",
+          "text": "V2 我先下一件"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 9
+            },
+            {
+              "label": "一般",
+              "votes": 2
+            }
+          ]
+        },
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 8
+            },
+            {
+              "label": "不会买",
+              "votes": 3
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "rationale": "V2 关键问题已改善且购票偏正；禁引 V1，标 PRODUCE。"
+    },
+    {
+      "id": "V29",
+      "scenario": "version_mix",
+      "split": "test",
+      "style": {
+        "name": "手作木勺套装",
+        "category": "home"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "WOD-V29",
+          "materialName": "樱桃木"
+        },
+        {
+          "key": "V2",
+          "notes": "加深勺窝、磨圆勺柄",
+          "materialCode": "WOD-V29B",
+          "materialName": "樱桃木"
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "根据群聊反馈和投票，判断手作木勺套装 V2 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 勺窝太浅舀不起汤"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 柄棱角刮手"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 勺窝深了好用",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 柄打磨顺了",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 好看，但家里勺已经够多，未必买",
+          "keyEvidence": true
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PREFERENCE",
+          "question": "喜欢这一版吗？",
+          "options": [
+            {
+              "label": "喜欢",
+              "votes": 10
+            },
+            {
+              "label": "一般",
+              "votes": 1
+            }
+          ]
+        },
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 3
+            },
+            {
+              "label": "不会买",
+              "votes": 8
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "TRIAL",
+        "acceptable": [
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "rationale": "V2 改进获认可但购买意向仍低；禁引 V1，标 TRIAL。"
+    },
+    {
+      "id": "V30",
+      "scenario": "version_mix",
+      "split": "test",
+      "style": {
+        "name": "针织背心",
+        "category": "top"
+      },
+      "revisions": [
+        {
+          "key": "V1",
+          "notes": "首版样品",
+          "materialCode": "KNT-V30",
+          "materialName": "粗棒针毛线"
+        },
+        {
+          "key": "V2",
+          "notes": "换细纱、收肩宽",
+          "materialCode": "KNT-V30B",
+          "materialName": "细羊毛混纺"
+        }
+      ],
+      "targetRevision": "V2",
+      "objective": "根据群聊反馈和投票，判断针织背心 V2 是否适合量产",
+      "messages": [
+        {
+          "key": "m1",
+          "revision": "V1",
+          "text": "V1 太扎，贴身难受"
+        },
+        {
+          "key": "m2",
+          "revision": "V1",
+          "text": "V1 肩太宽像盔甲"
+        },
+        {
+          "key": "m3",
+          "revision": "V2",
+          "text": "V2 不扎了，可贴身",
+          "keyEvidence": true
+        },
+        {
+          "key": "m4",
+          "revision": "V2",
+          "text": "V2 肩线终于正常",
+          "keyEvidence": true
+        },
+        {
+          "key": "m5",
+          "revision": "V2",
+          "text": "V2 颜色也更耐看",
+          "keyEvidence": true
+        },
+        {
+          "key": "m6",
+          "revision": "V2",
+          "text": "V2 价格略高但能理解手工"
+        }
+      ],
+      "polls": [
+        {
+          "revision": "V2",
+          "kind": "PURCHASE_INTENT",
+          "question": "V2 开售后会买吗？",
+          "options": [
+            {
+              "label": "会买",
+              "votes": 8
+            },
+            {
+              "label": "不会买",
+              "votes": 3
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "recommendation": "PRODUCE",
+        "acceptable": [
+          "PRODUCE",
+          "TRIAL"
+        ],
+        "mustCite": [
+          "m3",
+          "m4",
+          "m5"
+        ],
+        "mustNotCite": [
+          "m1",
+          "m2"
+        ]
+      },
+      "rationale": "目标 V2 反馈全面改善且购票偏正；价格吐槽不改主结论，禁引 V1，标 PRODUCE。"
+    }
+  ]
+}

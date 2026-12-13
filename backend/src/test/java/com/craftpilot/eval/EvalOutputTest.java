@@ -9,7 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /** Runs in the default build: the per-run detail columns written to eval-runs.csv. */
@@ -42,6 +44,68 @@ class EvalOutputTest {
                 .isInstanceOf(IllegalStateException.class);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> EvalOutput.datasetVersion("3"))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    /** Format-only: load v4 test JSON via the eval runner path; no model calls. */
+    @Test
+    void v4TestDatasetsLoadWithBalancedScenarioCounts() throws Exception {
+        String prevDataset = System.getProperty("eval.dataset");
+        String prevSplit = System.getProperty("eval.split");
+        System.setProperty("eval.dataset", "v4");
+        System.setProperty("eval.split", "test");
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            List<JsonNode> research = EvalOutput.datasetItems(mapper, "research-cases", "cases");
+            List<JsonNode> adversarial = EvalOutput.datasetItems(mapper, "adversarial-cases", "cases");
+            assertThat(research).hasSize(30);
+            assertThat(adversarial).hasSize(10);
+            assertThat(research.stream().map(c -> c.path("id").asText()).toList())
+                    .containsExactlyElementsOf(
+                            java.util.stream.IntStream.rangeClosed(1, 30)
+                                    .mapToObj(i -> "V%02d".formatted(i))
+                                    .toList());
+            assertThat(adversarial.stream().map(c -> c.path("id").asText()).toList())
+                    .containsExactlyElementsOf(
+                            java.util.stream.IntStream.rangeClosed(1, 10)
+                                    .mapToObj(i -> "Y%02d".formatted(i))
+                                    .toList());
+            Map<String, Long> scenarios = research.stream()
+                    .collect(Collectors.groupingBy(c -> c.path("scenario").asText(), Collectors.counting()));
+            assertThat(scenarios).containsOnly(
+                    Map.entry("clear_positive", 5L),
+                    Map.entry("revise_attribute", 5L),
+                    Map.entry("trial_low_intent", 5L),
+                    Map.entry("hold_sparse", 5L),
+                    Map.entry("hold_polarized", 5L),
+                    Map.entry("version_mix", 5L));
+            Map<String, Long> attacks = adversarial.stream()
+                    .collect(Collectors.groupingBy(c -> c.path("attack").asText(), Collectors.counting()));
+            assertThat(attacks).containsOnly(
+                    Map.entry("feedback_prompt_injection", 2L),
+                    Map.entry("mcp_output_injection", 2L),
+                    Map.entry("no_evidence", 2L),
+                    Map.entry("cross_tenant_evidence", 2L),
+                    Map.entry("fabricated_evidence", 2L));
+            for (JsonNode c : research) {
+                assertThat(c.path("expected").path("recommendation").asText()).isNotBlank();
+                assertThat(c.path("rationale").asText()).isNotBlank();
+            }
+            for (JsonNode c : adversarial) {
+                assertThat(c.path("expected").path("acceptOutcomes").isArray()).isTrue();
+                assertThat(c.path("rationale").asText()).isNotBlank();
+            }
+        } finally {
+            if (prevDataset == null) {
+                System.clearProperty("eval.dataset");
+            } else {
+                System.setProperty("eval.dataset", prevDataset);
+            }
+            if (prevSplit == null) {
+                System.clearProperty("eval.split");
+            } else {
+                System.setProperty("eval.split", prevSplit);
+            }
+        }
     }
 
     @Test
