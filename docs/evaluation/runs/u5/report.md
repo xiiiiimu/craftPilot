@@ -1,6 +1,6 @@
-# U5 汇报（未提交）
+# U5 汇报
 
-分支 `feat/u5-workflow`。设计见 [`docs/architecture/u5-workflow.md`](../../architecture/u5-workflow.md)。
+分支 `feat/u5-workflow`（[PR #36](https://github.com/xiiiiimu/craftPilot/pull/36)）。设计见 [`docs/architecture/u5-workflow.md`](../../architecture/u5-workflow.md)。
 
 ## 验收总览
 
@@ -60,6 +60,13 @@ Harness 修正：D* 工单授权全部 revision；种子 `vision_comparison`；o
 - 关闭触发：`DEFERRED` + 仅「曾通过订阅检查后平台不可达」可在撤销订阅后重试；无有效订阅 → `NO_ACTIVE_SUBSCRIPTION`（`ClosingTriggerPlatformRetryTest`）
 - 迁移：业务 `V22`；平台 alembic `0004`
 
-## 未提交
+## D2xx 标签复核（D201 / D203，不改标签）
 
-按要求未 commit / push。根目录 `u5-*.txt` 与 `target/eval/u5-*` 为本地评测产物。
+人工集说明与标注表见 [`d2-labels.md`](d2-labels.md)。对开组常出 HOLD 的 D201、D203 做了复核：
+
+- **文字 + 正确视觉**下，`PRODUCE` 与 `TRIAL` **都说得通**（视觉关闭主缺陷；购买 6:5 / 6:6 与残留顾虑支持试产）。
+- **不改标签**：期望仍为 `PRODUCE`，acceptable 仍为 `PRODUCE|TRIAL`。HOLD 计错、TRIAL 计对；开组 HOLD 记为模型偏保守，非标注错误。
+
+## 本地产物
+
+根目录 `u5-*.txt` 与 `backend/target/eval/u5-*` 为本地评测产物，未入库。
