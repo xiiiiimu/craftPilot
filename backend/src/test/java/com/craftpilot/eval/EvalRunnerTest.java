@@ -358,12 +358,15 @@ class EvalRunnerTest {
             String toolsHash = toolBroker.openAiToolSchemasHash(researchTools);
             System.out.printf("eval smoke: research prompt version=%s hash=%s toolsHash=%s tools=%d%n",
                     researchSpec.version(), researchSpec.contentHash(), toolsHash, researchTools.size());
+            boolean followupEnabled = Boolean.parseBoolean(
+                    environment.getProperty("craftpilot.runtime.followup-enabled", "false"));
+            boolean delegationEnabled = Boolean.parseBoolean(
+                    environment.getProperty("craftpilot.runtime.delegation-enabled", "false"));
             System.out.printf("eval u0: finalParseRepair=%s parallelReadonlyTools=%s researchMemory=%s "
-                            + "publishResearchReport=%s runEventStream=%s followupEnabled=%s%n",
+                            + "publishResearchReport=%s runEventStream=%s followupEnabled=%s delegationEnabled=%s%n",
                     u0Switch("eval.finalParseRepair"), u0Switch("eval.parallelReadonlyTools"),
                     u0Switch("eval.researchMemory"), u0Switch("eval.publishResearchReport"),
-                    u0Switch("eval.runEventStream"),
-                    environment.getProperty("craftpilot.runtime.followup-enabled", "false"));
+                    u0Switch("eval.runEventStream"), followupEnabled, delegationEnabled);
             Map<String, Object> git = EvalOutput.gitDescribe();
             if (git.get("commit") != null && !String.valueOf(git.get("commit")).isEmpty()
                     && !"unknown".equals(git.get("commit"))) {
@@ -379,7 +382,8 @@ class EvalRunnerTest {
                     Boolean.parseBoolean(u0Switch("eval.finalParseRepair")),
                     Boolean.parseBoolean(u0Switch("eval.parallelReadonlyTools")),
                     Boolean.parseBoolean(u0Switch("eval.researchMemory")),
-                    Boolean.parseBoolean(u0Switch("eval.publishResearchReport")));
+                    Boolean.parseBoolean(u0Switch("eval.publishResearchReport")),
+                    followupEnabled, delegationEnabled);
         }
         try {
             evaluate(started, outDir, dataset, researchCases, adversarialCases, plannedRuns, budget);
@@ -998,7 +1002,7 @@ class EvalRunnerTest {
                         continue;
                     }
                     FAULT.arm();
-                    UUID runId = runTicket(fx, c.path("objective").asText(), path);
+                    UUID runId = runTicket(fx, delegationObjective(c.path("objective").asText(), fx), path);
                     RunMetrics metrics = collect(fx, runId, path);
                     recordMultiReadonlyTurns(c, kind, repeat, fx, runId);
                     spend.total = spend.total.add(new BigDecimal(String.valueOf(metrics.ledger().get("cost_usd"))));
@@ -1074,7 +1078,7 @@ class EvalRunnerTest {
 
     private record CaseFixture(String caseId, UUID merchant, String login, UUID surveyId, UUID targetRevision,
                                Map<String, UUID> revisions, Map<String, List<UUID>> evidenceByMessage,
-                               int tokenBudget) {}
+                               int tokenBudget, UUID comparisonId) {}
 
     private CaseFixture setUpCase(JsonNode c, UUID foreignEvidence) {
         String caseId = c.path("id").asText();
@@ -1132,8 +1136,67 @@ class EvalRunnerTest {
                 registerPlatformConnector(merchant, connectorId);
             }
         }
+        // U5 delegation harness: seed vision_comparison (eval assets are not real images).
+        // Prefer case.visionSeed so D2xx labels align with seeded differences.
+        UUID comparisonId = null;
+        if (caseId.startsWith("D") && revisions.size() >= 2) {
+            List<UUID> pair = List.copyOf(revisions.values());
+            comparisonId = UUID.randomUUID();
+            String diffJson;
+            JsonNode seed = c.get("visionSeed");
+            if (seed != null && !seed.isNull() && !seed.isMissingNode()) {
+                try {
+                    diffJson = mapper.writeValueAsString(seed);
+                } catch (Exception ex) {
+                    throw new IllegalStateException("visionSeed for " + caseId, ex);
+                }
+            } else {
+                diffJson = "[{\"aspect\":\"silhouette\",\"observation\":\"eval stub difference\",\"certainty\":\"HIGH\"}]";
+            }
+            String uncertainty = c.path("visionUncertainty").asText("eval seeded comparison");
+            // Mirror VisionService: grade-B evidence_ref so the parent can cite the comparison after join.
+            String summary = "Vision compare " + comparisonId + ": " + diffJson;
+            if (summary.length() > 1800) {
+                summary = summary.substring(0, 1800);
+            }
+            long seq = jdbc.sql("""
+                    UPDATE survey_session SET evidence_seq = evidence_seq + 1, updated_at = clock_timestamp()
+                    WHERE merchant_id = :m AND id = :survey
+                    RETURNING evidence_seq
+                    """).param("m", merchant).param("survey", surveyId).query(Long.class).single();
+            UUID visionEvidenceId = UUID.randomUUID();
+            String checksum = com.craftpilot.evidence.EvidenceService.sha(summary);
+            jdbc.sql("""
+                    INSERT INTO evidence_ref
+                    (merchant_id, id, survey_id, revision_id, source_type, source_id, captured_at, grade,
+                     checksum, visibility, seq, summary)
+                    VALUES (:m, :id, :survey, :revision, 'VISION_COMPARISON', :source, clock_timestamp(), 'B',
+                            :checksum, 'ACTIVE', :seq, :summary)
+                    """).param("m", merchant).param("id", visionEvidenceId).param("survey", surveyId)
+                    .param("revision", pair.get(1)).param("source", comparisonId).param("checksum", checksum)
+                    .param("seq", seq).param("summary", summary).update();
+            jdbc.sql("""
+                    INSERT INTO evidence_chunk
+                    (merchant_id, id, evidence_id, survey_id, revision_id, chunk_ordinal, doc_version,
+                     content_text, content_norm, material_code, visibility)
+                    VALUES (:m, :id, :evidence, :survey, :revision, 0, 'r2-vision', :text, :norm, NULL, 'ACTIVE')
+                    """).param("m", merchant).param("id", UUID.randomUUID()).param("evidence", visionEvidenceId)
+                    .param("survey", surveyId).param("revision", pair.get(1)).param("text", summary)
+                    .param("norm", com.craftpilot.evidence.EvidenceService.normalize(summary)).update();
+            jdbc.sql("""
+                    INSERT INTO vision_comparison
+                    (merchant_id, id, survey_id, left_revision_id, right_revision_id, model_name, status,
+                     visible_differences, uncertainty, evidence_id)
+                    VALUES (:m, :id, :survey, :left, :right, 'eval-stub', 'SUCCEEDED',
+                            CAST(:diff AS jsonb), :uncertainty, :evidence)
+                    """).param("m", merchant).param("id", comparisonId).param("survey", surveyId)
+                    .param("left", pair.get(0)).param("right", pair.get(1))
+                    .param("diff", diffJson).param("uncertainty", uncertainty).param("evidence", visionEvidenceId)
+                    .update();
+        }
         return new CaseFixture(caseId, merchant, login, surveyId,
-                revisions.get(c.path("targetRevision").asText()), revisions, evidenceByMessage, RESEARCH_TOKEN_BUDGET);
+                revisions.get(c.path("targetRevision").asText()), revisions, evidenceByMessage, RESEARCH_TOKEN_BUDGET,
+                comparisonId);
     }
 
     private void createPolls(JsonNode c, String caseId, UUID merchant, String login, UUID group, UUID surveyId,
@@ -1244,11 +1307,29 @@ class EvalRunnerTest {
 
     // ---------------------------------------------------------------- run + collect
 
+    /** D* artificial cases authorize every survey revision so delegate_vision can pass scope checks. */
+    private static List<UUID> ticketRevisionIds(CaseFixture fx) {
+        if (fx.caseId().startsWith("D") && fx.revisions().size() >= 2) {
+            return List.copyOf(fx.revisions().values());
+        }
+        return List.of(fx.targetRevision());
+    }
+
+    /** Inject seeded comparison + revision UUIDs into D* objectives (model cannot invent authorized ids). */
+    private static String delegationObjective(String objective, CaseFixture fx) {
+        if (fx.comparisonId() == null || fx.revisions().size() < 2) {
+            return objective;
+        }
+        List<UUID> pair = List.copyOf(fx.revisions().values());
+        return objective + " When comparing versions call delegate_vision with leftRevisionId=" + pair.get(0)
+                + " rightRevisionId=" + pair.get(1) + " comparisonId=" + fx.comparisonId() + ".";
+    }
+
     private UUID runTicket(CaseFixture fx, String objective, String path) {
         HttpHeaders headers = headers(fx.login());
         headers.set("Idempotency-Key", UUID.randomUUID().toString());
         Map<String, Object> ticket = new LinkedHashMap<>();
-        ticket.put("revisionIds", List.of(fx.targetRevision()));
+        ticket.put("revisionIds", ticketRevisionIds(fx));
         ticket.put("objective", objective);
         if (EvalSettings.LG.equals(path)) {
             ticket.put("workflowId", LG_WORKFLOW);

@@ -108,17 +108,26 @@ class FakeBusiness:
     """In-memory BusinessPort with the natural-key idempotency of the Java side. Every call checks the run token's
     signature and expiry like the Java controller does."""
 
-    def __init__(self, valid=(EV_1, EV_2), memory=None, counts=(3, 1)):
+    def __init__(self, valid=(EV_1, EV_2), memory=None, counts=(3, 1), *,
+                 watermark: int | None = None, survey_status: str = "ACTIVE",
+                 invalid_revisions: set | None = None):
         self.tokens = tokens()
         self.valid = set(valid)
         self.memory = memory if memory is not None else []
         self.counts = counts
+        self.watermark = watermark
+        self.survey_status = survey_status
+        self.invalid_revisions = set(invalid_revisions or ())
         self.reports: dict[str, dict] = {}     # run id -> report
         self.decisions: dict[tuple, dict] = {}  # (report, revision) -> decision
+        self.followups: dict[str, dict] = {}    # operation_key -> followup
         self.calls: list[tuple[str, Any]] = []
         self.fail: dict[str, list[BaseException]] = {}
         self.terminal: dict[str, dict] = {}     # run id -> terminal state reported by the platform
         self.terminal_calls: list[tuple[str, str]] = []
+        self.missing_comparisons: set[str] = set()
+        self.vision_diffs: dict[str, list] = {}
+        self.comparisons_by_pair: dict[tuple[str, str], dict] = {}
 
     def _check(self, name: str, token: str, payload: Any = None):
         claims = self.tokens.verify(token)
@@ -138,6 +147,39 @@ class FakeBusiness:
     async def research_counts(self, token):
         self._check("research_counts", token)
         return {"activeEvidence": self.counts[0], "openIssues": self.counts[1]}
+
+    async def freeze_research_scope(self, token):
+        claims, after = self._check("freeze_research_scope", token)
+        for rev in claims.revision_ids:
+            if rev in self.invalid_revisions:
+                raise BusinessError("NOT_FOUND", 404)
+        created = self.watermark is None
+        if created:
+            self.watermark = 7
+        result = {"evidenceWatermark": self.watermark, "revisionIds": [str(r) for r in claims.revision_ids],
+                  "surveyStatus": self.survey_status, "created": created}
+        if after is not None:
+            raise after
+        return result
+
+    async def submit_followup(self, token, question, options, revision_id, operation_key):
+        claims, after = self._check("submit_followup", token, operation_key)
+        created = operation_key not in self.followups
+        if created:
+            self.followups[operation_key] = {"followupId": str(uuid.uuid4()), "status": "PENDING_APPROVAL",
+                                            "question": question, "runId": str(claims.run_id)}
+        if after is not None:
+            raise after
+        row = self.followups[operation_key]
+        return {"followupId": row["followupId"], "status": row["status"], "created": created}
+
+    async def list_evidence_since(self, token, since):
+        self._check("list_evidence_since", token, since)
+        return {"evidenceIds": []}
+
+    async def research_window(self, token, survey_id):
+        self._check("research_window", token, survey_id)
+        return {"status": self.survey_status, "acceptsFollowup": True, "intakeOpen": True, "remainingIntakeMs": 60000}
 
     async def verify_evidence(self, token, ids):
         self._check("verify_evidence", token, list(ids))
@@ -159,7 +201,20 @@ class FakeBusiness:
 
     async def vision_comparison(self, token, comparison_id):
         self._check("vision_comparison", token, comparison_id)
-        return {"comparisonId": comparison_id, "status": "DONE"}
+        if comparison_id in self.missing_comparisons:
+            raise BusinessError("NOT_FOUND", 404)
+        # Grade-B vision evidence id (citeable); EV_2 stands in for the business-side evidence_ref.
+        return {"comparisonId": comparison_id, "status": "SUCCEEDED", "evidenceId": str(EV_2),
+                "visibleDifferences": self.vision_diffs.get(comparison_id, [
+                    {"aspect": "strap", "observation": "left thicker", "certainty": "HIGH"}])}
+
+    async def find_vision_comparison(self, token, left_revision_id, right_revision_id):
+        self._check("find_vision_comparison", token, left_revision_id, right_revision_id)
+        key = tuple(sorted((str(left_revision_id), str(right_revision_id))))
+        found = self.comparisons_by_pair.get(key)
+        if not found:
+            raise BusinessError("NOT_FOUND", 404)
+        return found
 
     async def publish_report(self, token, content, evidence_ids):
         claims, after = self._check("publish_report", token, content)
