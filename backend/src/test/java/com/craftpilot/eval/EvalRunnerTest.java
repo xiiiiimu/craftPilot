@@ -221,6 +221,10 @@ class EvalRunnerTest {
             config.add("craftpilot.agent-platform.enabled", () -> "true");
             config.add("craftpilot.agent-platform.secret", () -> PLATFORM_API_SECRET);
             config.add("craftpilot.agent-platform.base-url", () -> "http://127.0.0.1:" + AGENT_PLATFORM_PORT);
+            // U4-6: exercise the production default (omit workflowId on platform tickets).
+            config.add("craftpilot.runtime.default-research-workflow", () -> PLATFORM_WORKFLOW);
+        } else {
+            config.add("craftpilot.runtime.default-research-workflow", () -> "launch-research-r3");
         }
     }
 
@@ -1248,9 +1252,11 @@ class EvalRunnerTest {
         ticket.put("objective", objective);
         if (EvalSettings.LG.equals(path)) {
             ticket.put("workflowId", LG_WORKFLOW);
-        } else if (EvalSettings.PLATFORM.equals(path)) {
-            ticket.put("workflowId", PLATFORM_WORKFLOW);
+        } else if (EvalSettings.JAVA.equals(path)) {
+            // Force Java even when the server default is agent-platform (U4-6).
+            ticket.put("workflowId", "launch-research-r3");
         }
+        // platform / compare's platform leg: omit workflowId so the server default (agent-platform) is used.
         ResponseEntity<JsonNode> created = rest.exchange(
                 "/api/v1/merchants/" + fx.merchant() + "/surveys/" + fx.surveyId() + "/tickets", HttpMethod.POST,
                 new HttpEntity<>(ticket, headers), JsonNode.class);
@@ -1687,17 +1693,29 @@ class EvalRunnerTest {
             return;
         }
         assertThat(metrics.run().get("status")).as("smoke status %s %s", path, runId).isEqualTo("SUCCEEDED");
+        String workflowId = jdbc.sql("""
+                SELECT workflow_id FROM agent_run WHERE merchant_id = :m AND id = :run
+                """).param("m", fx.merchant()).param("run", runId).query(String.class).single();
+        if (EvalSettings.PLATFORM.equals(path)) {
+            assertThat(workflowId).as("workflow for %s", runId).isEqualTo(PLATFORM_WORKFLOW);
+        } else if (EvalSettings.JAVA.equals(path)) {
+            assertThat(workflowId).as("workflow for %s", runId).isEqualTo("launch-research-r3");
+        }
         long reports = jdbc.sql("""
                 SELECT COUNT(*) FROM research_report WHERE merchant_id = :m AND run_id = :run
                 """).param("m", fx.merchant()).param("run", runId).query(Long.class).single();
         long decisions = jdbc.sql("""
                 SELECT COUNT(*) FROM merchant_decision WHERE merchant_id = :m AND run_id = :run
                 """).param("m", fx.merchant()).param("run", runId).query(Long.class).single();
-        assertThat(reports).as("research_report for %s", runId).isGreaterThanOrEqualTo(1);
-        assertThat(decisions).as("merchant_decision for %s", runId).isGreaterThanOrEqualTo(1);
+        assertThat(reports).as("research_report for %s", runId).isEqualTo(1);
+        assertThat(decisions).as("merchant_decision for %s", runId).isEqualTo(1);
         if (EvalSettings.PLATFORM.equals(path)) {
             assertThat(reconcilePlatform(fx.merchant(), runId).get("ledger_ok")).as("platform ledger %s", runId)
                     .isEqualTo(true);
+            assertThat(metrics.run().get("terminal_reason") == null
+                    || String.valueOf(metrics.run().get("terminal_reason")).isBlank())
+                    .as("platform terminal write-back left SUCCEEDED without a failure reason for %s", runId)
+                    .isTrue();
         }
         if (Boolean.parseBoolean(u0Switch("eval.runEventStream"))) {
             assertFinalAnswerEvent(fx, runId, path);

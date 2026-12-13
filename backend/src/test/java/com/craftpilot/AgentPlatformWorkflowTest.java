@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
@@ -55,8 +56,9 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * U4-3: workflow {@code agent-platform}. Allocation creates the run on the agent platform (client mocked) and keeps a
- * passive pointer here that the Java worker never claims; tickets without a workflow keep launch-research-r3; the
- * business port accepts the platform's run tokens on the pointer and refuses them once the ticket is cancelled.
+ * passive pointer here that the Java worker never claims; this class sets the U4-6 default
+ * {@code agent-platform} so tickets without a workflow go to the platform; the business port accepts the
+ * platform's run tokens on the pointer and refuses them once the ticket is cancelled.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureTestRestTemplate
@@ -109,6 +111,8 @@ class AgentPlatformWorkflowTest {
         config.add("craftpilot.internal.worker-secret", () -> SECRET);
         config.add("craftpilot.internal.run-token-key", () -> TOKEN_KEY);
         config.add("craftpilot.agent-platform.secret", () -> "agent-api-secret-" + UUID.randomUUID());
+        // U4-6 production default (overrides src/test/resources/application.properties).
+        config.add("craftpilot.runtime.default-research-workflow", () -> PLATFORM);
     }
 
     @MockitoBean AgentPlatformClient platform;
@@ -191,12 +195,15 @@ class AgentPlatformWorkflowTest {
     }
 
     @Test
-    void aTicketWithoutAWorkflowStillRunsLaunchResearchR3AndNeverCallsThePlatform() {
+    void aTicketWithoutAWorkflowUsesTheAgentPlatformDefault() {
         UUID run = fixture.createRun(null);
         assertThat(jdbc.sql("SELECT workflow_id || ':' || status FROM agent_run WHERE merchant_id = :m AND id = :id")
                 .param("m", fixture.merchant).param("id", run).query(String.class).single())
-                .isEqualTo("launch-research-r3:QUEUED");
-        verifyNoInteractions(platform);
+                .isEqualTo(PLATFORM + ":RUNNING");
+        verify(platform).create(any());
+        assertThat(jdbc.sql("""
+                SELECT COUNT(*) FROM agent_run WHERE merchant_id = :m AND id = :id AND workflow_id = 'launch-research-r3'
+                """).param("m", fixture.merchant).param("id", run).query(Long.class).single()).isZero();
     }
 
     @Test
@@ -211,6 +218,40 @@ class AgentPlatformWorkflowTest {
         assertThat(response.getStatusCode().value()).isEqualTo(503);
         assertThat(response.getBody().path("code").asText()).isEqualTo("AGENT_PLATFORM_UNAVAILABLE");
         assertThat(runs()).isEqualTo(before);
+    }
+
+    @Test
+    void defaultPlatformPathDoesNotFallBackToJavaWhenThePlatformIsUnreachable() {
+        // Create is delivered synchronously to the platform; on failure the transaction rolls back — no Java
+        // launch-research-r3 run is created, and the API surfaces AGENT_PLATFORM_UNAVAILABLE (queryable code/message).
+        reset(platform);
+        when(platform.create(any())).thenThrow(
+                ApiFailure.unavailable("AGENT_PLATFORM_UNAVAILABLE", "Agent platform is unavailable"));
+        long javaRunsBefore = jdbc.sql("""
+                SELECT COUNT(*) FROM agent_run WHERE merchant_id = :m AND workflow_id = 'launch-research-r3'
+                """).param("m", fixture.merchant).query(Long.class).single();
+        long platformRunsBefore = jdbc.sql("""
+                SELECT COUNT(*) FROM agent_run WHERE merchant_id = :m AND workflow_id = :wf
+                """).param("m", fixture.merchant).param("wf", PLATFORM).query(Long.class).single();
+        long ticketsBefore = jdbc.sql("SELECT COUNT(*) FROM ticket WHERE merchant_id = :m")
+                .param("m", fixture.merchant).query(Long.class).single();
+
+        var response = fixture.createTicket(null);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(503);
+        assertThat(response.getBody().path("code").asText()).isEqualTo("AGENT_PLATFORM_UNAVAILABLE");
+        assertThat(response.getBody().path("message").asText()).containsIgnoringCase("unavailable");
+        verify(platform, atLeastOnce()).create(any());
+        assertThat(worker.claimAndRun(1)).isZero();
+        assertThat(jdbc.sql("""
+                SELECT COUNT(*) FROM agent_run WHERE merchant_id = :m AND workflow_id = 'launch-research-r3'
+                """).param("m", fixture.merchant).query(Long.class).single()).isEqualTo(javaRunsBefore);
+        assertThat(jdbc.sql("""
+                SELECT COUNT(*) FROM agent_run WHERE merchant_id = :m AND workflow_id = :wf
+                """).param("m", fixture.merchant).param("wf", PLATFORM).query(Long.class).single())
+                .isEqualTo(platformRunsBefore);
+        assertThat(jdbc.sql("SELECT COUNT(*) FROM ticket WHERE merchant_id = :m")
+                .param("m", fixture.merchant).query(Long.class).single()).isEqualTo(ticketsBefore);
     }
 
     @Test

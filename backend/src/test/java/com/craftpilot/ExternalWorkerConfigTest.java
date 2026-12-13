@@ -157,6 +157,8 @@ class ExternalWorkerConfigTest {
         props.put("craftpilot.chat.api-key", "test-chat-key");
         props.put("craftpilot.outbox.dispatch-enabled", "false");
         props.put("craftpilot.runtime.worker-enabled", "false");
+        // U4-6 production default is agent-platform; these tests exercise the internal switch without a platform.
+        props.put("craftpilot.runtime.default-research-workflow", "launch-research-r3");
         props.putAll(extra);
         // application.yml sets craftpilot.internal.* and craftpilot.auth.dev-enabled, and it outranks builder
         // "default properties"; command-line arguments outrank both

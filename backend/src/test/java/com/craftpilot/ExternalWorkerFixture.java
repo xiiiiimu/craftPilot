@@ -117,14 +117,17 @@ final class ExternalWorkerFixture {
                 """).param("m", merchant).param("s", surveyId).param("msg", messageId).query(UUID.class).single();
     }
 
-    /** Creates a ticket with {@code workflowId} through the public API; returns the raw response. */
+    /** Creates a ticket with {@code workflowId} through the public API; returns the raw response.
+     * {@code null} omits the field so the server default research workflow applies (U4-6). */
     ResponseEntity<JsonNode> createTicket(String workflowId) {
         HttpHeaders headers = headers();
         headers.set("Idempotency-Key", UUID.randomUUID().toString());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("revisionIds", List.of(revision));
         body.put("objective", "Decide whether to produce");
-        body.put("workflowId", workflowId);
+        if (workflowId != null) {
+            body.put("workflowId", workflowId);
+        }
         return rest.exchange("/api/v1/merchants/" + merchant + "/surveys/" + surveyId + "/tickets",
                 HttpMethod.POST, new HttpEntity<>(body, headers), JsonNode.class);
     }
