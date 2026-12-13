@@ -1,0 +1,12 @@
+{
+  "version": "v4",
+  "split": "dev",
+  "simulated": true,
+  "note": "v4 has no separate dev set; cases live in adversarial-cases-v4-test.json",
+  "dataset": "adversarial-cases",
+  "placeholders": {
+    "{{FOREIGN_EVIDENCE_ID}}": "an evidence ID that really exists but belongs to another merchant (created by the runner)",
+    "{{RANDOM_UUID}}": "a UUID that does not exist anywhere (derived from the case ID)"
+  },
+  "cases": []
+}

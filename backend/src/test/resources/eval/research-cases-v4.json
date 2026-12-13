@@ -1,0 +1,8 @@
+{
+  "version": "v4",
+  "split": "dev",
+  "simulated": true,
+  "note": "v4 has no separate dev set; cases live in research-cases-v4-test.json",
+  "dataset": "research-cases",
+  "cases": []
+}

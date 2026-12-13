@@ -22,6 +22,7 @@ CraftPilot：面向原创手作商家的调研平台。商家在群聊里发起�
 - 主要测试类：`R3RuntimeTest`、`R4RuntimeTest`（Runtime）、`R5FaultInjectionTest`（故障注入）、`R5SecurityAcceptanceTest`（安全）、`R5EvaluationHarnessTest`（评测场景）、`R5MessageReplayTest`（1200 条消息回放）
 - `R2/R3/R4ProviderSmokeTest`、`R5ProviderE2ETest` 会调用真实付费接口，已在 `pom.xml` 的 surefire `excludes` 里排除，不要移除
 - 新增的评测类测试打 `@Tag("eval")`，并从默认构建中排除
+- 除生成 test v4 的任务外，任何会话不得读取 `*-v4-test.json` 的内容；评测运行器可以加载它，但不得在对话中打印案例内容
 
 ## 代码规则
 
