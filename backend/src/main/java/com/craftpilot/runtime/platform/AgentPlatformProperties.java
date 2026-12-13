@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
  * the business side presents to it ({@code CRAFTPILOT_AGENT_API_SECRET} on the platform). Tickets may use workflow
  * {@code agent-platform} only when this is enabled, the secret is set and the management port
  * ({@code craftpilot.internal.*}) is on, since the platform reaches the business side through it. The default
- * workflow stays {@code launch-research-r3}.
+ * research workflow is {@code agent-platform} (U4-6); set {@code craftpilot.runtime.default-research-workflow}
+ * to {@code launch-research-r3} to keep the Java loop.
  */
 @Component
 public class AgentPlatformProperties {

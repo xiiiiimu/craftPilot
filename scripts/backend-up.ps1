@@ -42,6 +42,25 @@ $backendSettings = @{
     CRAFTPILOT_MINIO_SECRET_KEY = $minioSecretKey
     CRAFTPILOT_MINIO_BUCKET = Resolve-LocalSetting 'CRAFTPILOT_MINIO_BUCKET' 'craftpilot-r1-0-verification'
 }
+# U4-6: pass through research default + platform/internal settings from .env when present.
+foreach ($name in @(
+        'CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW',
+        'CRAFTPILOT_INTERNAL_ENABLED',
+        'CRAFTPILOT_INTERNAL_PORT',
+        'CRAFTPILOT_INTERNAL_WORKER_SECRET',
+        'CRAFTPILOT_INTERNAL_RUN_TOKEN_KEY',
+        'CRAFTPILOT_AGENT_PLATFORM_ENABLED',
+        'CRAFTPILOT_AGENT_PLATFORM_BASE_URL',
+        'CRAFTPILOT_AGENT_API_SECRET',
+        'CRAFTPILOT_CHAT_BASE_URL',
+        'CRAFTPILOT_CHAT_API_KEY',
+        'CRAFTPILOT_OPENAI_API_KEY',
+        'CRAFTPILOT_OPENAI_BASE_URL',
+        'CRAFTPILOT_CHAT_MODEL')) {
+    $value = [Environment]::GetEnvironmentVariable($name, 'Process')
+    if (-not $value -and $settings[$name]) { $value = $settings[$name] }
+    if ($value) { $backendSettings[$name] = $value }
+}
 $java = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/java.exe' } else { 'java' }
 $previous = @{}
 try {

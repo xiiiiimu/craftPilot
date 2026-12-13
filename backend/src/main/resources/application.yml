@@ -56,9 +56,9 @@ craftpilot:
     port: ${CRAFTPILOT_INTERNAL_PORT:18081}
     worker-secret: ${CRAFTPILOT_INTERNAL_WORKER_SECRET:}
     run-token-key: ${CRAFTPILOT_INTERNAL_RUN_TOKEN_KEY:}
-  # U4-3: the Python agent platform (agent-platform/) behind workflow agent-platform. Usable only with a secret
-  # (the platform's CRAFTPILOT_AGENT_API_SECRET) and craftpilot.internal.enabled, which the platform calls back
-  # through. Tickets without a workflow still use launch-research-r3.
+  # U4-3/U4-6: the Python agent platform (agent-platform/) behind workflow agent-platform. Needs a secret
+  # (CRAFTPILOT_AGENT_API_SECRET) and craftpilot.internal.enabled for the platform's BusinessPort callbacks.
+  # Tickets without a workflowId use craftpilot.runtime.default-research-workflow (default agent-platform).
   agent-platform:
     enabled: ${CRAFTPILOT_AGENT_PLATFORM_ENABLED:true}
     base-url: ${CRAFTPILOT_AGENT_PLATFORM_BASE_URL:http://127.0.0.1:18082}
@@ -102,6 +102,9 @@ craftpilot:
           input-usd-per-mtok: 2.50
           output-usd-per-mtok: 10.00
   runtime:
+    # U4-6: omit workflowId on a research ticket → this workflow. agent-platform (default) or launch-research-r3.
+    # When agent-platform, startup refuses unless internal + agent-platform.secret are configured (no silent Java fallback).
+    default-research-workflow: ${CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW:agent-platform}
     worker-enabled: ${CRAFTPILOT_RUNTIME_WORKER_ENABLED:true}
     worker-id: ${CRAFTPILOT_RUNTIME_WORKER_ID:}
     lease-seconds: ${CRAFTPILOT_RUNTIME_LEASE_SECONDS:30}

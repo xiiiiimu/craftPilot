@@ -1,16 +1,32 @@
 # CraftPilot 后端本地开发
 
-## 启动
+## 启动（U4-6 默认：Agent 平台）
 
 1. 手动打开 Docker Desktop，等待 Linux Engine 就绪。
-2. 在项目根目录运行 `.\scripts\dev-up.ps1`。
-3. 设置当前终端的 `JAVA_HOME` 为 Java 21 JDK，进入 `backend` 执行 `.\mvnw.cmd package`。
-4. 回到项目根目录运行 `.\scripts\backend-up.ps1`。后端默认监听 `127.0.0.1:18080`。
-5. 打开 `/actuator/health/liveness` 查看应用存活，打开 `/actuator/health/readiness` 查看 PostgreSQL、Redis 和 MinIO 就绪。后端可用 Ctrl+C 停止，基础设施用 `.\scripts\dev-down.ps1` 停止。
+2. 从 `.env.example` 写好项目根目录 `.env`：除数据库 / MinIO 外，默认研究路径需要  
+   `CRAFTPILOT_INTERNAL_ENABLED=true`、`CRAFTPILOT_INTERNAL_WORKER_SECRET`、`CRAFTPILOT_INTERNAL_RUN_TOKEN_KEY`、`CRAFTPILOT_AGENT_API_SECRET`（后三个均 ≥32 字节且两两不同）。
+3. 在项目根目录运行 `.\scripts\dev-up.ps1`（Postgres / Redis / MinIO）。首次空库会创建业务库与 `craftpilot_agent`；已有数据目录则由 `agent-platform-up.ps1` 按需 `CREATE DATABASE`。
+4. 设置 `JAVA_HOME` 为 Java 21，进入 `backend` 执行 `.\mvnw.cmd package`。
+5. 回到根目录运行 `.\scripts\stack-up.ps1`：  
+   - 启动 Java（`127.0.0.1:18080` + 管理端口 `18081`）；  
+   - 待管理口可响应后启动 Agent 平台（`18082`），启动前向 Java 拉取提示词与 tools 的 `contentHash` 并写入 `CRAFTPILOT_AGENT_EXPECTED_*`；哈希不一致或 Java 未就绪则**退出并报错**，不会改走 Java。
+6. 打开 `/actuator/health/liveness` 与 `/actuator/health/readiness`。平台另有 `GET http://127.0.0.1:18082/health`。
 
-启动脚本读取 Compose 同目录的 `.env`。可通过进程环境覆盖本地配置。应用直接启动时需要 `CRAFTPILOT_JDBC_URL`、`CRAFTPILOT_POSTGRES_USER`、`CRAFTPILOT_POSTGRES_PASSWORD`、`CRAFTPILOT_REDIS_PORT`、`CRAFTPILOT_MINIO_ENDPOINT`、`CRAFTPILOT_MINIO_ACCESS_KEY`、`CRAFTPILOT_MINIO_SECRET_KEY` 和 `CRAFTPILOT_MINIO_BUCKET`。可选变量为 `CRAFTPILOT_HTTP_PORT`、`CRAFTPILOT_HTTP_ADDRESS`、`CRAFTPILOT_REDIS_HOST`。Spring 运行配置不依赖 Docker 自动启动。
+也可分步：`.\scripts\backend-up.ps1` 再另开终端 `.\scripts\agent-platform-up.ps1`。
 
-Flyway 只管理 `craftpilot_app`。连接池上限为 8，获取连接超时为 3 秒。就绪探针缓存 5 秒，MinIO 只检查配置桶，Redis 执行 PING。脚本默认选择 R1-0 已验证的私有桶作为本地健康目标。可改为其他预置私有桶，并用 `CRAFTPILOT_MINIO_ACCESS_KEY` 与 `CRAFTPILOT_MINIO_SECRET_KEY` 指定只获该桶所需权限的账号。未设置时本地脚本使用 Compose 的管理凭证。应用启动不会创建桶或修改桶策略。
+### 切回 Java `launch-research-r3`
+
+在 `.env` 设置：
+
+```env
+CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW=launch-research-r3
+```
+
+然后只运行 `.\scripts\backend-up.ps1`（或 `stack-up.ps1`，此时不会起平台）。缺省 Ticket 不再调用平台；仍可在创建 Ticket 时显式传 `"workflowId":"agent-platform"`（仍需 internal + secret）。
+
+启动脚本读取 Compose 同目录的 `.env`。可通过进程环境覆盖。应用直接启动时仍需 JDBC / Redis / MinIO 变量；U4-6 默认路径额外需要上述 internal / agent 变量，否则进程在启动时拒绝（`ResearchWorkflowDefaults`），避免静默退回 Java。
+
+Flyway 只管理 `craftpilot_app`。连接池上限为 8，获取连接超时为 3 秒。就绪探针缓存 5 秒。
 
 ## 开发认证
 
@@ -35,4 +51,4 @@ try {
 
 ## 测试
 
-从 `backend` 执行 `.\mvnw.cmd -B -ntp verify`。Testcontainers 使用临时端口及数据库，不依赖开发库或其数据。结果位于 `backend/target/surefire-reports`，测试无需先启动 Compose 服务。
+从 `backend` 执行 `.\mvnw.cmd -B -ntp verify`。Testcontainers 使用临时端口及数据库，不依赖开发库或其数据。结果位于 `backend/target/surefire-reports`，测试无需先启动 Compose 服务。默认测试配置将 `craftpilot.runtime.default-research-workflow` 设为 `launch-research-r3`，以免现有 Runtime 测试依赖本机 Python 平台。

@@ -2,6 +2,7 @@ package com.craftpilot.runtime.ticket;
 
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.events.OutboxWriter;
+import com.craftpilot.runtime.ResearchWorkflowDefaults;
 import com.craftpilot.runtime.external.InternalProperties;
 import com.craftpilot.runtime.platform.AgentPlatformClient;
 import com.craftpilot.runtime.platform.AgentPlatformProperties;
@@ -22,11 +23,13 @@ public class AssignmentService {
     private final InternalProperties internal;
     private final AgentPlatformProperties platform;
     private final AgentPlatformClient platformClient;
+    private final ResearchWorkflowDefaults researchWorkflows;
     private final int researchTokenBudget;
     private final int superviseTokenBudget;
 
     public AssignmentService(JdbcClient jdbc, OutboxWriter outbox, SkillRegistry skills, InternalProperties internal,
                              AgentPlatformProperties platform, AgentPlatformClient platformClient,
+                             ResearchWorkflowDefaults researchWorkflows,
                              @Value("${craftpilot.runtime.research-token-budget:24000}") int researchTokenBudget,
                              @Value("${craftpilot.runtime.supervise-token-budget:16000}") int superviseTokenBudget) {
         this.jdbc = jdbc;
@@ -35,13 +38,14 @@ public class AssignmentService {
         this.internal = internal;
         this.platform = platform;
         this.platformClient = platformClient;
+        this.researchWorkflows = researchWorkflows;
         this.researchTokenBudget = researchTokenBudget;
         this.superviseTokenBudget = superviseTokenBudget;
     }
 
     @Transactional
     public UUID allocate(UUID merchant, UUID surveyId, UUID ticketId, String eventId) {
-        return allocate(merchant, surveyId, ticketId, eventId, "launch-research-r3");
+        return allocate(merchant, surveyId, ticketId, eventId, researchWorkflows.defaultWorkflow());
     }
 
     @Transactional
@@ -53,7 +57,8 @@ public class AssignmentService {
         if (active.isPresent()) {
             return active.get();
         }
-        String workflow = workflowId == null || workflowId.isBlank() ? "launch-research-r3" : workflowId;
+        String workflow = workflowId == null || workflowId.isBlank()
+                ? researchWorkflows.defaultWorkflow() : workflowId;
         if (InternalProperties.LG_WORKFLOW.equals(workflow) && !internal.enabled()) {
             throw ApiFailure.badRequest("WORKFLOW_DISABLED", "Workflow launch-research-lg is not enabled");
         }

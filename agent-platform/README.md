@@ -53,6 +53,8 @@ $env:CRAFTPILOT_AGENT_EXPECTED_PROMPT_HASH = "sha256:research-agent-r3-v5"
 At startup the platform takes the research prompt from Java (`GET /internal/v1/agent-specs/research`) and refuses to
 start if Java cannot be reached or the hash differs from `CRAFTPILOT_AGENT_EXPECTED_PROMPT_HASH`.
 
-On the Java side a ticket uses the platform when created with `"workflowId": "agent-platform"`; this needs
-`craftpilot.internal.enabled=true` and `craftpilot.agent-platform.secret`. Tickets without a workflow still run
-`launch-research-r3` in Java.
+**U4-6:** Java's default research workflow is `agent-platform` (`CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW`).
+Tickets that omit `workflowId` go to the platform when internal + `CRAFTPILOT_AGENT_API_SECRET` are set; otherwise
+Java refuses to start (no silent fallback). To keep the Java loop, set the default to `launch-research-r3`.
+Local start: `scripts/stack-up.ps1` (or `backend-up.ps1` then `agent-platform-up.ps1`); the platform script pins
+prompt/tools hashes from Java before launch.
