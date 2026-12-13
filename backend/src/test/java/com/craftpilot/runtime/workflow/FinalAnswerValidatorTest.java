@@ -42,15 +42,17 @@ class FinalAnswerValidatorTest {
     private static final BusinessScope SCOPE = new BusinessScope(MERCHANT, SURVEY, TICKET, RUN, List.of(), ACTOR);
 
     private BusinessPort evidence;
+    private CheckpointService checkpoints;
     private SimpleMeterRegistry registry;
     private FinalAnswerValidator validator;
 
     @BeforeEach
     void setUp() {
         evidence = mock(BusinessPort.class);
+        checkpoints = mock(CheckpointService.class);
         registry = new SimpleMeterRegistry();
         validator = new FinalAnswerValidator(mock(JdbcClient.class), new ObjectMapper(),
-                mock(CheckpointService.class), evidence, new RuntimeMetrics(registry), false);
+                checkpoints, evidence, new RuntimeMetrics(registry), false);
     }
 
     private Outcome validate(String content) {
@@ -112,6 +114,26 @@ class FinalAnswerValidatorTest {
         evidenceValid(E1);
         assertThat(validate("{\"recommendation\": \"REVISE\", \"evidenceIds\": [\"" + E1 + "\", \"" + E2 + "\"]}"))
                 .isEqualTo(new Outcome.Rejected("EVIDENCE_VALIDATION_FAILED"));
+    }
+
+    @Test
+    void evidenceValidationFailureRecordsEventWithFullFinalAnswer() {
+        evidenceValid(E1);
+        String content = "{\"recommendation\": \"REVISE\", \"summary\": \"out of scope\", \"evidenceIds\": [\""
+                + E1 + "\", \"" + E2 + "\"]}";
+
+        assertThat(validate(content)).isEqualTo(new Outcome.Rejected("EVIDENCE_VALIDATION_FAILED"));
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> payload = ArgumentCaptor.forClass(Map.class);
+        verify(checkpoints).appendEvent(eq(MERCHANT), eq(SURVEY), eq(RUN), eq("EVIDENCE_VALIDATION_FAILED"),
+                payload.capture());
+        Map<String, Object> event = payload.getValue();
+        assertThat(event.get("claimed")).isEqualTo(List.of(E1.toString(), E2.toString()));
+        assertThat(event.get("invalidIds")).isEqualTo(List.of(E2.toString()));
+        assertThat(event.get("malformed")).isEqualTo(false);
+        assertThat(event.get("finalAnswer")).isEqualTo(content);
+        verify(checkpoints, never()).appendEvent(any(), any(), any(), eq("FINAL_ANSWER"), any());
     }
 
     @Test

@@ -18,6 +18,10 @@
 | 平台重复间不一致 | 13/35 = **37.1%** | 5/35 = **14.3%** |
 | §13 | 未通过（正确率、失败数） | **全部通过** |
 
+Java 侧代码路径未变（`ChatModelGateway` 仅抽取方法、`ToolBroker` 仅新增查询），**Java 列变化为评测间噪声**；平台侧失败 **4→0**、不一致 **37.1%→14.3%** 为修复效果。
+
+`compare-fix` 运行时工作区等同提交 `74fbecc` + `edfd569`（请求/tools/结果对齐 + 观测脚手架）；`eval-meta.json` 记录为 git `3a46906` dirty（当时改动尚未提交）。
+
 ## 待查
 
 不阻塞 U4-5 / U4-6，与历史 C12（`trial_low_intent`：TRIAL↔HOLD 边界）一并跟进：
@@ -29,7 +33,7 @@
 
 | 项 | 值 |
 |---|---|
-| 代码 | 分支 `eval/u4-migration`（相对 main `3a46906` 的 U4-5 对齐改动） |
+| 代码 | 分支 `eval/u4-migration`；`compare-fix` 工作区 ≡ `74fbecc`+`edfd569`（meta 记 `3a46906` dirty） |
 | 模型 | gpt-4o-mini，温度 0.1（两侧 chat body 字段对齐） |
 | 预算 | research 24000 token / 8 轮（C19 未放宽） |
 | 提示词 | `research-agent-r3` **v2** / `sha256:research-agent-r3-v2` |
