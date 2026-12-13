@@ -93,6 +93,64 @@ async def test_tool_slots_are_bounded(pool):
     with pytest.raises(BudgetStop) as refused:
         await ToolGateway(pool, RecordingExecutor(), CFG).dispatch_batch(lease, turn.turn_id, turn.tool_calls)
     assert refused.value.code == "MAX_TOOL_CALLS_EXCEEDED"
+    async with pool.acquire() as conn:
+        statuses = [r["status"] for r in await conn.fetch(
+            "SELECT status FROM tool_invocation WHERE merchant_id = $1 ORDER BY ordinal", MERCHANT)]
+    assert "DISPATCHING" not in statuses
+
+
+async def test_parallel_invalid_trailing_call_does_not_leave_dispatching(pool):
+    """D03-r2: readonly batch + invalid last tool must not strand earlier rows as DISPATCHING."""
+    good = [(f"c{i}", "evidence_search", '{"revisionId":"%s","query":"q%d"}' % (REV_A, i)) for i in range(3)]
+    bad = ("bad", "sample_get_snapshot", "{}")  # missing revisionId → INVALID_REQUEST
+    lease, turn = await started(pool, good + [bad])
+    with pytest.raises(ToolRefused) as refused:
+        await ToolGateway(pool, RecordingExecutor(), CFG).dispatch_batch(lease, turn.turn_id, turn.tool_calls)
+    assert refused.value.code == "INVALID_REQUEST"
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("SELECT status, error_code FROM tool_invocation WHERE merchant_id = $1", MERCHANT)
+    assert rows == []  # pre-validate refuses before any DISPATCHING insert
+
+
+async def test_parallel_execute_failure_finalizes_remaining_dispatching(pool):
+    calls = [(f"c{i}", "sample_get_snapshot", '{"revisionId":"%s"}' % REV_A) for i in range(3)]
+    lease, turn = await started(pool, calls)
+
+    class BoomExecutor:
+        def __init__(self):
+            self.n = 0
+
+        async def execute(self, lease, name, args):
+            self.n += 1
+            if self.n == 2:
+                raise LeaseLost("RUN_CANCELLED")
+            return {"ok": True}
+
+    with pytest.raises(LeaseLost):
+        await ToolGateway(pool, BoomExecutor(), CFG).dispatch_batch(lease, turn.turn_id, turn.tool_calls)
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT ordinal, status, error_code FROM tool_invocation WHERE merchant_id = $1 ORDER BY ordinal",
+            MERCHANT)
+    assert [r["status"] for r in rows] == ["SUCCEEDED", "FAILED_FINAL", "FAILED_FINAL"]
+    assert rows[1]["error_code"] == "RUN_CANCELLED" and rows[2]["error_code"] == "RUN_CANCELLED"
+
+
+async def test_serial_tool_refused_writes_failed_final(pool):
+    cfg = settings(parallel_readonly_tools=False, delegation_enabled=True)
+    lease, turn = await started(
+        pool, [("d1", "delegate_vision",
+                '{"leftRevisionId":"%s","rightRevisionId":"%s","objective":"x"}' % (REV_A, uuid.uuid4()))],
+        cfg)
+    from craftpilot_platform.graph.delegation import DelegationService
+    executor = BusinessToolExecutor(FakeBusiness(), delegation=DelegationService(pool, cfg), settings=cfg)
+    with pytest.raises(ToolRefused) as refused:
+        await ToolGateway(pool, executor, cfg).dispatch_batch(lease, turn.turn_id, turn.tool_calls)
+    assert refused.value.code == "FORBIDDEN"
+    async with pool.acquire() as conn:
+        row = await conn.fetchrow(
+            "SELECT status, error_code FROM tool_invocation WHERE merchant_id = $1", MERCHANT)
+    assert tuple(row) == ("FAILED_FINAL", "FORBIDDEN")
 
 
 async def test_a_stale_epoch_cannot_record_a_tool_or_write_its_result(pool):
