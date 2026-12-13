@@ -87,6 +87,20 @@ def claimed_evidence(final_output: dict, content: str | None) -> list[str]:
     return list(dict.fromkeys(ids))
 
 
+async def evidence_failure_details(content: str | None, verify: VerifyEvidence) -> dict[str, Any]:
+    """Payload for ``EVIDENCE_VALIDATION_FAILED`` runtime events (Java ``FinalAnswerValidator`` parity)."""
+    final_output = parse_final(content)
+    if final_output is None:
+        return {"claimed": [], "invalidIds": [], "malformed": False, "finalAnswer": content}
+    claimed = claimed_evidence(final_output, content)
+    malformed = bool(final_output.pop("malformedEvidenceIds", False))
+    verified = await verify(claimed)
+    return {"claimed": claimed,
+            "invalidIds": [str(i) for i in (verified.get("invalidIds") or [])],
+            "malformed": malformed,
+            "finalAnswer": content}
+
+
 async def validate(content: str | None, turn_id: str, verify: VerifyEvidence,
                    consistency: ConsistencyCheck | None = None) -> Outcome:
     final_output = parse_final(content)

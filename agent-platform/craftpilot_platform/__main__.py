@@ -16,6 +16,7 @@ from .gateway.mcp import McpClient
 from .gateway.model import OpenAICompatibleChat
 from .governance.tokens import RunTokenService
 from .prompt import PromptRefused, load_research_prompt
+from .tools_release import ToolsRefused, load_research_tools
 from .worker.loop import Worker
 
 LOG = logging.getLogger("craftpilot_platform")
@@ -29,16 +30,18 @@ async def main() -> None:
     business = BusinessClient(settings.business_base_url, settings.worker_secret)
     try:
         spec = await load_research_prompt(business, pool, settings.expected_prompt_hash)
-    except PromptRefused as refused:
+        tools = await load_research_tools(business, pool, settings.expected_tools_hash)
+    except (PromptRefused, ToolsRefused) as refused:
         await business.aclose()
         await pool.close()
         raise SystemExit(f"refusing to start: {refused}") from None
     LOG.info("research_prompt spec=%s version=%s hash=%s", spec.spec_id, spec.version, spec.content_hash)
+    LOG.info("research_tools hash=%s count=%d", tools.content_hash, len(tools.openai_tools))
     settings = dataclasses.replace(settings, prompt_version=spec.version)
     chat = OpenAICompatibleChat(settings.chat_base_url, settings.chat_api_key, settings.chat_model)
     mcp = McpClient(pool)
     worker = Worker(pool, settings, RunTokenService(settings.run_token_key), chat, business, spec.instructions,
-                    mcp=mcp)
+                    tools.openai_tools, tools.input_schemas, mcp=mcp)
     server = uvicorn.Server(uvicorn.Config(create_app(settings, pool, mcp), host=settings.host, port=settings.port,
                                            log_level="info"))
     stop = asyncio.Event()

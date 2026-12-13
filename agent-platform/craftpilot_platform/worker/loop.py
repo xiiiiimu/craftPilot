@@ -9,7 +9,8 @@ from typing import Any
 from ..config import Settings
 from ..errors import LeaseLost
 from ..gateway.model import ChatModel, ModelGateway
-from ..gateway.tools import BusinessToolExecutor, McpLookup, ToolExecutor, ToolGateway
+from ..gateway.tools import (INPUT_SCHEMAS, BusinessToolExecutor, McpLookup, ToolExecutor, ToolGateway,
+                             research_tool_schemas)
 from ..governance import lease as leases
 from ..governance.tokens import RunTokenService
 from ..graph.research import ResearchGraph
@@ -22,6 +23,7 @@ LOG = logging.getLogger("craftpilot_platform")
 
 class Worker:
     def __init__(self, pool, settings: Settings, tokens: RunTokenService, chat: ChatModel, business, instructions: str,
+                 tool_schemas: list[dict] | None = None, input_schemas: dict[str, dict] | None = None,
                  executor: ToolExecutor | None = None, consistency: ConsistencyCheck | None = None,
                  sleep=asyncio.sleep, checkpointer: Any = None, worker_id: str | None = None,
                  mcp: McpLookup | None = None):
@@ -30,9 +32,11 @@ class Worker:
         self.tokens = tokens
         self.business = business
         self.instructions = instructions
+        self.tool_schemas = tool_schemas or research_tool_schemas()
         self.worker_id = worker_id or settings.worker_id
         self.models = ModelGateway(pool, chat, settings)
-        self.tools = ToolGateway(pool, executor or BusinessToolExecutor(business, mcp), settings)
+        self.tools = ToolGateway(pool, executor or BusinessToolExecutor(business, mcp), settings,
+                                 input_schemas or INPUT_SCHEMAS)
         self.finisher = Finisher(pool, business, self.heartbeat, settings, sleep)
         self.consistency = consistency
         self.checkpointer = checkpointer
@@ -73,7 +77,7 @@ class Worker:
         if lease.status == "FINISHING":
             return await self.finisher.write_back(lease)
         graph = ResearchGraph(self.pool, lease, self.models, self.tools, self.business, self.finisher, self.settings,
-                              self.instructions, self.consistency, self.checkpointer)
+                              self.instructions, self.tool_schemas, self.consistency, self.checkpointer)
         state = await graph.run()
         return state.get("outcome") or "STOPPED"
 

@@ -12,8 +12,10 @@
 from __future__ import annotations
 
 import json
+import os
 import uuid
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
@@ -24,6 +26,9 @@ from ..governance import budget
 from ..governance.events import append_event
 from ..governance.lease import Lease, fence
 from ..graph.context import truncate_utf16
+from ..json_compat import dumps_chat_request_body, dumps_compact
+
+CHAT_TEMPERATURE = 0.1
 
 # P1-3 strict final schema (Java AgentLoop.FINAL_FORMAT); used by the parse-repair stage
 FINAL_FORMAT = {"type": "json_schema", "json_schema": {
@@ -70,6 +75,7 @@ class ModelGateway:
     async def infer(self, lease: Lease, *, seq: int, messages: list[dict], tools: list[dict],
                     tool_choice: str | None = "auto", response_format: dict | None = None,
                     request_summary: str | None = None) -> ModelTurn:
+        tool_choice = "none" if tool_choice == "none" else "auto"
         m, run = lease.merchant_id, lease.run_id
         key = self.call_key(lease, seq)
         replay = await self._replay(m, key)
@@ -169,27 +175,63 @@ class ModelGateway:
         return ModelTurn(row["turn_id"], row["turn_no"], body.get("content"), body.get("toolCalls") or [], True)
 
 
+def build_chat_request_body(*, model: str, messages: list[dict], tools: list[dict], tool_choice: str | None,
+                            max_tokens: int, response_format: dict | None) -> dict[str, Any]:
+    """Same field order as Java ``ChatModelGateway.chatRequestBody``."""
+    body: dict[str, Any] = {"model": model, "messages": messages, "tools": tools,
+                            "tool_choice": tool_choice if tool_choice is not None else "auto",
+                            "temperature": CHAT_TEMPERATURE, "max_tokens": max_tokens}
+    if response_format is not None:
+        body["response_format"] = response_format
+    return body
+
+
 class OpenAICompatibleChat:
-    """``POST {base}/chat/completions``; the upstream used by the worker process."""
+    """``POST {base}/v1/chat/completions`` (or ``{base}/chat/completions`` when ``base`` already ends in ``/v1``).
+
+    Matches Java ``ChatModelGateway`` URL joining so ``CRAFTPILOT_CHAT_BASE_URL=https://api.openai.com`` works.
+    """
 
     def __init__(self, base_url: str, api_key: str, model: str, transport: httpx.AsyncBaseTransport | None = None,
                  timeout: float = 120.0):
-        self._http = httpx.AsyncClient(base_url=base_url.rstrip("/"), transport=transport, timeout=timeout)
+        self._http = httpx.AsyncClient(base_url=normalize_chat_base(base_url), transport=transport, timeout=timeout)
         self._key = api_key
         self.model = model
 
     async def complete(self, *, messages, tools, tool_choice, response_format, max_tokens) -> dict:
-        body: dict[str, Any] = {"model": self.model, "messages": messages, "max_tokens": max_tokens}
-        if tools:
-            body["tools"] = tools
-            if tool_choice:
-                body["tool_choice"] = tool_choice
-        if response_format:
-            body["response_format"] = response_format
-        response = await self._http.post("/chat/completions", json=body,
-                                         headers={"Authorization": f"Bearer {self._key}"})
+        body = build_chat_request_body(model=self.model, messages=messages,
+                                       tools=list(tools) if tools is not None else [],
+                                       tool_choice=tool_choice, max_tokens=max_tokens,
+                                       response_format=response_format)
+        payload = dumps_chat_request_body(body)
+        _maybe_capture_request_body(body, payload)
+        response = await self._http.post("/chat/completions", content=payload,
+                                         headers={"Authorization": f"Bearer {self._key}",
+                                                  "Content-Type": "application/json"})
         response.raise_for_status()
         return response.json()
 
     async def aclose(self) -> None:
         await self._http.aclose()
+
+
+def _maybe_capture_request_body(body: dict[str, Any], payload: bytes) -> None:
+    """When CRAFTPILOT_CAPTURE_MODEL_REQUESTS is set, write the outbound JSON for request-body equivalence checks."""
+    capture_dir = os.environ.get("CRAFTPILOT_CAPTURE_MODEL_REQUESTS")
+    if not capture_dir:
+        return
+    scenario = os.environ.get("CRAFTPILOT_CAPTURE_SCENARIO", "capture")
+    side = os.environ.get("CRAFTPILOT_CAPTURE_SIDE", "platform")
+    root = Path(capture_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / f"{scenario}-{side}.json").write_bytes(payload)
+    (root / f"{scenario}-{side}.pretty.json").write_text(
+        json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def normalize_chat_base(base_url: str) -> str:
+    """Strip trailing slash; append ``/v1`` when missing (same rule as Java ChatModelGateway)."""
+    base = (base_url or "").rstrip("/")
+    if base.endswith("/v1"):
+        return base
+    return base + "/v1"

@@ -33,7 +33,8 @@ from ..business.client import BusinessError
 from ..config import Settings
 from ..errors import FENCE_CODES, BudgetStop, LeaseLost, PlatformError, ToolRefused
 from ..gateway.model import FINAL_FORMAT, ModelFailed, ModelGateway
-from ..gateway.tools import ToolGateway, research_tool_schemas
+from ..gateway.tools import ToolGateway
+from ..governance.events import append_event
 from ..governance.lease import Lease, fail_run, fence
 from ..validate import final as answers
 from ..validate import repair
@@ -54,8 +55,8 @@ class ResearchState(TypedDict, total=False):
 
 class ResearchGraph:
     def __init__(self, pool, lease: Lease, models: ModelGateway, tools: ToolGateway, business, finisher,
-                 settings: Settings, instructions: str, consistency: answers.ConsistencyCheck | None = None,
-                 checkpointer: Any = None):
+                 settings: Settings, instructions: str, tool_schemas: list[dict],
+                 consistency: answers.ConsistencyCheck | None = None, checkpointer: Any = None):
         self.pool = pool
         self.lease = lease
         self.models = models
@@ -65,7 +66,7 @@ class ResearchGraph:
         self.settings = settings
         self.instructions = instructions
         self.consistency = consistency
-        self.tool_schemas = research_tool_schemas()
+        self.tool_schemas = tool_schemas
         self.task_message = ""
         self.graph = self._build(checkpointer)
 
@@ -142,6 +143,11 @@ class ResearchGraph:
             await self._store_correction(state["turn_id"], outcome.correction, answer)
             return {"calls": calls, "corrected": True, "route": "model"}
         if isinstance(outcome, answers.Rejected):
+            if outcome.reason == "EVIDENCE_VALIDATION_FAILED":
+                details = await answers.evidence_failure_details(answer, self._verify)
+                async with self.pool.acquire() as conn, conn.transaction():
+                    await append_event(conn, self.lease.merchant_id, self.lease.survey_id, self.lease.run_id,
+                                       "EVIDENCE_VALIDATION_FAILED", details)
             await fail_run(self.pool, self.lease, outcome.reason)
             return {"calls": calls, "outcome": outcome.reason, "route": END}
         await self.finisher.enter_finishing(self.lease, outcome.final_output)

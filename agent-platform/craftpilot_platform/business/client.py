@@ -71,6 +71,10 @@ class BusinessClient:
         """``{specId, version, contentHash, instructions}`` as the Java ``AgentSpecResolver`` resolves them."""
         return await self._send("GET", "/internal/v1/agent-specs/research", None, None)
 
+    async def tool_release(self) -> dict:
+        """``{contentHash, tools}`` for research-enabled ``tool_release`` rows (Java ``ToolBroker``)."""
+        return await self._send("GET", "/internal/v1/tool-release", None, None)
+
     async def report_terminal(self, merchant: UUID, run: UUID, status: str, terminal_reason: str | None,
                               final_output: dict | None) -> dict:
         """Applies the run's terminal state to the business pointer; idempotent for the same status."""

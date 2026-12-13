@@ -261,6 +261,19 @@ class AgentPlatformWorkflowTest {
     }
 
     @Test
+    void theToolReleaseIsServedForPlatformStartupHashCheck() {
+        Reply reply = call(internalServer.localPort(), "GET", "/internal/v1/tool-release", SECRET, null, null);
+        assertThat(reply.status()).isEqualTo(200);
+        assertThat(reply.body().path("contentHash").asText()).startsWith("sha256:");
+        assertThat(reply.body().path("tools").isArray()).isTrue();
+        assertThat(reply.body().path("tools").size()).isGreaterThanOrEqualTo(6);
+        assertThat(reply.body().path("tools").get(0).path("toolName").asText()).isNotBlank();
+        assertThat(reply.body().path("tools").get(0).path("inputSchema").isObject()).isTrue();
+        assertThat(call(internalServer.localPort(), "GET", "/internal/v1/tool-release", "wrong", null, null)
+                .status()).isEqualTo(401);
+    }
+
+    @Test
     void aSucceededPlatformRunCompletesThePointerAndTicketIdempotently() {
         JsonNode ticket = created(fixture.createTicket(PLATFORM));
         UUID ticketId = UUID.fromString(ticket.path("ticketId").asText());

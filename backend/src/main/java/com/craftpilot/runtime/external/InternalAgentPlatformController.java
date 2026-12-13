@@ -3,7 +3,10 @@ package com.craftpilot.runtime.external;
 import com.craftpilot.common.ApiFailure;
 import com.craftpilot.runtime.platform.AgentPlatformTerminalService;
 import com.craftpilot.runtime.release.AgentSpecResolver;
+import com.craftpilot.runtime.tool.ToolBroker;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,10 +27,32 @@ public class InternalAgentPlatformController {
 
     private final AgentSpecResolver specs;
     private final AgentPlatformTerminalService terminals;
+    private final ToolBroker tools;
 
-    public InternalAgentPlatformController(AgentSpecResolver specs, AgentPlatformTerminalService terminals) {
+    public InternalAgentPlatformController(AgentSpecResolver specs, AgentPlatformTerminalService terminals,
+                                            ToolBroker tools) {
         this.specs = specs;
         this.terminals = terminals;
+        this.tools = tools;
+    }
+
+    @GetMapping("/internal/v1/tool-release")
+    Map<String, Object> researchToolRelease() {
+        List<Map<String, Object>> openAi = tools.researchOpenAiToolSchemas();
+        List<Map<String, Object>> entries = new ArrayList<>();
+        for (ToolBroker.ToolReleaseRow row : tools.enabledToolRows(ToolBroker.researchToolNames())) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("toolName", row.toolName());
+            item.put("version", row.version());
+            item.put("effectClass", row.effectClass());
+            item.put("inputSchema", row.inputSchema());
+            item.put("contentHash", row.contentHash());
+            entries.add(item);
+        }
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("contentHash", tools.openAiToolSchemasHash(openAi));
+        out.put("tools", entries);
+        return out;
     }
 
     @GetMapping("/internal/v1/agent-specs/research")

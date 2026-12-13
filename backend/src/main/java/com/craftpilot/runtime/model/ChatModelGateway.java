@@ -88,16 +88,7 @@ public class ChatModelGateway {
                 """).param("m", merchant).param("id", callId).param("model", model).param("hash", requestHash)
                 .update();
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", model);
-        body.put("messages", messages);
-        body.put("tools", tools);
-        body.put("tool_choice", toolChoice);
-        body.put("temperature", 0.1);
-        body.put("max_tokens", maxTokens);
-        if (responseFormat != null) {
-            body.put("response_format", responseFormat);
-        }
+        Map<String, Object> body = chatRequestBody(model, messages, tools, toolChoice, maxTokens, responseFormat);
 
         RuntimeException last = null;
         for (int attempt = 0; attempt <= maxRetries; attempt++) {
@@ -246,6 +237,25 @@ public class ChatModelGateway {
             text.append(call.toolName()).append(call.argumentsJson());
         }
         return Math.max(1, TokenEstimator.estimateText(text.toString()));
+    }
+
+    /**
+     * The OpenAI chat completion JSON body; shared with platform request-parity tests (U4-5).
+     */
+    public static Map<String, Object> chatRequestBody(String model, List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools, String toolChoice, int maxTokens,
+            Map<String, Object> responseFormat) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("model", model);
+        body.put("messages", messages);
+        body.put("tools", tools);
+        body.put("tool_choice", toolChoice);
+        body.put("temperature", 0.1);
+        body.put("max_tokens", maxTokens);
+        if (responseFormat != null) {
+            body.put("response_format", responseFormat);
+        }
+        return body;
     }
 
     private String safeJson(Object value) {
