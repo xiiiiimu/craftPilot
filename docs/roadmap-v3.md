@@ -147,7 +147,7 @@
 | U4-2 | 推理部分：在现有 `agent-py` 的基础上，LangGraph 图与 Java `legacy` 上下文等价（含 S4 的 4-A 修复：纠正轮回放完整答案、tool 消息配对）。用桩模型逐轮比对两边的上下文，排除桩随机性后必须一致 | ✅ |
 | U4-3 | 业务侧接入：研究请求发给 Agent 平台；Java 的工作流选择新增 `agent-platform`，默认仍为 Java | ✅ |
 | U4-4 | 恢复测试：中途强杀平台进程、旧 epoch 被拒、取消、幂等重试，沿用 S3 的对账规则（无遗留预留、每次模型调用恰好一行账本、Run 花费等于账本合计、无工具重复执行） | ✅ |
-| U4-5 | **迁移验收评测**：dev v3 全量、repeats=3，Java Runtime vs Agent 平台，按下方标准判定 | ⬜ |
+| U4-5 | **迁移验收评测**：dev v3 全量、repeats=3，Java Runtime vs Agent 平台，按下方标准判定 | ✅ |
 | U4-6 | 通过后：默认切到 Agent 平台；本地启动脚本同时启动平台；README 和架构文档改为新架构。**改变部署方式，切换前单独确认** | ⬜ |
 
 **U4-5 验收标准（草案）**：105 个调研 Run、30 个对抗 Run。
@@ -240,6 +240,7 @@ snapshot → research → (按需委派) → join → review → validate → pu
 | X-3 | 补测"失败的是唯一关键检索"的故障场景 | S5 第 7 项 |
 | X-4 | 乱序输入下 C11 三次全失败：加大重复次数复查 | S5 第 6 项 |
 | X-5 | 引用评分标准写明 `CONTRADICTS` 的口径；输出结构分开支撑证据和反面证据 | S5-2 复核备注 |
+| X-6 | **平台重复间不稳定 + C12**：U4-5 `compare-fix` 平台 5/35（14.3%）vs Java 1/35（2.9%），不一致集中在 `trial_low_intent`（C12/C13/C15）；与历史 C12（TRIAL↔HOLD）一并查非确定性来源。见 [u4-migration.md 待查](evaluation/u4-migration.md) | U4-5 |
 
 ## 建议节奏
 
