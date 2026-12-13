@@ -132,7 +132,7 @@ Java 侧代码路径未变（`ChatModelGateway` 仅抽取方法、`ToolBroker` �
 
 - `eval-contexts.jsonl`：含 `path=java|platform`
 - `artifacts/`：证据校验失败落盘（本轮仅对抗 A05/A06）
-- `agent-db/`：评测结束前导出的 Agent DB 表（容器销毁前）
+- `agent-db/`：评测结束前导出的 Agent DB 表（容器销毁前）；入库为 `*.json.gz` + `_tables.txt`（`表名\t行数`），自检见 `scripts/eval/check_agent_db_gz.py`
 
 ## 9. 原始产物
 

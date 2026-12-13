@@ -288,6 +288,11 @@ def main() -> None:
     }
     if args.meta and args.meta.is_file():
         payload["meta"] = json.loads(args.meta.read_text(encoding="utf-8"))
+    agent_db = args.csv.resolve().parent / "agent-db"
+    if agent_db.is_dir():
+        # Local import so the report still runs when only the CSV is present.
+        from agent_db_io import verify_agent_db
+        payload["agent_db"] = {"path": str(agent_db), "tables": verify_agent_db(agent_db)}
     print(json.dumps(payload, ensure_ascii=False, indent=2))
 
 

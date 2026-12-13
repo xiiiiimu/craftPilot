@@ -1,8 +1,8 @@
-agent_run
-agent_turn
-tool_invocation
-model_call
-usage_ledger
-budget_reservation
-runtime_event
-context_snapshot
+agent_run	135
+agent_turn	435
+tool_invocation	1123
+model_call	435
+usage_ledger	435
+budget_reservation	435
+runtime_event	3221
+context_snapshot	435
