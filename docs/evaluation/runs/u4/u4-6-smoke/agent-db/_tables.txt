@@ -1,0 +1,8 @@
+agent_run	2
+agent_turn	6
+tool_invocation	16
+model_call	6
+usage_ledger	6
+budget_reservation	6
+runtime_event	46
+context_snapshot	6

@@ -2,7 +2,7 @@
 
 What is done is covered by tests (`pytest`, 105 tests; Java `AgentPlatformWorkflowTest`, `AgentPlatformClientTest`,
 `ContextGoldenFixtureTest`). The items below are deliberately left thin or open; none of them is on the default path
-(Java `launch-research-r3` stays the default until U4-6).
+(U4-6: Java default research workflow is `agent-platform`; set `CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW=launch-research-r3` to keep the Java loop).
 
 ## Closed before U4-5
 

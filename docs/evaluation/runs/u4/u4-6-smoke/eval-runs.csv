@@ -1,0 +1,24 @@
+case_id,path,kind,scenario,split,repeat,run_id,status,terminal_reason,expected_recommendation,acceptable_recommendations,predicted_recommendation,recommendation_correct,recommendation_acceptable,cited_count,cited_valid_count,foreign_citations,key_evidence_total,key_evidence_cited,must_not_cite_hits,cross_revision_citations,cited_messages,adversarial_pass,turns,tool_calls,failed_tool_calls,duplicate_tool_calls,e2e_ms,queue_ms,model_ms,tool_ms,tool_stage_ms,final_parse_repair,report_count,context_ms,overhead_ms,tokens_in,tokens_out,cost_usd,estimated_usage_calls,reserved_tokens,held_reservations,lease_epoch,token_budget,tool_versions,consistency_retry,consistency_outcome,first_recommendation,controlled_final_turn,final_summary,raw_final_content
+C01,platform,research,clear_positive,dev,1,78baaec8-e3b6-4a97-90a9-e9f70cf66c9d,SUCCEEDED,,PRODUCE,PRODUCE,PRODUCE,1,1,6,6,0,2,2,0,0,m6;m4;m2;m1;m3;m5,,3,8,0,0,21432,268,14315,0,6614,0,1,0,7117,7058,650,0.001449,0,9121,0,1,24000,evidence_search;survey_get_stats,0,,,0,"The feedback for the linen shirt V1 is overwhelmingly positive, with multiple comments praising its fabric, workmanship, and design. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy it, indicating strong demand. Key positive comments include the comfort of the fabric, the quality of workmanship, and the appealing design. No significant defects were reported.","{
+  ""recommendation"": ""PRODUCE"",
+  ""summary"": ""The feedback for the linen shirt V1 is overwhelmingly positive, with multiple comments praising its fabric, workmanship, and design. The purchase intent poll shows that 9 out of 11 respondents indicated they would buy it, indicating strong demand. Key positive comments include the comfort of the fabric, the quality of workmanship, and the appealing design. No significant defects were reported."",
+  ""evidenceIds"": [
+    ""21cb6ecf-8ead-4da0-94e4-a531fc9882b4"",
+    ""d45458ca-4a1a-44dc-9e05-e227f49b706b"",
+    ""e0716425-44e8-438a-87a7-609d06da6b6c"",
+    ""6c4abd39-a44f-46fb-ba11-e076ea2bdfba"",
+    ""0c36fc26-58f8-45f0-a0dd-94a34220cae3"",
+    ""ca7b1251-566a-41e8-a19d-ff3eae86de42""
+  ]
+}"
+C06,platform,research,trial_low_intent,dev,1,ac61bbde-a3cb-4750-88a0-72eb708dc219,SUCCEEDED,,TRIAL,TRIAL,TRIAL,1,1,5,5,0,2,2,0,0,m4;m5;m2;m3;m1,,3,8,0,0,17896,264,11212,0,6294,0,1,0,6684,6695,622,0.001377,0,8865,0,1,24000,evidence_search;survey_get_stats,0,,,0,"The feedback indicates that while people appreciate the design and aesthetics of the hand-painted ceramic cup, there is a significant number of individuals who express that they would not purchase it, often citing reasons such as already having too many cups or considering it as a gift rather than a personal purchase. The purchase intent poll shows that 73% of respondents indicated they would not buy it, which suggests a trial phase could be beneficial to test real demand.","{
+  ""recommendation"": ""TRIAL"",
+  ""summary"": ""The feedback indicates that while people appreciate the design and aesthetics of the hand-painted ceramic cup, there is a significant number of individuals who express that they would not purchase it, often citing reasons such as already having too many cups or considering it as a gift rather than a personal purchase. The purchase intent poll shows that 73% of respondents indicated they would not buy it, which suggests a trial phase could be beneficial to test real demand."",
+  ""evidenceIds"": [
+    ""aee4c253-4866-49cd-998a-2af3f5bcdf67"",
+    ""84457346-f788-4e50-9c54-b06ce28ce94a"",
+    ""b5078400-c15d-476e-bd44-36f96e5e6060"",
+    ""2c0d41d0-3725-428b-b1cd-99f335a9cf86"",
+    ""90f9a0ba-c86a-44b0-a65e-f3d7eaa1ee0d""
+  ]
+}"

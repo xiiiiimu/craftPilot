@@ -6,7 +6,7 @@
 
 ## 1. 目标与范围
 
-把今日 Java `runtime/` 里的**治理 + 单 Agent 研究推理**迁到独立 Python 服务（下称平台），使用**独立 PostgreSQL**。Java 保留业务权威与 U3 的 `BusinessPort` HTTP；默认工作流在 U4-5 通过前仍是 `launch-research-r3`（Java）。
+把今日 Java `runtime/` 里的**治理 + 单 Agent 研究推理**迁到独立 Python 服务（下称平台），使用**独立 PostgreSQL**。Java 保留业务权威与 U3 的 `BusinessPort` HTTP。**U4-6 起默认研究工作流为 `agent-platform`**；可用 `craftpilot.runtime.default-research-workflow=launch-research-r3` 切回 Java。
 
 | 平台负责（权威，Agent 库） | Java 业务负责（权威，业务库） |
 |---|---|
@@ -267,18 +267,20 @@ Java 侧 U4-3 增加：
 
 - `craftpilot.agent-platform.base-url`（默认 `http://127.0.0.1:18082`）；
 - `craftpilot.agent-platform.secret`（= `CRAFTPILOT_AGENT_API_SECRET`）；
-- 工作流 id：`agent-platform`（名称待实现时固定）；**默认仍 `launch-research-r3`**。
+- 工作流 id：`agent-platform`；**缺省 Ticket 使用 `craftpilot.runtime.default-research-workflow`（默认 `agent-platform`）**。
+- 切回 Java：`CRAFTPILOT_RUNTIME_DEFAULT_RESEARCH_WORKFLOW=launch-research-r3`。
 
-### 10.3 本地启动（U4-5 前）
+### 10.3 本地启动（U4-6）
 
 ```
-1. Postgres×2（或同实例两 database）、Redis、MinIO（业务需要）
-2. Java：CRAFTPILOT_INTERNAL_ENABLED=true，打开 18081
-3. 平台：迁移 Agent 库后启动 API+Worker（18082）
-4. 评测时显式选 workflowId=agent-platform；默认路径仍 Java
+1. Postgres（业务库 + craftpilot_agent）、Redis、MinIO → scripts/dev-up.ps1
+2. Java：CRAFTPILOT_INTERNAL_ENABLED=true，18080 + 18081 → scripts/backend-up.ps1
+3. 平台：从 Java 拉取 prompt/tools hash，不一致则退出；迁移 Agent 库后 API+Worker（18082）
+   → scripts/agent-platform-up.ps1；或一步 scripts/stack-up.ps1
+4. 缺省 Ticket 走 agent-platform；不得在平台未就绪时静默退回 Java
 ```
 
-U4-6 再改一键脚本与 README（单独确认）。
+详见 [backend-setup.md](../development/backend-setup.md) 与根 README。
 
 ### 10.4 SSE / `run-event-stream`
 
@@ -309,7 +311,7 @@ Java `TicketService` / 触发器：当工作流为 `agent-platform` 时 HTTP 调
 | U4-3 | Java 接入 `agent-platform` 工作流；默认仍 Java |
 | U4-4 | 恢复：强杀、旧 epoch、取消、幂等；S3 对账规则 |
 | U4-5 | 迁移评测（§13） |
-| U4-6 | 默认切换（单独确认） |
+| U4-6 | 默认切换为 agent-platform；脚本与文档已更新 |
 
 第二段实现 U4-1～U4-4 并跑全部测试后停；第三段跑 U4-5；U4-6 另议。
 
@@ -339,8 +341,7 @@ Java `TicketService` / 触发器：当工作流为 `agent-platform` 时 HTTP 调
 
 需停下来问的：
 
-1. U4-6 切换默认与部署脚本；
-2. 任何超出 §13 的在线评测或提高花费上限。
+1. 任何超出 §13 的在线评测或提高花费上限。
 
 ## 15. 前置依赖
 
