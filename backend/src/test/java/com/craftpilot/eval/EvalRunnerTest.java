@@ -362,11 +362,22 @@ class EvalRunnerTest {
                     environment.getProperty("craftpilot.runtime.followup-enabled", "false"));
             boolean delegationEnabled = Boolean.parseBoolean(
                     environment.getProperty("craftpilot.runtime.delegation-enabled", "false"));
+            boolean citationSelfCheck = Boolean.parseBoolean(
+                    System.getProperty("eval.citationSelfCheck",
+                            environment.getProperty("craftpilot.agent.citation-self-check-enabled", "false")));
+            boolean explicitPlan = Boolean.parseBoolean(
+                    System.getProperty("eval.explicitPlan",
+                            environment.getProperty("craftpilot.agent.explicit-plan-enabled", "false")));
+            boolean multiAgentRetrieve = Boolean.parseBoolean(
+                    System.getProperty("eval.multiAgentRetrieve",
+                            environment.getProperty("craftpilot.agent.multi-agent-retrieve-enabled", "false")));
             System.out.printf("eval u0: finalParseRepair=%s parallelReadonlyTools=%s researchMemory=%s "
-                            + "publishResearchReport=%s runEventStream=%s followupEnabled=%s delegationEnabled=%s%n",
+                            + "publishResearchReport=%s runEventStream=%s followupEnabled=%s delegationEnabled=%s "
+                            + "citationSelfCheck=%s explicitPlan=%s multiAgentRetrieve=%s%n",
                     u0Switch("eval.finalParseRepair"), u0Switch("eval.parallelReadonlyTools"),
                     u0Switch("eval.researchMemory"), u0Switch("eval.publishResearchReport"),
-                    u0Switch("eval.runEventStream"), followupEnabled, delegationEnabled);
+                    u0Switch("eval.runEventStream"), followupEnabled, delegationEnabled,
+                    citationSelfCheck, explicitPlan, multiAgentRetrieve);
             Map<String, Object> git = EvalOutput.gitDescribe();
             if (git.get("commit") != null && !String.valueOf(git.get("commit")).isEmpty()
                     && !"unknown".equals(git.get("commit"))) {
@@ -383,7 +394,8 @@ class EvalRunnerTest {
                     Boolean.parseBoolean(u0Switch("eval.parallelReadonlyTools")),
                     Boolean.parseBoolean(u0Switch("eval.researchMemory")),
                     Boolean.parseBoolean(u0Switch("eval.publishResearchReport")),
-                    followupEnabled, delegationEnabled);
+                    followupEnabled, delegationEnabled,
+                    citationSelfCheck, explicitPlan, multiAgentRetrieve);
         }
         try {
             evaluate(started, outDir, dataset, researchCases, adversarialCases, plannedRuns, budget);

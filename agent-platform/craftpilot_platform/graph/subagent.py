@@ -29,6 +29,11 @@ MATERIAL_INSTRUCTIONS = (
     "then summarize ONLY what the tool returned. If the tool fails, say so clearly. "
     "Do not invent evidence."
 )
+RETRIEVE_INSTRUCTIONS = (
+    "You are a CraftPilot retrieval sub-agent. Use only the provided readonly tools to gather "
+    "evidence and stats for the given focus. Summarize ONLY tool results and list evidence IDs "
+    "the tools actually returned. Do not invent evidence or a final PRODUCE/REVISE recommendation."
+)
 
 VISION_TOOLS = [
     {"type": "function",
@@ -39,6 +44,17 @@ MATERIAL_TOOLS = [
     {"type": "function",
      "function": {"name": "mcp_material_lookup", "description": "Authorized MCP material lookup",
                   "parameters": INPUT_SCHEMAS["mcp_material_lookup"]}},
+    {"type": "function",
+     "function": {"name": "sample_get_snapshot", "description": "Authorized sample snapshot",
+                  "parameters": INPUT_SCHEMAS["sample_get_snapshot"]}},
+]
+RETRIEVE_TOOLS = [
+    {"type": "function",
+     "function": {"name": "evidence_search", "description": "Search survey evidence",
+                  "parameters": INPUT_SCHEMAS["evidence_search"]}},
+    {"type": "function",
+     "function": {"name": "survey_get_stats", "description": "Survey stats and polls",
+                  "parameters": INPUT_SCHEMAS["survey_get_stats"]}},
     {"type": "function",
      "function": {"name": "sample_get_snapshot", "description": "Authorized sample snapshot",
                   "parameters": INPUT_SCHEMAS["sample_get_snapshot"]}},
@@ -75,6 +91,9 @@ class SubAgentRunner:
                 scope = await self._ensure_vision_scope(parent, handoff)
                 result = await self._loop(child_lease, handoff, VISION_INSTRUCTIONS, VISION_TOOLS,
                                           self._vision_task(handoff, scope), role="VISION")
+            elif role == "RETRIEVE":
+                result = await self._loop(child_lease, handoff, RETRIEVE_INSTRUCTIONS, RETRIEVE_TOOLS,
+                                          self._retrieve_task(handoff), role="RETRIEVE")
             else:
                 result = await self._loop(child_lease, handoff, MATERIAL_INSTRUCTIONS, MATERIAL_TOOLS,
                                           self._material_task(handoff), role="MATERIAL")
@@ -99,7 +118,12 @@ class SubAgentRunner:
                 body = {"gapCode": code, "message": str(failed)}
                 await self._complete(parent, handoff, False, body)
                 raise AuthFailed(code, str(failed)) from failed
-            gap = "VISION_UNAVAILABLE" if role == "VISION" else "MATERIAL_UNAVAILABLE"
+            if role == "VISION":
+                gap = "VISION_UNAVAILABLE"
+            elif role == "RETRIEVE":
+                gap = "RETRIEVE_UNAVAILABLE"
+            else:
+                gap = "MATERIAL_UNAVAILABLE"
             body = {"gapCode": gap, "message": f"{code}: {failed}"[:400]}
             await self._complete(parent, handoff, False, body)
             return {"status": "FAILED", "result": body}
@@ -186,6 +210,15 @@ class SubAgentRunner:
         connector = scope.get("connectorId") if isinstance(scope, dict) else None
         return (f"Objective: {handoff['objective']}. Look up materialCode={code} "
                 f"via mcp_material_lookup (connectorId={connector}).")
+
+    @staticmethod
+    def _retrieve_task(handoff: dict) -> str:
+        scope = handoff.get("evidence_scope") or {}
+        focus = scope.get("focus") if isinstance(scope, dict) else None
+        revision = scope.get("revisionId") if isinstance(scope, dict) else None
+        return (f"Objective: {handoff['objective']}. Focus={focus}. "
+                f"Use evidence_search and survey_get_stats on revisionId={revision}. "
+                f"Return a short summary and any evidence IDs from tool results.")
 
     async def _fence(self, lease: Lease) -> None:
         async with self.pool.acquire() as conn:

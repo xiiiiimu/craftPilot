@@ -37,6 +37,16 @@ DELEGATE_SCHEMAS: dict[str, dict] = {
         },
         "additionalProperties": False,
     },
+    "delegate_retrieve": {
+        "type": "object",
+        "required": ["objective", "focus"],
+        "properties": {
+            "objective": {"type": "string", "minLength": 1, "maxLength": 500},
+            "focus": {"type": "string", "minLength": 1, "maxLength": 120},
+            "revisionId": {"type": "string"},
+        },
+        "additionalProperties": False,
+    },
 }
 
 
@@ -55,6 +65,11 @@ def handoff_key_vision(left: UUID, right: UUID) -> str:
 def handoff_key_material(connector_id: str, objective: str) -> str:
     digest = hashlib.sha256(objective.encode("utf-8")).hexdigest()[:16]
     return f"material:{connector_id or 'default'}:{digest}"
+
+
+def handoff_key_retrieve(focus: str, revision_id: str | None) -> str:
+    digest = hashlib.sha256(f"{focus}|{revision_id or ''}".encode("utf-8")).hexdigest()[:16]
+    return f"retrieve:{digest}"
 
 
 class DelegationService:
@@ -91,6 +106,28 @@ class DelegationService:
             return {"ok": False, "error": "DELEGATION_QUOTA_EXCEEDED", "tool": "delegate_material"}
         scope = {"connectorId": connector, "materialCode": args.get("materialCode")}
         return await self._submit(lease, key, "MATERIAL", objective, scope, args)
+
+    async def submit_retrieve(self, lease: Lease, args: dict) -> dict:
+        objective = str(args.get("objective") or "").strip()
+        focus = str(args.get("focus") or "").strip()
+        if not objective or not focus:
+            raise BusinessError("INVALID_REQUEST", 400)
+        revision = args.get("revisionId")
+        if revision:
+            try:
+                rev = UUID(str(revision))
+            except ValueError as ex:
+                raise BusinessError("INVALID_REQUEST", 400) from ex
+            if rev not in lease.revision_ids:
+                raise BusinessError("FORBIDDEN", 403, message="Revision not in authorized scope")
+        else:
+            rev = lease.revision_ids[0] if lease.revision_ids else None
+        key = handoff_key_retrieve(focus, str(rev) if rev else None)
+        used = await self._count_role(lease, "RETRIEVE")
+        if used >= self.settings.retrieve_delegation_quota:
+            return {"ok": False, "error": "DELEGATION_QUOTA_EXCEEDED", "tool": "delegate_retrieve"}
+        scope = {"focus": focus, "revisionId": str(rev) if rev else None}
+        return await self._submit(lease, key, "RETRIEVE", objective, scope, args)
 
     async def _count_role(self, lease: Lease, role: str) -> int:
         async with self.pool.acquire() as conn:

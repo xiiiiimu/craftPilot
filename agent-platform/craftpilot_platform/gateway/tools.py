@@ -74,13 +74,17 @@ def followup_tool_schemas() -> list[dict]:
 
 def active_research_tool_schemas(settings: Settings, *, allow_vision: bool = True,
                                  allow_material: bool = True) -> list[dict]:
-    """U4 tools, plus delegate_* only when ``delegation_enabled`` (default false → identical to U4)."""
+    """U4 tools, plus delegate_* when U5/U6 delegation switches are on (default: U4 list)."""
     tools = research_tool_schemas()
-    if not settings.delegation_enabled:
-        return tools
     extra = []
     for schema in delegation_tool_schemas():
         name = schema["function"]["name"]
+        if name == "delegate_retrieve":
+            if settings.multi_agent_retrieve_enabled:
+                extra.append(schema)
+            continue
+        if not settings.delegation_enabled:
+            continue
         if name == "delegate_vision" and not allow_vision:
             continue
         if name == "delegate_material" and not allow_material:
@@ -144,6 +148,10 @@ class BusinessToolExecutor:
             if self.delegation is None or not (self.settings and self.settings.delegation_enabled):
                 raise BusinessError("FORBIDDEN", 403)
             return await self.delegation.submit_material(lease, args)
+        if name == "delegate_retrieve":
+            if self.delegation is None or not (self.settings and self.settings.multi_agent_retrieve_enabled):
+                raise BusinessError("FORBIDDEN", 403)
+            return await self.delegation.submit_retrieve(lease, args)
         if name == "request_followup":
             if not (self.settings and self.settings.followup_enabled):
                 return tool_failure("request_followup", "FOLLOWUP_NOT_AVAILABLE")
@@ -177,7 +185,7 @@ class ToolGateway:
         self.executor = executor
         self.settings = settings
         schemas = dict(input_schemas or INPUT_SCHEMAS)
-        if settings.delegation_enabled:
+        if settings.delegation_enabled or settings.multi_agent_retrieve_enabled:
             schemas.update(DELEGATE_SCHEMAS)
         if settings.followup_enabled:
             schemas["request_followup"] = FOLLOWUP_SCHEMA

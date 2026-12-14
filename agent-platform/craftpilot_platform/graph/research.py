@@ -28,7 +28,7 @@ from ..governance.events import append_event
 from ..governance.lease import Lease, fail_run, fence
 from ..validate import final as answers
 from ..validate import repair
-from . import context, followup
+from . import citation, context, followup, plan as research_plan
 from .delegation import DelegationService, join_summary_text
 from .subagent import AuthFailed, SubAgentRunner
 
@@ -46,6 +46,10 @@ class ResearchState(TypedDict, total=False):
     join_result: dict
     resume: bool
     followup_requested: bool
+    citation_recheck_done: bool
+    plan_gap_done: bool
+    research_plan: dict
+    fallback_hold: bool
 
 
 class ResearchGraph:
@@ -79,6 +83,7 @@ class ResearchGraph:
         graph = StateGraph(ResearchState)
         graph.add_node("entry", self._guard(self.entry))
         graph.add_node("snapshot", self._guard(self.snapshot))
+        graph.add_node("plan", self._guard(self.plan_node))
         graph.add_node("rebuild", self._guard(self.rebuild))
         graph.add_node("model", self._guard(self.model))
         graph.add_node("tools", self._guard(self.run_tools))
@@ -86,10 +91,10 @@ class ResearchGraph:
         graph.add_node("review", self._guard(self.review))
         graph.add_node("final", self._guard(self.final))
         graph.add_edge(START, "entry")
-        for node in ("entry", "snapshot", "rebuild", "model", "tools", "join", "review", "final"):
+        for node in ("entry", "snapshot", "plan", "rebuild", "model", "tools", "join", "review", "final"):
             graph.add_conditional_edges(
                 node, lambda s: s.get("route", END),
-                ["snapshot", "rebuild", "model", "tools", "join", "review", "final", END])
+                ["snapshot", "plan", "rebuild", "model", "tools", "join", "review", "final", END])
         return graph.compile(checkpointer=checkpointer)
 
     async def run(self) -> ResearchState:
@@ -122,6 +127,8 @@ class ResearchGraph:
         if existing is not None:
             await self._event("NODE_SNAPSHOT", {"reused": True,
                                                "evidenceWatermark": existing["evidence_watermark"]})
+            if self.settings.explicit_plan_enabled:
+                return {"route": "plan"}
             return {"route": "rebuild"}
         frozen = await self.business.freeze_research_scope(lease.token)
         async with self.pool.acquire() as conn, conn.transaction():
@@ -138,7 +145,42 @@ class ResearchGraph:
             await append_event(conn, lease.merchant_id, lease.survey_id, lease.run_id, "NODE_SNAPSHOT",
                                {"reused": False, "evidenceWatermark": frozen.get("evidenceWatermark"),
                                 "created": frozen.get("created")})
+        if self.settings.explicit_plan_enabled:
+            return {"route": "plan"}
         return {"route": "rebuild"}
+
+    async def plan_node(self, state: ResearchState) -> ResearchState:
+        """U6-2: force a structured plan before the research loop."""
+        lease = self.lease
+        async with self.pool.acquire() as conn:
+            await fence(conn, lease)
+            existing = await conn.fetchval("""
+                SELECT payload_json FROM research_scope WHERE merchant_id = $1 AND run_id = $2
+                """, lease.merchant_id, lease.run_id)
+        payload = existing if isinstance(existing, dict) else {}
+        if isinstance(payload.get("plan"), dict):
+            await self._event("NODE_PLAN", {"reused": True})
+            return {"route": "rebuild", "research_plan": payload["plan"]}
+        await self.rebuild(state)
+        calls = state.get("calls", 0) + 1
+        messages = await self.messages()
+        messages = messages + [{"role": "user", "content": research_plan.PLAN_PROMPT}]
+        turn = await self.models.infer(lease, seq=calls, messages=messages, tools=[], tool_choice="none",
+                                       request_summary="research-plan")
+        parsed = research_plan.parse_plan(turn.content)
+        if parsed is None:
+            await self._event("NODE_PLAN", {"ok": False, "gap": "PLAN_PARSE_FAILED"})
+            return {"calls": calls, "route": "rebuild"}
+        async with self.pool.acquire() as conn, conn.transaction():
+            await fence(conn, lease, lock=True)
+            await conn.execute("""
+                UPDATE research_scope
+                SET payload_json = COALESCE(payload_json, '{}'::jsonb) || $3::jsonb
+                WHERE merchant_id = $1 AND run_id = $2
+                """, lease.merchant_id, lease.run_id, {"plan": parsed})
+            await append_event(conn, lease.merchant_id, lease.survey_id, lease.run_id, "NODE_PLAN",
+                               {"ok": True, "steps": len(parsed.get("steps") or [])})
+        return {"calls": calls, "research_plan": parsed, "route": "rebuild"}
 
     async def rebuild(self, state: ResearchState) -> ResearchState:
         lease = self.lease
@@ -286,6 +328,15 @@ class ResearchGraph:
         answer, calls = state.get("content"), state.get("calls", 0)
         if self.settings.final_parse_repair:
             answer, calls = await self._repair(answer, calls)
+
+        plan_redirect = await self._maybe_plan_gap(state, answer, calls)
+        if plan_redirect is not None:
+            return plan_redirect
+
+        cite_redirect, answer, calls, fallback = await self._citation_gate(state, answer, calls)
+        if cite_redirect is not None:
+            return cite_redirect
+
         retried = bool(state.get("corrected"))
 
         async def consistency(output: dict, turn_id: str) -> str | None:
@@ -312,9 +363,94 @@ class ResearchGraph:
             return {"calls": calls, "outcome": outcome.reason, "route": END}
         await self.finisher.enter_finishing(self.lease, outcome.final_output)
         result = await self.finisher.write_back(self.lease) if self.settings.publish_research_report else "SUCCEEDED"
-        return {"calls": calls, "outcome": result, "route": END}
+        return {"calls": calls, "outcome": result, "route": END, "fallback_hold": fallback}
 
     # ------------------------------------------------------------------ helpers
+
+    async def _load_plan(self, state: ResearchState) -> dict | None:
+        if isinstance(state.get("research_plan"), dict):
+            return state["research_plan"]
+        async with self.pool.acquire() as conn:
+            payload = await conn.fetchval("""
+                SELECT payload_json FROM research_scope WHERE merchant_id = $1 AND run_id = $2
+                """, self.lease.merchant_id, self.lease.run_id)
+        if isinstance(payload, dict) and isinstance(payload.get("plan"), dict):
+            return payload["plan"]
+        return None
+
+    async def _tool_names_used(self) -> list[str]:
+        async with self.pool.acquire() as conn:
+            rows = await conn.fetch("""
+                SELECT DISTINCT tool_name FROM tool_invocation
+                WHERE merchant_id = $1 AND run_id = $2 AND status = 'SUCCEEDED'
+                """, self.lease.merchant_id, self.lease.run_id)
+        return [str(r["tool_name"]) for r in rows]
+
+    async def _inject_nudge(self, text: str, *, summary: str) -> None:
+        lease = self.lease
+        async with self.pool.acquire() as conn, conn.transaction():
+            turn_no = await conn.fetchval(
+                "SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn WHERE merchant_id = $1 AND run_id = $2",
+                lease.merchant_id, lease.run_id)
+            await conn.execute("""
+                INSERT INTO agent_turn
+                (merchant_id, id, survey_id, run_id, task_id, turn_no, status, lease_epoch,
+                 request_summary, response_summary, response_content, completed_at)
+                VALUES ($1, $2, $3, $4, $5, $6, 'RESPONSE_COMMITTED', $7, $8, $9::varchar, $10::text,
+                        clock_timestamp())
+                """, lease.merchant_id, uuid.uuid4(), lease.survey_id, lease.run_id, lease.task_id, turn_no,
+                lease.epoch, summary, text[:1000], text)
+
+    async def _maybe_plan_gap(self, state: ResearchState, answer: str | None, calls: int) -> ResearchState | None:
+        if not self.settings.explicit_plan_enabled or state.get("plan_gap_done"):
+            return None
+        plan = await self._load_plan(state)
+        if not plan:
+            return None
+        marked = research_plan.mark_steps_done(plan, await self._tool_names_used())
+        gaps = research_plan.unfinished_required(marked)
+        if not gaps:
+            return None
+        nudge = research_plan.gap_nudge(gaps)
+        await self._inject_nudge(nudge, summary="plan-gap")
+        await self._event("PLAN_GAP_RECHECK", {"gaps": [g.get("id") for g in gaps]})
+        return {"calls": calls, "content": answer, "turn_id": state.get("turn_id"),
+                "plan_gap_done": True, "research_plan": marked, "route": "model"}
+
+    async def _citation_gate(self, state: ResearchState, answer: str | None, calls: int
+                             ) -> tuple[ResearchState | None, str | None, int, bool]:
+        """Returns (redirect_state_or_None, answer, calls, fallback_hold)."""
+        if not self.settings.citation_self_check_enabled:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        parsed = answers.parse_final(answer)
+        if parsed is None:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        evidence_ids = list(parsed.get("evidenceIds") or [])
+        history = await self.messages()
+        blurbs = citation.extract_evidence_blurbs(history, evidence_ids)
+        calls += 1
+        judge = await self.models.infer(
+            self.lease, seq=calls,
+            messages=citation.build_judge_messages(parsed["recommendation"], parsed.get("summary") or "", blurbs),
+            tools=[], tool_choice="none", request_summary="citation-judge")
+        grades = citation.parse_judge_response(judge.content, evidence_ids)
+        threshold = self.settings.citation_support_threshold
+        ok = not citation.insufficient(grades, threshold=threshold)
+        await self._event("CITATION_SELF_CHECK", {
+            "passed": ok, "grades": grades, "supportRate": citation.support_rate(grades),
+            "recheckDone": bool(state.get("citation_recheck_done")),
+        })
+        if ok:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        if not state.get("citation_recheck_done"):
+            await self._inject_nudge(citation.recheck_nudge(grades), summary="citation-recheck")
+            await self._event("CITATION_RECHECK", {"grades": grades})
+            return ({"calls": calls, "content": answer, "turn_id": state.get("turn_id"),
+                     "citation_recheck_done": True, "route": "model"},
+                    answer, calls, False)
+        hold = citation.fallback_hold_content(answer)
+        await self._event("CITATION_FALLBACK_HOLD", {"grades": grades, "prior": parsed.get("recommendation")})
+        return None, hold, calls, True
 
     async def _repair(self, content: str | None, calls: int) -> tuple[str, int]:
         local = repair.repair_locally(content)

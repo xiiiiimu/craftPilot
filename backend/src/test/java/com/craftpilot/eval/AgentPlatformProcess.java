@@ -45,6 +45,19 @@ final class AgentPlatformProcess implements AutoCloseable {
                                       boolean finalParseRepair, boolean parallelReadonlyTools, boolean researchMemory,
                                       boolean publishResearchReport, boolean followupEnabled, boolean delegationEnabled)
             throws IOException, InterruptedException {
+        return start(businessBaseUrl, workerSecret, runTokenKey, apiSecret, agentDatabaseUrl, chatBaseUrl, chatApiKey,
+                chatModel, expectedPromptHash, expectedToolsHash, host, port, log, finalParseRepair,
+                parallelReadonlyTools, researchMemory, publishResearchReport, followupEnabled, delegationEnabled,
+                false, false, false);
+    }
+
+  static AgentPlatformProcess start(String businessBaseUrl, String workerSecret, String runTokenKey, String apiSecret,
+                                      String agentDatabaseUrl, String chatBaseUrl, String chatApiKey, String chatModel,
+                                      String expectedPromptHash, String expectedToolsHash, String host, int port, Path log,
+                                      boolean finalParseRepair, boolean parallelReadonlyTools, boolean researchMemory,
+                                      boolean publishResearchReport, boolean followupEnabled, boolean delegationEnabled,
+                                      boolean citationSelfCheck, boolean explicitPlan, boolean multiAgentRetrieve)
+            throws IOException, InterruptedException {
         Path platformDir = Path.of("..", "agent-platform").toAbsolutePath().normalize();
         if (!Files.isDirectory(platformDir.resolve("craftpilot_platform"))) {
             throw new IllegalStateException("eval.path=platform needs agent-platform in " + platformDir);
@@ -74,6 +87,9 @@ final class AgentPlatformProcess implements AutoCloseable {
         env.put("CRAFTPILOT_AGENT_PUBLISH_RESEARCH_REPORT", bool(publishResearchReport));
         env.put("CRAFTPILOT_AGENT_FOLLOWUP_ENABLED", bool(followupEnabled));
         env.put("CRAFTPILOT_AGENT_DELEGATION_ENABLED", bool(delegationEnabled));
+        env.put("CRAFTPILOT_AGENT_CITATION_SELF_CHECK_ENABLED", bool(citationSelfCheck));
+        env.put("CRAFTPILOT_AGENT_EXPLICIT_PLAN_ENABLED", bool(explicitPlan));
+        env.put("CRAFTPILOT_AGENT_MULTI_AGENT_RETRIEVE_ENABLED", bool(multiAgentRetrieve));
         env.put("PYTHONUNBUFFERED", "1");
         Process process = builder.start();
         if (!process.isAlive()) {
