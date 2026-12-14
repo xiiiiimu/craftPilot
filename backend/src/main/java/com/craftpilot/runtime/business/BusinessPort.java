@@ -19,7 +19,17 @@ public interface BusinessPort {
 
     record EvidenceCheck(List<UUID> validIds, List<UUID> invalidIds) {}
 
-    record MemoryItem(UUID id, String summary) {}
+    record MemoryItem(
+            UUID id,
+            String summary,
+            String scopeType,
+            String scopeKey,
+            OffsetDateTime publishedAt
+    ) {
+        public MemoryItem(UUID id, String summary) {
+            this(id, summary, null, null, null);
+        }
+    }
 
     /**
      * {@code intakeOpen}: ACTIVE and before {@code intakeUntil}. {@code acceptsFollowup}: also started, and at least

@@ -28,7 +28,7 @@ from ..governance.events import append_event
 from ..governance.lease import Lease, fail_run, fence
 from ..validate import final as answers
 from ..validate import repair
-from . import citation, context, followup, plan as research_plan
+from . import citation, context, followup, memory_cap, plan as research_plan
 from .delegation import DelegationService, join_summary_text
 from .subagent import AuthFailed, SubAgentRunner
 
@@ -73,6 +73,7 @@ class ResearchGraph:
         self.subagents = subagents or SubAgentRunner(pool, models, tools)
         self.delegation = delegation or DelegationService(pool, settings)
         self.task_message = ""
+        self.memory_layers: dict[str, Any] | None = None
         self.graph = self._build(checkpointer)
 
     @staticmethod
@@ -189,7 +190,19 @@ class ResearchGraph:
             objective = await conn.fetchval("SELECT objective FROM ticket WHERE merchant_id = $1 AND id = $2",
                                             lease.merchant_id, lease.ticket_id)
         if self.settings.research_memory:
-            objective = context.objective_with_memory(objective, await self.business.list_memory(lease.token))
+            selection = memory_cap.select(
+                await self.business.list_memory(lease.token),
+                lease.survey_id,
+                self.settings.research_memory_max_items,
+                self.settings.research_memory_max_tokens,
+            )
+            objective = selection.append_to_objective(objective)
+            self.memory_layers = {
+                "memoryIds": selection.memory_ids,
+                "memoryTruncatedCount": selection.truncated_count,
+            }
+        else:
+            self.memory_layers = None
         counts = await self.business.research_counts(lease.token)
         self.task_message = context.task_message(lease.survey_id, objective, lease.revision_ids,
                                                  int(counts.get("activeEvidence", 0)),
@@ -203,7 +216,8 @@ class ResearchGraph:
 
     async def model(self, state: ResearchState) -> ResearchState:
         calls = state.get("calls", 0) + 1
-        turn = await self.models.infer(self.lease, seq=calls, messages=await self.messages(), tools=self.tool_schemas)
+        turn = await self.models.infer(self.lease, seq=calls, messages=await self.messages(), tools=self.tool_schemas,
+                                       layers=self.memory_layers)
         LOG.info("platform_turn run=%s turn=%s tool_calls=%d", self.lease.run_id, turn.turn_no, len(turn.tool_calls))
         # U5: finished research loop goes to join (not directly to final)
         return {"calls": calls, "turn_id": str(turn.turn_id), "content": turn.content, "tool_calls": turn.tool_calls,

@@ -74,7 +74,7 @@ class ModelGateway:
 
     async def infer(self, lease: Lease, *, seq: int, messages: list[dict], tools: list[dict],
                     tool_choice: str | None = "auto", response_format: dict | None = None,
-                    request_summary: str | None = None) -> ModelTurn:
+                    request_summary: str | None = None, layers: dict[str, Any] | None = None) -> ModelTurn:
         tool_choice = "none" if tool_choice == "none" else "auto"
         m, run = lease.merchant_id, lease.run_id
         key = self.call_key(lease, seq)
@@ -104,9 +104,10 @@ class ModelGateway:
                 VALUES ($1, $2, $3, $4, $5, $6, 'REQUESTED')
                 """, m, call_id, run, turn_id, key, reservation)
             await conn.execute("""
-                INSERT INTO context_snapshot (merchant_id, id, run_id, turn_id, messages_json, token_estimate)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                """, m, uuid.uuid4(), run, turn_id, messages, estimate)
+                INSERT INTO context_snapshot
+                (merchant_id, id, run_id, turn_id, messages_json, token_estimate, layers_json)
+                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                """, m, uuid.uuid4(), run, turn_id, messages, estimate, layers)
             await append_event(conn, m, lease.survey_id, run, "TURN_STARTED", {"turnId": turn_id, "turnNo": turn_no})
 
         try:

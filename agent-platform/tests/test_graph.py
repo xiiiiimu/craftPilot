@@ -33,10 +33,59 @@ async def test_an_answer_with_verified_evidence_is_published_and_succeeds(pool):
 async def test_research_memory_is_background_in_the_task_message(pool):
     chat = StubModel(reply(final()))
     business = FakeBusiness(memory=[{"id": "m-1", "summary": "偏好亚麻"}, {"id": "m-2", "summary": "Avoid neon"}])
-    await drive(pool, chat, business)
+    lease, _, _ = await drive(pool, chat, business)
     task = chat.requests[0]["messages"][1]["content"]
     assert ("objective: Decide whether to produce\nBackground and preferences (not evidence; do not cite these memory "
             "IDs):\n- m-1: 偏好亚麻\n- m-2: Avoid neon. Authorized revisions:") in task
+    async with pool.acquire() as conn:
+        layers = await conn.fetchval("""
+            SELECT layers_json FROM context_snapshot
+            WHERE merchant_id = $1 AND run_id = $2 ORDER BY created_at LIMIT 1
+            """, MERCHANT, lease.run_id)
+    assert layers == {"memoryIds": ["m-1", "m-2"], "memoryTruncatedCount": 0}
+
+
+async def test_research_memory_item_cap_prefers_survey_scope_and_records_truncation(pool):
+    from support import SURVEY
+    memory = [
+        {"id": "m-merchant-new", "summary": "new merchant", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-06T00:00:00+00:00"},
+        {"id": "m-survey-old", "summary": "survey scoped", "scopeType": "SURVEY", "scopeKey": str(SURVEY),
+         "publishedAt": "2026-01-01T00:00:00+00:00"},
+        {"id": "m-2", "summary": "m2", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-05T00:00:00+00:00"},
+        {"id": "m-3", "summary": "m3", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-04T00:00:00+00:00"},
+        {"id": "m-4", "summary": "m4", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-03T00:00:00+00:00"},
+        {"id": "m-5", "summary": "m5", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-02T00:00:00+00:00"},
+        {"id": "m-6", "summary": "m6", "scopeType": "MERCHANT", "scopeKey": "m",
+         "publishedAt": "2026-02-01T00:00:00+00:00"},
+    ]
+    chat = StubModel(reply(final()))
+    cfg = settings(research_memory_max_items=5)
+    lease, _, _ = await drive(pool, chat, FakeBusiness(memory=memory), cfg)
+    task = chat.requests[0]["messages"][1]["content"]
+    assert "m-survey-old: survey scoped" in task
+    assert "m-merchant-new: new merchant" in task
+    assert "m-2: m2" in task and "m-3: m3" in task and "m-4: m4" in task
+    assert "m-5: m5" not in task and "m-6: m6" not in task
+    async with pool.acquire() as conn:
+        layers = await conn.fetchval("""
+            SELECT layers_json FROM context_snapshot
+            WHERE merchant_id = $1 AND run_id = $2 ORDER BY created_at LIMIT 1
+            """, MERCHANT, lease.run_id)
+    assert layers["memoryIds"] == ["m-survey-old", "m-merchant-new", "m-2", "m-3", "m-4"]
+    assert layers["memoryTruncatedCount"] == 2
+
+
+async def test_research_memory_empty_keeps_prior_objective_suffix(pool):
+    chat = StubModel(reply(final()))
+    await drive(pool, chat, FakeBusiness(memory=[]))
+    task = chat.requests[0]["messages"][1]["content"]
+    assert ("objective: Decide whether to produce\nBackground and preferences (not evidence; do not cite these memory "
+            "IDs): none.. Authorized revisions:") in task
 
 
 async def test_a_reply_wrapped_in_prose_is_repaired_locally(pool):

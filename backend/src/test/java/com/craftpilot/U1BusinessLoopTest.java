@@ -334,6 +334,17 @@ class U1BusinessLoopTest {
         assertThat(snapshot).contains(activeMemory.toString()).contains("该店顾客对价格敏感");
         assertThat(snapshot).doesNotContain(revoked.toString()).doesNotContain("已撤销的记忆不应注入");
         assertThat(snapshot).doesNotContain(foreign.toString()).doesNotContain("其他商家的记忆");
+        String layers = jdbc.sql("""
+                SELECT layers_json::text FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(String.class).single();
+        assertThat(layers).contains(activeMemory.toString())
+                .doesNotContain(revoked.toString())
+                .doesNotContain(foreign.toString());
+        assertThat(jdbc.sql("""
+                SELECT (layers_json->>'memoryTruncatedCount')::int FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(Integer.class).single()).isZero();
 
         chatMode.set(3);
         chatCalls.set(0);
@@ -348,6 +359,53 @@ class U1BusinessLoopTest {
 
     @Test
     @Order(6)
+    void researchMemoryCapsByItemCountPrefersSurveyScopeAndRecordsTruncation() {
+        jdbc.sql("UPDATE memory_entry SET status = 'REVOKED' WHERE merchant_id = :m AND status = 'ACTIVE'")
+                .param("m", merchant).update();
+        UUID surveyScoped = insertMemory(merchant, owner, "ACTIVE", "调查范围记忆",
+                "SURVEY", surveyId.toString(), java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z"));
+        List<UUID> merchantMemories = new java.util.ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            merchantMemories.add(insertMemory(merchant, owner, "ACTIVE", "商家记忆-" + i,
+                    "MERCHANT", merchant.toString(),
+                    java.time.OffsetDateTime.parse("2026-02-0" + (i + 1) + "T00:00:00Z")));
+        }
+        chatMode.set(0);
+        chatCalls.set(0);
+        UUID runId = startRun("u1 memory cap");
+        worker.claimAndRun(1);
+        assertThat(status(runId)).isEqualTo("SUCCEEDED");
+        String snapshot = jdbc.sql("""
+                SELECT messages_json::text FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(String.class).single();
+        assertThat(snapshot).contains(surveyScoped.toString()).contains("调查范围记忆");
+        // Default max-items=5: survey-scoped first, then newest merchant memories (Feb 6..3), drop Feb 2..1
+        assertThat(snapshot).contains(merchantMemories.get(5).toString())
+                .contains(merchantMemories.get(4).toString())
+                .contains(merchantMemories.get(3).toString())
+                .contains(merchantMemories.get(2).toString());
+        assertThat(snapshot).doesNotContain(merchantMemories.get(1).toString())
+                .doesNotContain(merchantMemories.get(0).toString());
+        String layers = jdbc.sql("""
+                SELECT layers_json::text FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(String.class).single();
+        assertThat(layers).contains(surveyScoped.toString())
+                .doesNotContain(merchantMemories.get(0).toString())
+                .doesNotContain(merchantMemories.get(1).toString());
+        assertThat(jdbc.sql("""
+                SELECT (layers_json->>'memoryTruncatedCount')::int FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(Integer.class).single()).isEqualTo(2);
+        assertThat(jdbc.sql("""
+                SELECT jsonb_array_length(layers_json->'memoryIds') FROM context_snapshot
+                WHERE merchant_id = :m AND run_id = :r ORDER BY created_at LIMIT 1
+                """).param("m", merchant).param("r", runId).query(Integer.class).single()).isEqualTo(5);
+    }
+
+    @Test
+    @Order(7)
     void closingASurveyCreatesOneNonManualTicketAndLateTriggerIsRecorded() {
         closeSurvey(surveyId);
         assertThat(closingTicketCount(surveyId)).isEqualTo(1L);
@@ -376,7 +434,7 @@ class U1BusinessLoopTest {
     }
 
     @Test
-    @Order(7)
+    @Order(8)
     void missingSubscriptionAndClosedWindowAreRejectedAndRecorded() {
         UUID group = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1NoSub")));
         UUID survey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + group + "/surveys",
@@ -419,7 +477,7 @@ class U1BusinessLoopTest {
     }
 
     @Test
-    @Order(8)
+    @Order(9)
     void workerPoolDefaultsToOneAndSupervisorUsesASharedBoundedPool() {
         assertThat(worker.workerThreads()).isEqualTo(1);
         assertThat(supervisor.supervisorPoolSize()).isGreaterThanOrEqualTo(2);
@@ -430,7 +488,7 @@ class U1BusinessLoopTest {
     }
 
     @Test
-    @Order(9)
+    @Order(10)
     void rejectedOrFailedClosingTriggerLeavesSurveyClosingAndCommitted() {
         UUID rejectedGroup = id(post(rest, headers(), "/merchants/" + merchant + "/groups", Map.of("name", "U1RejectCommit")));
         UUID rejectedSurvey = id(post(rest, headers(), "/merchants/" + merchant + "/groups/" + rejectedGroup + "/surveys",
@@ -476,7 +534,7 @@ class U1BusinessLoopTest {
     }
 
     @Test
-    @Order(10)
+    @Order(11)
     void saturatedSupervisorPoolRunsTheRejectedTaskOnTheCallerThread() throws Exception {
         ThreadPoolExecutor pool = supervisor.supervisorExecutor();
         int size = pool.getCorePoolSize();
@@ -588,22 +646,39 @@ class U1BusinessLoopTest {
     }
 
     private UUID insertMemory(UUID merchantId, UUID actor, String status, String summary) {
+        return insertMemory(merchantId, actor, status, summary, "MERCHANT", merchantId.toString(), null);
+    }
+
+    private UUID insertMemory(UUID merchantId, UUID actor, String status, String summary,
+                              String scopeType, String scopeKey, java.time.OffsetDateTime publishedAt) {
         UUID proposal = UUID.randomUUID();
         jdbc.sql("""
                 INSERT INTO memory_proposal
                 (merchant_id, id, scope_type, scope_key, summary, content_hash, evidence_ids, status, created_by)
-                VALUES (:m, :id, 'MERCHANT', :key, :summary, 'hash', '[]'::jsonb, 'PUBLISHED', :actor)
-                """).param("m", merchantId).param("id", proposal).param("key", merchantId.toString())
-                .param("summary", summary).param("actor", actor).update();
+                VALUES (:m, :id, :stype, :skey, :summary, 'hash', '[]'::jsonb, 'PUBLISHED', :actor)
+                """).param("m", merchantId).param("id", proposal).param("stype", scopeType)
+                .param("skey", scopeKey).param("summary", summary).param("actor", actor).update();
         UUID entry = UUID.randomUUID();
-        jdbc.sql("""
-                INSERT INTO memory_entry
-                (merchant_id, id, proposal_id, scope_type, scope_key, summary, content_hash, evidence_ids,
-                 version, status, published_by)
-                VALUES (:m, :id, :proposal, 'MERCHANT', :key, :summary, 'hash', '[]'::jsonb, 1, :status, :actor)
-                """).param("m", merchantId).param("id", entry).param("proposal", proposal)
-                .param("key", merchantId.toString()).param("summary", summary).param("status", status)
-                .param("actor", actor).update();
+        if (publishedAt == null) {
+            jdbc.sql("""
+                    INSERT INTO memory_entry
+                    (merchant_id, id, proposal_id, scope_type, scope_key, summary, content_hash, evidence_ids,
+                     version, status, published_by)
+                    VALUES (:m, :id, :proposal, :stype, :skey, :summary, 'hash', '[]'::jsonb, 1, :status, :actor)
+                    """).param("m", merchantId).param("id", entry).param("proposal", proposal)
+                    .param("stype", scopeType).param("skey", scopeKey).param("summary", summary)
+                    .param("status", status).param("actor", actor).update();
+        } else {
+            jdbc.sql("""
+                    INSERT INTO memory_entry
+                    (merchant_id, id, proposal_id, scope_type, scope_key, summary, content_hash, evidence_ids,
+                     version, status, published_by, published_at)
+                    VALUES (:m, :id, :proposal, :stype, :skey, :summary, 'hash', '[]'::jsonb, 1, :status, :actor,
+                            :published)
+                    """).param("m", merchantId).param("id", entry).param("proposal", proposal)
+                    .param("stype", scopeType).param("skey", scopeKey).param("summary", summary)
+                    .param("status", status).param("actor", actor).param("published", publishedAt).update();
+        }
         return entry;
     }
 

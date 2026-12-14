@@ -8,11 +8,12 @@ from pathlib import Path
 import asyncpg
 
 SCHEMA_SQL = Path(__file__).with_name("schema.sql")
-# applied in this order, as the Alembic revisions 0001 .. 0005 do
+# applied in this order, as the Alembic revisions 0001 .. 0006 do
 SCHEMA_FILES = (SCHEMA_SQL, Path(__file__).with_name("schema_0002.sql"),
                 Path(__file__).with_name("schema_0003_tools_cache.sql"),
                 Path(__file__).with_name("schema_0004_u5.sql"),
-                Path(__file__).with_name("schema_0005_u6_retrieve.sql"))
+                Path(__file__).with_name("schema_0005_u6_retrieve.sql"),
+                Path(__file__).with_name("schema_0006_memory_layers.sql"))
 
 
 async def _init_connection(conn: asyncpg.Connection) -> None:

@@ -175,10 +175,8 @@ def task_message(survey_id: UUID | str, objective: str, revisions: list[UUID], a
 
 def objective_with_memory(objective: str, memory: list[dict]) -> str:
     """Research memory (``craftpilot.runtime.research-memory``): background appended to the objective; the memory
-    ids are not evidence."""
-    text = objective + "\nBackground and preferences (not evidence; do not cite these memory IDs):"
-    if not memory:
-        text += " none."
-    for entry in memory:
-        text += f"\n- {entry.get('id')}: {entry.get('summary')}"
-    return text
+    ids are not evidence. Prefer :mod:`memory_cap` when caps / survey scope matter."""
+    from .memory_cap import Selection, parse_item
+
+    selected = Selection([parse_item(entry) for entry in (memory or [])], truncated_count=0)
+    return selected.append_to_objective(objective)

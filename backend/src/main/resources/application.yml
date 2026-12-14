@@ -128,6 +128,9 @@ craftpilot:
     parallel-readonly-tools-limit: ${CRAFTPILOT_RUNTIME_PARALLEL_READONLY_TOOLS_LIMIT:4}
     # U0-4: inject active merchant memory as background, not evidence. On by default; set false to disable.
     research-memory: ${CRAFTPILOT_RUNTIME_RESEARCH_MEMORY:true}
+    # Cap injected research memory (survey-scoped first, then published_at DESC).
+    research-memory-max-items: ${CRAFTPILOT_RUNTIME_RESEARCH_MEMORY_MAX_ITEMS:5}
+    research-memory-max-tokens: ${CRAFTPILOT_RUNTIME_RESEARCH_MEMORY_MAX_TOKENS:1500}
     # U0-5: publish a report and request a merchant decision after successful research. On by default; set false to disable.
     publish-research-report: ${CRAFTPILOT_RUNTIME_PUBLISH_RESEARCH_REPORT:true}
     # U0-6: SSE run event stream with Last-Event-ID. On by default; set false to disable.

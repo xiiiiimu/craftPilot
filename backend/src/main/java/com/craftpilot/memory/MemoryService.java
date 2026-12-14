@@ -6,6 +6,7 @@ import com.craftpilot.evidence.EvidenceService;
 import com.craftpilot.tenant.TenantAccess;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.OffsetDateTime;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,19 @@ public class MemoryService {
     }
 
     public record ProposalView(UUID id, String status, String scopeType, String scopeKey, String summary) {}
-    public record EntryView(UUID id, String status, long version, String summary) {}
+    public record EntryView(
+            UUID id,
+            String status,
+            long version,
+            String summary,
+            String scopeType,
+            String scopeKey,
+            OffsetDateTime publishedAt
+    ) {
+        public EntryView(UUID id, String status, long version, String summary) {
+            this(id, status, version, summary, null, null, null);
+        }
+    }
     /** {@code created} is false when an idempotency key returned an existing proposal. */
     public record ProposeResult(ProposalView proposal, boolean created) {}
 
@@ -168,13 +181,15 @@ public class MemoryService {
     /** Active memories of one merchant, used by research when {@code craftpilot.runtime.research-memory} is on. */
     public List<EntryView> listActive(UUID merchant) {
         return jdbc.sql("""
-                SELECT id, status, version, summary FROM memory_entry
+                SELECT id, status, version, summary, scope_type, scope_key, published_at FROM memory_entry
                 WHERE merchant_id = :m AND status = 'ACTIVE'
                 ORDER BY published_at DESC, id
                 """).param("m", merchant)
                 .query((rs, i) -> new EntryView(
                         rs.getObject("id", UUID.class), rs.getString("status"),
-                        rs.getLong("version"), rs.getString("summary")))
+                        rs.getLong("version"), rs.getString("summary"),
+                        rs.getString("scope_type"), rs.getString("scope_key"),
+                        rs.getObject("published_at", OffsetDateTime.class)))
                 .list();
     }
 
