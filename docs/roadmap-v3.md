@@ -227,9 +227,9 @@ snapshot → research → (按需委派) → join → review → validate → pu
 
 | # | 内容 | 状态 |
 |---|---|---|
-| U7-1 | **test v4 统一评测一次**：最终配置 vs 第二阶段配置（Java Runtime、提示词 v2），同时段、同数据 | ⬜ |
-| U7-2 | 更新 `docs/evaluation/README.md` 的跨轮对比表、README、架构文档 | ⬜ |
-| U7-3 | 清理：Java Runtime 中已被平台替代的代码，保留还是删除（单独确认） | ⬜ |
+| U7-1 | **test v4 统一评测一次**：最终配置 vs 第二阶段配置（Java Runtime、提示词 v2），同时段、同数据 | ✅ 只报告（平台 80% / Java 70%，含 U0 差异）；v4 最后一次，不调参。见 [u7-wrapup.md](evaluation/u7-wrapup.md) |
+| U7-2 | 更新 `docs/evaluation/README.md` 的跨轮对比表、README、架构文档 | ✅ |
+| U7-3 | 清理：Java Runtime 中已被平台替代的代码，保留还是删除（单独确认） | ✅ 只列清单不删除。见 [u7-runtime-inventory.md](evaluation/u7-runtime-inventory.md) |
 
 ---
 

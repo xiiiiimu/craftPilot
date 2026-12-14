@@ -15,7 +15,7 @@
 | 答案四道校验、审计事件、HITL 审批状态（平台侧） | `BusinessPort` 只读与幂等写回 |
 | LangGraph 推理与 checkpointer | 商家 `/api/v1/**` |
 
-不做：U5 委派/视觉子 Agent、U2 追问默认开启（见 §3）、多 Agent 默认切换（U6）。
+不做（设计当时）：U5 委派/视觉子 Agent、U2 追问默认开启（见 §3）、多 Agent 默认切换（U6）。**现状**：U5/U6 已实现且**默认关闭**；评测结论见 [u5-workflow.md](u5-workflow.md)、[u6-experiments.md](u6-experiments.md)、[evaluation/u6-experiments.md](../evaluation/u6-experiments.md)。
 
 ## 2. 等价基准（相对当前 main 默认 Java）
 

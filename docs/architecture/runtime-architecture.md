@@ -1,26 +1,29 @@
 # CraftPilot 自研 Agent Runtime 架构
 
-本设计取代 PRD V1.2 的 DeerFlow 集成。Java 21 与 Spring Boot 同时拥有调查控制面和执行面。商家管理企划、不可变样品版本和最终决策；群成员在模拟群内回复、投票和表达购买意愿；调查主动触发研究。48 小时反馈窗口、最多 10 分钟在途收尾、审批最多 24 小时且受调查截止约束。业务范围见 [修订 PRD](../CraftPilot_PRD_V1.2_Runtime.docx)。
+本设计取代 PRD V1.2 的 DeerFlow 集成。Java 21 与 Spring Boot 拥有调查**控制面与业务权威**；**默认研究推理在独立 Python Agent 平台**（`agent-platform/`，U4-6）。商家管理企划、不可变样品版本和最终决策；群成员在模拟群内回复、投票和表达购买意愿；调查主动触发研究。48 小时反馈窗口、最多 10 分钟在途收尾、审批最多 24 小时且受调查截止约束。业务范围见 [修订 PRD](../CraftPilot_PRD_V1.2_Runtime.docx)。
+
+**现行默认（2026-12）**：Ticket 未指定 `workflowId` 时走 `agent-platform`（LangGraph：snapshot → research → join → review → final；U5 委派/追问与 U6 三项能力默认关闭）。Java `launch-research-r3`（`AgentLoop`）、`launch-supervise-r4`（Supervisor 原型）、`launch-research-lg`（`agent-py`）仍可显式选用或用于评测对照；清理清单见 [u7-runtime-inventory.md](../evaluation/u7-runtime-inventory.md)。平台设计见 [u4-agent-platform.md](u4-agent-platform.md)、[u5-workflow.md](u5-workflow.md)。
 
 ## 模块与部署
 
 | 模块 | 职责与依赖 |
 |---|---|
-| 业务域 | Merchant、Group、Campaign、Style、Revision、BOM、Message、Survey、FeedbackIssue、Evidence、Decision。调查和群权限对 Runtime 提供单一授权来源。 |
+| 业务域 | Merchant、Group、Campaign、Style、Revision、BOM、Message、Survey、FeedbackIssue、Evidence、Decision。调查和群权限对 Runtime / 平台提供单一授权来源。 |
 | 控制面 | Trigger 与订阅、Ticket、Assignment、审批、预算、Run 指令。业务事务和 Outbox 同写。 |
-| Runtime | Workflow 调度、Agent 循环、子 Agent、Checkpoint、租约、执行结果汇合。命令来自数据库，Worker 无状态可水平扩展。 |
-| 能力适配 | 文本推理模型、OpenAI Embedding、Qwen-VL、Java 工具注册、MCP 客户端、检索和上下文。仅适配层联网。 |
+| Java Runtime（可切换） | 仍含 Workflow 调度、`AgentLoop` / Supervisor、Checkpoint、租约；**默认不再承担新调研推理**。 |
+| Agent 平台（默认） | 独立 Agent DB：租约、预算、LangGraph 推理、工具/模型账本；经管理端口调用 `BusinessPort`。 |
+| 能力适配 | 文本推理模型、OpenAI Embedding、Qwen-VL、工具注册、MCP、检索和上下文。仅适配层联网。 |
 | 证据与评测 | 验证引用、生成报告快照、记忆提议、回放、使用量和审计。 |
 
-应用和 Worker 可用同一构件的不同运行配置。PostgreSQL 16 存业务真相、执行记录和 Outbox，pgvector 存向量，Redis 计划用于限流、短期缓存和会话（**目前只接入了健康检查**，就绪探针执行 PING，没有业务读写），MinIO 存原图、证据快照和受限运行产物。WebSocket 承载站内群聊，Runtime 进度由持久事件游标读取。进程间交接依靠事务与租约。
+应用、Java Worker 与平台进程分部署。PostgreSQL 16 存业务真相与 Outbox，另有 `craftpilot_agent` 库给平台；pgvector 存向量；Redis 计划用于限流、短期缓存和会话（**目前只接入了健康检查**，就绪探针执行 PING，没有业务读写）；MinIO 存原图、证据快照和受限运行产物。WebSocket 承载站内群聊；进度由持久事件游标读取。进程间交接依靠事务与租约。
 
 ## 真实业务流程
 
 1. 在 48 小时内，消息以服务端接收时间归属调查。先按卡片和回复链定位样品版本，再从文本提取观点，按版本聚合 Issue，保留原文及独立用户数。定时批次、管理员指令或达到去重后的反馈阈值产生 Trigger，受限订阅接纳为 Ticket。
-2. 版本化工作流先冻结调查、版本和证据边界，再加载 `launch-research` Skill。Supervisor 作为主 Agent，可调用真实 Java 工具查看 BOM、查询票数、检索意见和委派子 Agent。每次模型输出工具请求时，Runtime 做 schema、授权、截止、预算和幂等检查，执行后将真实结果作为 tool message 交回模型；模型依据结果决定下一次检索、提问或结束。
-3. 子 Agent 可并行处理视觉差异与反馈证据。视觉 Agent 调 Qwen-VL 比较实际 V1/V2 图片，反馈 Agent 通过词法和向量混合检索找支持与反例。工作流收集结构化结果和来源。商家配置了资料连接器时，研究可用 MCP 查询其授权的供应商材料目录，将明确来源的文件片段列为 B 级证据。
-4. 如研究提出将本轮摘要写入跨调查记忆，商家可审核指定内容与目的；审批通过后 Runtime 才能将已审核摘要保存为商家记忆。需要补充数据时可暂停并等待人工输入。报告生成、停顿、续跑和取消都有持久记录。
-5. 汇合节点用实际投票与样本统计核验叙述，验证所有证据 ID 并输出 PRODUCE、REVISE、TRIAL 或 HOLD 建议。商家确认后的 Decision 引用同一报告和样品版本。Closed 后可确认历史建议，调查执行权限到期即失效。
+2. 版本化工作流先冻结调查、版本和证据边界，再进入研究。**默认**由 Agent 平台加载研究 Skill 与工具列表，经 `BusinessPort` 读 BOM / 票数 / 检索；模型多步选工具，平台做 schema、授权、截止、预算和幂等检查。切回 Java 时由 `AgentLoop` 承担同等单 Agent 循环。
+3. **可选**子 Agent（U5，默认关）：视觉 / 材料委派经 handoff→join；U6 多 Agent 检索同理默认关。商家配置了资料连接器时，研究可用 MCP 查询授权的供应商材料目录，将明确来源的文件片段列为 B 级证据。
+4. 如研究提出将本轮摘要写入跨调查记忆，商家可审核指定内容与目的；审批通过后才能将已审核摘要保存为商家记忆。需要补充数据时可暂停并等待人工输入（追问默认关）。报告生成、停顿、续跑和取消都有持久记录。
+5. 最终校验验证证据 ID 并输出 PRODUCE、REVISE、TRIAL 或 HOLD 建议；成功后可发布报告并请求商家决策（U0，默认开）。商家确认后的 Decision 引用同一报告和样品版本。Closed 后可确认历史建议，调查执行权限到期即失效。
 
 ## 调度与 Agent 循环
 
@@ -55,7 +58,7 @@ Workflow 是受控有向图，节点类型包括读取、Agent、分支、并行
 
 控制面通过准入服务和 Outbox 发布任务，Runtime 单向调用业务查询端口和受控写入端口，业务域通过接口接收已验证报告，不依赖 Runtime 内部类型。权限服务只读租户、成员与授权状态。模型适配器和 MCP 适配器无法写业务表，所有工具由 broker 调用。运行记录、Outbox 与公开进度使用不同用途的游标。
 
-- Supervisor 执行 launch-research 工作流。它读取可用样品和反馈，输出受 schema 约束的 Handoff 请求。视觉比较及反馈检索为独立角色，子 Agent 获得目标、证据边界、任务预算与截止。结果走 Join 回 Supervisor。Handoff 保存来源、目标、交接摘要和预留预算；父任务仍拥有报告提交权。
+- **默认单 Agent（平台）** 执行研究循环；U5 Supervisor 式委派仅在打开 `delegation-enabled`（或 U6 检索开关）时出现。`launch-supervise-r4` 为 R4 原型，建议硬编码为 REVISE，非生产路径；多 Agent 实验见 U6-3（平台）。Java `SupervisorLoop` 已标 `@Deprecated`，仅供历史测试。Handoff 保存来源、目标、交接摘要和预留预算；父任务仍拥有报告提交权。
 - Run 创建时绑定 Skill Snapshot，保存解析后的指令、schema、工具许可、AgentSpec 和内容摘要。升级创建新快照，停用和撤销仍实时生效。只有许可的节点可激活 Skill，不能动态装载代码。
 - Context 依固定顺序装配系统指令、允许的工具、完整工具调用与结果对、授权证据、当前任务和有效记忆。压缩保留引用与来源映射，历史摘要不授予任何权限。模型发送前及结果发布前重验已读内容的授权。
 - Hybrid Retrieval 同时覆盖材料编号等精确词法查询及用户同义表述。PostgreSQL 做规范化词法排序与 pgvector 余弦检索，在共同授权候选集上融合。当前调查和历史材料分别授权。Memory 用于已审核的商家偏好；用途限于计划与建议，事实仍须证据。

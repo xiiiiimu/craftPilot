@@ -2,9 +2,11 @@
 
 本文件取代旧实施计划中的 DeerFlow 集成步骤。各阶段按完整 Runtime 契约递进。
 
+**后续阶段**：第三阶段（U0–U7）见 [roadmap-v3.md](../roadmap-v3.md)。U4-6 起默认研究路径为 Agent 平台；U7 收尾评测与文档见 [evaluation/README.md](../evaluation/README.md)。
+
 ## 关闭状态（R0–R5）
 
-**R0–R5 实施路线图已关闭**（合并于 main `1b62449` / PR [#6](https://github.com/xiiiiimu/craftPilot/pull/6)）。本文件不开启 R6 或后续阶段。
+**R0–R5 实施路线图已关闭**（合并于 main `1b62449` / PR [#6](https://github.com/xiiiiimu/craftPilot/pull/6)）。本文件不开启 R6；能力续作以 roadmap-v3 为准。
 
 | 阶段 | 状态 | 说明 |
 |---|---|---|
