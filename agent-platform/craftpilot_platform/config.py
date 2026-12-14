@@ -59,6 +59,12 @@ class Settings:
     followup_enabled: bool = False
     vision_delegation_quota: int = 1
     material_delegation_quota: int = 1
+    # U6: all off by default.
+    citation_self_check_enabled: bool = False
+    explicit_plan_enabled: bool = False
+    multi_agent_retrieve_enabled: bool = False
+    citation_support_threshold: float = 0.5
+    retrieve_delegation_quota: int = 3
     worker_id: str = field(default_factory=lambda: "ap-" + os.urandom(6).hex())
 
     @staticmethod
@@ -88,6 +94,10 @@ class Settings:
             followup_enabled=_bool("CRAFTPILOT_AGENT_FOLLOWUP_ENABLED", False),
             vision_delegation_quota=_int("CRAFTPILOT_AGENT_VISION_DELEGATION_QUOTA", 1),
             material_delegation_quota=_int("CRAFTPILOT_AGENT_MATERIAL_DELEGATION_QUOTA", 1),
+            citation_self_check_enabled=_bool("CRAFTPILOT_AGENT_CITATION_SELF_CHECK_ENABLED", False),
+            explicit_plan_enabled=_bool("CRAFTPILOT_AGENT_EXPLICIT_PLAN_ENABLED", False),
+            multi_agent_retrieve_enabled=_bool("CRAFTPILOT_AGENT_MULTI_AGENT_RETRIEVE_ENABLED", False),
+            retrieve_delegation_quota=_int("CRAFTPILOT_AGENT_RETRIEVE_DELEGATION_QUOTA", 3),
         )
 
     def validate(self) -> None:

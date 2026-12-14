@@ -28,7 +28,7 @@ from ..governance.events import append_event
 from ..governance.lease import Lease, fail_run, fence
 from ..validate import final as answers
 from ..validate import repair
-from . import context, followup
+from . import citation, context, followup
 from .delegation import DelegationService, join_summary_text
 from .subagent import AuthFailed, SubAgentRunner
 
@@ -46,6 +46,8 @@ class ResearchState(TypedDict, total=False):
     join_result: dict
     resume: bool
     followup_requested: bool
+    citation_recheck_done: bool
+    fallback_hold: bool
 
 
 class ResearchGraph:
@@ -139,6 +141,7 @@ class ResearchGraph:
                                {"reused": False, "evidenceWatermark": frozen.get("evidenceWatermark"),
                                 "created": frozen.get("created")})
         return {"route": "rebuild"}
+
 
     async def rebuild(self, state: ResearchState) -> ResearchState:
         lease = self.lease
@@ -286,6 +289,11 @@ class ResearchGraph:
         answer, calls = state.get("content"), state.get("calls", 0)
         if self.settings.final_parse_repair:
             answer, calls = await self._repair(answer, calls)
+
+        cite_redirect, answer, calls, fallback = await self._citation_gate(state, answer, calls)
+        if cite_redirect is not None:
+            return cite_redirect
+
         retried = bool(state.get("corrected"))
 
         async def consistency(output: dict, turn_id: str) -> str | None:
@@ -312,9 +320,61 @@ class ResearchGraph:
             return {"calls": calls, "outcome": outcome.reason, "route": END}
         await self.finisher.enter_finishing(self.lease, outcome.final_output)
         result = await self.finisher.write_back(self.lease) if self.settings.publish_research_report else "SUCCEEDED"
-        return {"calls": calls, "outcome": result, "route": END}
+        return {"calls": calls, "outcome": result, "route": END, "fallback_hold": fallback}
 
     # ------------------------------------------------------------------ helpers
+
+
+    async def _inject_nudge(self, text: str, *, summary: str) -> None:
+        lease = self.lease
+        async with self.pool.acquire() as conn, conn.transaction():
+            turn_no = await conn.fetchval(
+                "SELECT COALESCE(MAX(turn_no), 0) + 1 FROM agent_turn WHERE merchant_id = $1 AND run_id = $2",
+                lease.merchant_id, lease.run_id)
+            await conn.execute("""
+                INSERT INTO agent_turn
+                (merchant_id, id, survey_id, run_id, task_id, turn_no, status, lease_epoch,
+                 request_summary, response_summary, response_content, completed_at)
+                VALUES ($1, $2, $3, $4, $5, $6, 'RESPONSE_COMMITTED', $7, $8, $9::varchar, $10::text,
+                        clock_timestamp())
+                """, lease.merchant_id, uuid.uuid4(), lease.survey_id, lease.run_id, lease.task_id, turn_no,
+                lease.epoch, summary, text[:1000], text)
+
+
+    async def _citation_gate(self, state: ResearchState, answer: str | None, calls: int
+                             ) -> tuple[ResearchState | None, str | None, int, bool]:
+        """Returns (redirect_state_or_None, answer, calls, fallback_hold)."""
+        if not self.settings.citation_self_check_enabled:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        parsed = answers.parse_final(answer)
+        if parsed is None:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        evidence_ids = list(parsed.get("evidenceIds") or [])
+        history = await self.messages()
+        blurbs = citation.extract_evidence_blurbs(history, evidence_ids)
+        calls += 1
+        judge = await self.models.infer(
+            self.lease, seq=calls,
+            messages=citation.build_judge_messages(parsed["recommendation"], parsed.get("summary") or "", blurbs),
+            tools=[], tool_choice="none", request_summary="citation-judge")
+        grades = citation.parse_judge_response(judge.content, evidence_ids)
+        threshold = self.settings.citation_support_threshold
+        ok = not citation.insufficient(grades, threshold=threshold)
+        await self._event("CITATION_SELF_CHECK", {
+            "passed": ok, "grades": grades, "supportRate": citation.support_rate(grades),
+            "recheckDone": bool(state.get("citation_recheck_done")),
+        })
+        if ok:
+            return None, answer, calls, bool(state.get("fallback_hold"))
+        if not state.get("citation_recheck_done"):
+            await self._inject_nudge(citation.recheck_nudge(grades), summary="citation-recheck")
+            await self._event("CITATION_RECHECK", {"grades": grades})
+            return ({"calls": calls, "content": answer, "turn_id": state.get("turn_id"),
+                     "citation_recheck_done": True, "route": "model"},
+                    answer, calls, False)
+        hold = citation.fallback_hold_content(answer)
+        await self._event("CITATION_FALLBACK_HOLD", {"grades": grades, "prior": parsed.get("recommendation")})
+        return None, hold, calls, True
 
     async def _repair(self, content: str | None, calls: int) -> tuple[str, int]:
         local = repair.repair_locally(content)
