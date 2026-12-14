@@ -34,8 +34,11 @@ test-results/
 surefire-reports/
 failsafe-reports/
 /.ci-output/
-# Local verification logs (r3-smoke-out.txt, r5-clean-verify.txt, ...)
+# Local verification / eval logs (r3-smoke-out.txt, u6-g0-out.txt, u7-*-out.txt, ...)
 /r[0-9]-*.txt
+/u[0-9]*-out.txt
+/u[0-9]*-verify*.txt
+/u[0-9]*-*-out.txt
 
 # IDE and local OS metadata
 .idea/

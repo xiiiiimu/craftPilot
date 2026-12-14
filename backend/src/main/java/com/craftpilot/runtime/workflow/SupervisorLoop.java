@@ -44,6 +44,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/**
+ * {@code launch-supervise-r4} R4 prototype: recommendation is hard-coded to {@code REVISE}, not a production
+ * research path. Multi-agent experiments live on the Agent platform (U6-3); keep this class only for historical
+ * Runtime tests until an explicit removal plan.
+ */
+@Deprecated
 @Service
 public class SupervisorLoop implements DisposableBean {
     private static final Logger LOG = LoggerFactory.getLogger(SupervisorLoop.class);
