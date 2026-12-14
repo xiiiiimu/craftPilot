@@ -42,10 +42,16 @@ async def main() -> None:
     openai_tools = list(tools.openai_tools)
     input_schemas = dict(tools.input_schemas)
     # U5: delegation tools are platform-local (not in Java tool_release). Hash still checks the U4 release.
-    if settings.delegation_enabled:
-        openai_tools = openai_tools + delegation_tool_schemas()
+    if settings.delegation_enabled or settings.multi_agent_retrieve_enabled:
+        for schema in delegation_tool_schemas():
+            name = schema["function"]["name"]
+            if name == "delegate_retrieve" and not settings.multi_agent_retrieve_enabled:
+                continue
+            if name != "delegate_retrieve" and not settings.delegation_enabled:
+                continue
+            openai_tools.append(schema)
         input_schemas.update(DELEGATE_SCHEMAS)
-        LOG.info("delegation_enabled: research tools now %d (+delegate_*)", len(openai_tools))
+        LOG.info("delegation tools enabled: research tools now %d", len(openai_tools))
     chat = OpenAICompatibleChat(settings.chat_base_url, settings.chat_api_key, settings.chat_model)
     mcp = McpClient(pool)
     worker = Worker(pool, settings, RunTokenService(settings.run_token_key), chat, business, spec.instructions,

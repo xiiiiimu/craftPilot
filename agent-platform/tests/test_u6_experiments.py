@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import uuid
 
 from craftpilot_platform.gateway.tools import active_research_tool_schemas
 from craftpilot_platform.graph import citation, plan as research_plan
+from craftpilot_platform.graph.delegation import handoff_key_retrieve
 from craftpilot_platform.worker.loop import Worker
 from support import (EV_1, EV_2, MERCHANT, REV_B, FakeBusiness, StubModel, final, new_run, reply, run_row,
                      settings, tokens)
@@ -102,3 +104,24 @@ async def test_explicit_plan_then_succeed(pool):
             MERCHANT, lease.run_id)
     assert "NODE_PLAN" in events
     assert isinstance((payload or {}).get("plan"), dict)
+
+
+async def test_delegate_retrieve_join(pool):
+    args = json.dumps({"objective": "fabric opinions", "focus": "fabric", "revisionId": str(REV_B)})
+    chat = StubModel(
+        reply(None, [("d1", "delegate_retrieve", args)]),
+        reply("waiting"),
+        reply(None, [("e1", "evidence_search",
+                      json.dumps({"revisionId": str(REV_B), "query": "fabric", "topK": 3}))]),
+        reply("Tool returned evidence " + EV_1 + " positive fabric."),
+        reply(final("PRODUCE", (EV_1,))),
+    )
+    cfg = settings(multi_agent_retrieve_enabled=True)
+    lease, outcome, row = await drive(pool, chat, FakeBusiness(valid=(EV_1,)), cfg=cfg)
+    assert outcome == "SUCCEEDED" and row["status"] == "SUCCEEDED"
+    async with pool.acquire() as conn:
+        handoff = await conn.fetchrow(
+            "SELECT status, target_role, handoff_key FROM handoff WHERE merchant_id = $1", MERCHANT)
+    assert handoff["status"] == "SUCCEEDED"
+    assert handoff["target_role"] == "RETRIEVE"
+    assert handoff["handoff_key"].startswith("retrieve:")
