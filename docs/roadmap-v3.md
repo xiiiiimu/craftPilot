@@ -243,6 +243,7 @@ snapshot → research → (按需委派) → join → review → validate → pu
 | X-4 | 乱序输入下 C11 三次全失败：加大重复次数复查 | S5 第 6 项 |
 | X-5 | 引用评分标准写明 `CONTRADICTS` 的口径；输出结构分开支撑证据和反面证据 | S5-2 复核备注 |
 | X-6 | **平台重复间不稳定 + C12**：U4-5 `compare-fix` 平台 5/35（14.3%）vs Java 1/35（2.9%），不一致集中在 `trial_low_intent`（C12/C13/C15）；与历史 C12（TRIAL↔HOLD）一并查非确定性来源。见 [u4-migration.md 待查](evaluation/u4-migration.md) | U4-5 |
+| X-7 | `RuntimeBatchATest.supervisorWorkersShareRunHeartbeat` 偶发 `JOIN_FAILED`（期望 `WAITING_APPROVAL`）。完整 `clean verify` 中出现一次，单独重跑通过；涉及已废弃的 `SupervisorLoop`，尚未定位根因 | memory-injection-cap verify |
 
 ## 建议节奏
 

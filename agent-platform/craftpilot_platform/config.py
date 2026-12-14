@@ -45,6 +45,8 @@ class Settings:
     parallel_readonly_tools: bool = True
     parallel_readonly_limit: int = 4
     research_memory: bool = True
+    research_memory_max_items: int = 5
+    research_memory_max_tokens: int = 1500
     publish_research_report: bool = True
     input_usd_per_mtok: Decimal = Decimal("0.15")
     output_usd_per_mtok: Decimal = Decimal("0.60")
@@ -87,6 +89,8 @@ class Settings:
             parallel_readonly_tools=_bool("CRAFTPILOT_AGENT_PARALLEL_READONLY_TOOLS", True),
             parallel_readonly_limit=_int("CRAFTPILOT_AGENT_PARALLEL_READONLY_LIMIT", 4),
             research_memory=_bool("CRAFTPILOT_AGENT_RESEARCH_MEMORY", True),
+            research_memory_max_items=_int("CRAFTPILOT_AGENT_RESEARCH_MEMORY_MAX_ITEMS", 5),
+            research_memory_max_tokens=_int("CRAFTPILOT_AGENT_RESEARCH_MEMORY_MAX_TOKENS", 1500),
             publish_research_report=_bool("CRAFTPILOT_AGENT_PUBLISH_RESEARCH_REPORT", True),
             expected_prompt_hash=env("CRAFTPILOT_AGENT_EXPECTED_PROMPT_HASH", "").strip(),
             expected_tools_hash=env("CRAFTPILOT_AGENT_EXPECTED_TOOLS_HASH", "").strip(),

@@ -6,6 +6,7 @@ import com.craftpilot.runtime.business.BusinessScope;
 import com.craftpilot.runtime.checkpoint.CheckpointService;
 import com.craftpilot.runtime.context.ContextBuilder;
 import com.craftpilot.runtime.context.LayeredContext;
+import com.craftpilot.runtime.context.ResearchMemorySelection;
 import com.craftpilot.runtime.context.TokenEstimator;
 import com.craftpilot.runtime.lease.LeaseHandle;
 import com.craftpilot.runtime.ledger.BudgetService;
@@ -70,6 +71,8 @@ public class AgentLoop {
     private final boolean structuredFinalOutput;
     private final boolean finalParseRepair;
     private final boolean researchMemory;
+    private final int researchMemoryMaxItems;
+    private final int researchMemoryMaxTokens;
     private final boolean publishResearchReport;
     private final boolean eventStream;
     /** S4: {@code legacy} (last 6 turns verbatim, the default) or {@code layered} (LayeredContext). */
@@ -91,6 +94,8 @@ public class AgentLoop {
                      @Value("${craftpilot.runtime.turn-awareness:false}") boolean turnAwareness,
                      @Value("${craftpilot.runtime.final-parse-repair:true}") boolean finalParseRepair,
                      @Value("${craftpilot.runtime.research-memory:true}") boolean researchMemory,
+                     @Value("${craftpilot.runtime.research-memory-max-items:5}") int researchMemoryMaxItems,
+                     @Value("${craftpilot.runtime.research-memory-max-tokens:1500}") int researchMemoryMaxTokens,
                      @Value("${craftpilot.runtime.publish-research-report:true}") boolean publishResearchReport,
                      @Value("${craftpilot.runtime.run-event-stream:true}") boolean eventStream) {
         this.jdbc = jdbc;
@@ -112,6 +117,8 @@ public class AgentLoop {
         this.turnAwareness = turnAwareness;
         this.finalParseRepair = finalParseRepair;
         this.researchMemory = researchMemory;
+        this.researchMemoryMaxItems = researchMemoryMaxItems;
+        this.researchMemoryMaxTokens = researchMemoryMaxTokens;
         this.publishResearchReport = publishResearchReport;
         this.eventStream = eventStream;
     }
@@ -141,20 +148,21 @@ public class AgentLoop {
         UUID ticketId = ticket.getKey();
         String objective = ticket.getValue();
         List<UUID> memoryIds = List.of();
+        int memoryTruncatedCount = 0;
         if (researchMemory) {
             List<BusinessPort.MemoryItem> active = business.listActiveMemory(merchant);
-            memoryIds = active.stream().map(BusinessPort.MemoryItem::id).toList();
-            StringBuilder background = new StringBuilder(objective);
-            background.append("\nBackground and preferences (not evidence; do not cite these memory IDs):");
-            if (active.isEmpty()) {
-                background.append(" none.");
-            }
-            for (BusinessPort.MemoryItem entry : active) {
-                background.append("\n- ").append(entry.id()).append(": ").append(entry.summary());
-            }
-            objective = background.toString();
+            List<ResearchMemorySelection.Item> candidates = active.stream()
+                    .map(e -> new ResearchMemorySelection.Item(
+                            e.id(), e.summary(), e.scopeType(), e.scopeKey(), e.publishedAt()))
+                    .toList();
+            ResearchMemorySelection.Result selected = ResearchMemorySelection.select(
+                    candidates, surveyId, researchMemoryMaxItems, researchMemoryMaxTokens);
+            memoryIds = selected.memoryIds();
+            memoryTruncatedCount = selected.truncatedCount();
+            objective = selected.appendToObjective(objective);
         }
         List<UUID> recordedMemoryIds = memoryIds;
+        int recordedMemoryTruncated = memoryTruncatedCount;
         List<Map<String, Object>> toolSchemas = tools.researchToolSchemas(merchant, surveyId, runId);
 
         while (true) {
@@ -221,6 +229,7 @@ public class AgentLoop {
                 Map<String, Object> layers = meta.layers() == null ? new LinkedHashMap<>()
                         : new LinkedHashMap<>(meta.layers());
                 layers.put("memoryIds", recordedMemoryIds);
+                layers.put("memoryTruncatedCount", recordedMemoryTruncated);
                 meta = new ContextBuilder.SnapshotMeta(meta.instructionVersion(), meta.modelName(),
                         meta.maxOutputTokens(), meta.contextMode(), meta.evidenceRefs(), meta.omitted(), layers);
             }

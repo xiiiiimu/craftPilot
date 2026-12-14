@@ -237,7 +237,9 @@ public class InProcessBusinessPort implements BusinessPort {
 
     @Override
     public List<MemoryItem> listActiveMemory(UUID merchant) {
-        return memory.listActive(merchant).stream().map(e -> new MemoryItem(e.id(), e.summary())).toList();
+        return memory.listActive(merchant).stream()
+                .map(e -> new MemoryItem(e.id(), e.summary(), e.scopeType(), e.scopeKey(), e.publishedAt()))
+                .toList();
     }
 
     @Override
